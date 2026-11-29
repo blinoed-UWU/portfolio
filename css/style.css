@@ -66,6 +66,11 @@ h1 { font-size: clamp(32px, 6vw, 52px); line-height: 1.15; font-weight: 800; max
 h2 { font-size: clamp(24px, 4vw, 34px); margin-bottom: 16px; font-weight: 700; }
 
 /* case */
+.case h3 { font-size: clamp(20px, 3vw, 26px); margin-bottom: 14px; }
+.case-num {
+  color: var(--accent); font-family: ui-monospace, Consolas, monospace;
+  font-size: .8em; margin-right: 10px;
+}
 .case-desc { color: var(--text-dim); max-width: 640px; margin-bottom: 28px; }
 .case-meta { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 40px; }
 .case-meta div { background: var(--bg-soft); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; font-size: 14px; }
@@ -76,6 +81,16 @@ h2 { font-size: clamp(24px, 4vw, 34px); margin-bottom: 16px; font-weight: 700; }
 .shots img { width: 100%; display: block; }
 .shots figcaption { padding: 10px 14px; font-size: 13px; color: var(--text-dim); }
 .case-actions { margin-top: 28px; }
+
+/* следующий кейс — карточка-заглушка */
+.case-next {
+  margin-top: 24px; padding: 32px 24px;
+  border: 1px dashed var(--line); border-radius: 8px;
+  text-align: center; color: var(--text-dim);
+}
+.case-next-num { color: var(--accent); font-family: ui-monospace, Consolas, monospace; font-size: 15px; }
+.case-next-title { color: var(--text); font-size: 20px; font-weight: 700; margin: 8px 0; }
+.case-next-text { font-size: 14px; max-width: 440px; margin: 0 auto 20px; }
 
 /* steps */
 .steps { list-style: none; counter-reset: step; }
@@ -96,7 +111,18 @@ h2 { font-size: clamp(24px, 4vw, 34px); margin-bottom: 16px; font-weight: 700; }
 .price { color: var(--text-dim); }
 .price b { color: var(--accent); font-size: 26px; }
 .price-card p:last-child { font-size: 14px; color: var(--text-dim); margin-top: 8px; }
-.price-note { color: var(--text-dim); font-size: 14px; }
+.price-hot { border-color: var(--accent); position: relative; }
+.price-badge {
+  display: inline-block; background: var(--accent); color: #0a0a0a;
+  font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px;
+  padding: 4px 10px; border-radius: 4px; margin-bottom: 12px;
+}
+.guarantee {
+  margin-top: 20px; padding: 16px 20px; border-radius: 8px;
+  background: var(--bg-soft); border-left: 3px solid var(--accent);
+  color: var(--text-dim); font-size: 14px;
+}
+.guarantee b { color: var(--text); }
 
 /* contact */
 .contact { padding-bottom: 96px; }
