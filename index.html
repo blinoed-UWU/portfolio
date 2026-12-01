@@ -7,12 +7,12 @@
   <meta name="description" content="Минимальные быстрые сайты для кофеен, салонов и мастерских. Посадочная страница за 3 дня.">
   <link rel="stylesheet" href="css/style.css">
 </head>
-<body>
+<body id="top">
 
   <header class="nav">
     <div class="wrap nav-inner">
       <a href="#top" class="logo">portfolio<span class="cursor">_</span></a>
-      <nav class="nav-links">
+      <nav class="nav-links" aria-label="Навигация">
         <a href="#work">Работы</a>
         <a href="#stack">Как делаю</a>
         <a href="#price">Цена</a>
@@ -21,14 +21,14 @@
     </div>
   </header>
 
-  <main id="top">
+  <main>
 
     <!-- HERO -->
     <section class="hero wrap">
       <p class="tag">// сайты, которые приносят клиентов</p>
-      <h1>Лендинг для твоего бизнеса — <span class="accent">за 3 дня</span></h1>
+      <h1>Лендинг для вашего бизнеса — <span class="accent">за 3 дня</span></h1>
       <p class="sub">Делаю минималистичные быстрые сайты для кофеен, салонов,
-        мастерских и небольших магазинов. Никаких «вкусных» конструкторов
+        мастерских и небольших магазинов. Никаких громоздких конструкторов
         и абонентской платы — чистый код, который работает годами.</p>
       <div class="hero-actions">
         <a class="btn btn-solid" href="#work">Смотреть работы</a>
@@ -36,8 +36,8 @@
       </div>
       <ul class="hero-stats">
         <li><b>3</b><span>дня на лендинг</span></li>
-        <li><b>0</b><span> рублей в месяц за поддержку</span></li>
-        <li><b>1</b><span>вопрос с твоей стороны: бриф</span></li>
+        <li><b>0 ₽</b><span>в месяц за хостинг</span></li>
+        <li><b>1</b><span>шаг с вашей стороны: короткий бриф</span></li>
       </ul>
     </section>
 
@@ -129,7 +129,7 @@
         <div class="price-card">
           <h3>Лендинг</h3>
           <p class="price">от <b>5 000 ₽</b></p>
-          <p>Одна страница: о бизнесе, услуги, фото, отзывы, контакты, кнопка WhatsApp.</p>
+          <p>Одна страница: о бизнесе, услуги и цены, фото, отзывы, контакты и кнопка записи (Telegram / WhatsApp).</p>
         </div>
         <div class="price-card">
           <h3>Правки</h3>
@@ -159,7 +159,10 @@
 
   <footer class="footer wrap">
     <span>© 2026 · сделано вручную, без конструкторов</span>
-    <a href="dom-kofe/index.html">кейс: Дом Кофе →</a>
+    <div class="footer-links">
+      <a href="dom-kofe/index.html">Дом Кофе →</a>
+      <a href="barbershop/index.html">Барбершоп «Бритва» →</a>
+    </div>
   </footer>
 
 </body>

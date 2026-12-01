@@ -1143,3 +1143,11 @@ body { padding-bottom: 74px; }
 .social-btn[hidden] {
   display: none !important;
 }
+
+/* UI polish */
+html { -moz-osx-font-smoothing: grayscale; }
+h1, h2, h3 { text-wrap: balance; }
+section[id], footer[id] { scroll-margin-top: 72px; }
+img { outline: 1px solid rgba(0, 0, 0, 0.08); outline-offset: -1px; }
+a:focus-visible, button:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+.btn:active, button:active { transform: scale(0.97); }
