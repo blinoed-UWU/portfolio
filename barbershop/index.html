@@ -5,6 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Барбершоп «Бритва» — стрижки и бороды на Ленина, 34</title>
   <meta name="description" content="Мужской барбершоп «Бритва»: классические и дерзкие стрижки, борода, королевское бритьё. Запись онлайн за минуту.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Барбершоп «Бритва» — стрижки и бороды на Ленина, 34">
+  <meta property="og:description" content="Стрижки, бороды и королевское бритьё. Без очередей, по записи в Telegram.">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Oswald:wght@600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body id="top">
@@ -12,14 +19,15 @@
   <header class="header">
     <div class="container header-inner">
       <a class="logo" href="#top">БРИТВА<span class="logo-dot">.</span></a>
-      <nav class="nav" id="nav">
+      <nav class="nav" id="nav" aria-label="Основная навигация">
         <a href="#services">Услуги</a>
         <a href="#barbers">Барберы</a>
         <a href="#gallery">Работы</a>
         <a href="#contacts">Контакты</a>
+        <a class="btn btn-cta nav-mobile-cta" href="#booking">Записаться</a>
       </nav>
       <a class="btn btn-cta header-cta" href="#booking">Записаться</a>
-      <button class="burger" id="burger" aria-label="Меню" aria-expanded="false">
+      <button class="burger" id="burger" type="button" aria-label="Меню" aria-expanded="false">
         <span></span><span></span><span></span>
       </button>
     </div>
@@ -89,9 +97,9 @@
         <p class="section-tag">03 / работы</p>
         <h2 class="section-title">Место, где это происходит</h2>
         <div class="gallery">
-          <img src="img/photo-2.jpg" alt="Стрижка ножницами" loading="lazy">
-          <img src="img/photo-3.jpg" alt="Оформление бороды" loading="lazy">
-          <img src="img/photo-6.jpg" alt="Инструменты барбера" loading="lazy">
+          <img src="img/photo-2.jpg" alt="Стрижка ножницами" loading="lazy" tabindex="0">
+          <img src="img/photo-3.jpg" alt="Оформление бороды" loading="lazy" tabindex="0">
+          <img src="img/photo-6.jpg" alt="Инструменты барбера" loading="lazy" tabindex="0">
         </div>
       </div>
     </section>
@@ -124,6 +132,12 @@
       </nav>
     </div>
   </footer>
+
+  <!-- LIGHTBOX -->
+  <div class="lightbox" id="lightbox" hidden role="dialog" aria-modal="true" aria-label="Просмотр фотографии">
+    <button class="lightbox-close" id="lightbox-close" type="button" aria-label="Закрыть">×</button>
+    <img class="lightbox-img" id="lightbox-img" src="" alt="">
+  </div>
 
   <script src="js/main.js"></script>
 </body>

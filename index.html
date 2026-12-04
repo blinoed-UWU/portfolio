@@ -3,187 +3,425 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Portfolio — сайты для малого бизнеса</title>
-  <meta name="description" content="Минимальные быстрые сайты для кофеен, салонов и мастерских. Посадочная страница за 3 дня.">
+  <title>Марк | Сайты для малого бизнеса за 3 дня</title>
+  <meta name="description" content="Делаю быстрые одностраничные сайты для салонов красоты, барбершопов, кофеен и мастерских. Работа без предоплаты, запуск за 3 дня, бесплатные правки.">
+  <meta name="theme-color" content="#070708">
+  <link rel="canonical" href="https://blinoed-uwu.github.io/portfolio/">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ru_RU">
+  <meta property="og:title" content="Марк | Сайты для малого бизнеса за 3 дня">
+  <meta property="og:description" content="Быстрые лендинги на чистом коде для салонов, кофеен и барбершопов. Оплата только после просмотра готового сайта.">
+  <meta property="og:url" content="https://blinoed-uwu.github.io/portfolio/">
+  <meta property="og:image" content="https://blinoed-uwu.github.io/portfolio/img/case3-hero.jpg">
+
+  <!-- Schema.org -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "ProfessionalService",
+    "name": "Марк — разработка сайтов для малого бизнеса",
+    "url": "https://blinoed-uwu.github.io/portfolio/",
+    "image": "https://blinoed-uwu.github.io/portfolio/img/case3-hero.jpg",
+    "priceRange": "2500₽ - 5000₽",
+    "areaServed": "RU",
+    "sameAs": [
+      "https://t.me/phant0mnight",
+      "https://github.com/blinoed-UWU/portfolio"
+    ]
+  }
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body id="top">
+  <a class="skip-link" href="#main">Перейти к содержимому</a>
 
+  <!-- HEADER -->
   <header class="nav">
     <div class="wrap nav-inner">
       <a href="#top" class="logo">portfolio<span class="cursor">_</span></a>
-      <nav class="nav-links" aria-label="Навигация">
+
+      <nav class="nav-links" id="nav-menu" aria-label="Основная навигация">
         <a href="#work">Работы</a>
-        <a href="#stack">Как делаю</a>
-        <a href="#price">Цена</a>
-        <a href="#contact">Связаться</a>
+        <a href="#process">Процесс</a>
+        <a href="#price">Цены</a>
+        <a href="#faq">Вопросы</a>
+        <a class="btn btn-solid nav-mobile-cta" href="https://t.me/phant0mnight" target="_blank" rel="noopener">Написать в Telegram</a>
       </nav>
+
+      <a class="btn btn-solid nav-cta" href="https://t.me/phant0mnight" target="_blank" rel="noopener">Telegram</a>
+
+      <button class="burger" id="burger" type="button" aria-label="Открыть меню" aria-expanded="false">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
     </div>
   </header>
 
-  <main>
-
+  <main id="main">
     <!-- HERO -->
     <section class="hero wrap">
-      <p class="tag">// сайты, которые приносят клиентов</p>
-      <h1>Лендинг для вашего бизнеса — <span class="accent">за 3 дня</span></h1>
-      <p class="sub">Делаю минималистичные быстрые сайты для кофеен, салонов,
-        мастерских и небольших магазинов. Никаких громоздких конструкторов
-        и абонентской платы — чистый код, который работает годами.</p>
-      <div class="hero-actions">
-        <a class="btn btn-solid" href="#work">Смотреть работы</a>
-        <a class="btn btn-line" href="#contact">Написать мне</a>
+      <div class="status-badge">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span>Свободен для заказов · 2 места по стартовой цене</span>
       </div>
+
+      <h1>Сайты для малого бизнеса <span class="accent">за 3 дня</span></h1>
+      <p class="sub">
+        Собираю быстрые одностраничные сайты для салонов красоты, барбершопов, кофеен и мастерских.
+        Работают на чистом коде без конструкторов и ежемесячных подписок.
+      </p>
+
+      <div class="hero-actions">
+        <a class="btn btn-solid btn-lg" href="#work">Смотреть работы</a>
+        <a class="btn btn-line btn-lg" href="https://t.me/phant0mnight" target="_blank" rel="noopener">Написать в Telegram</a>
+      </div>
+
       <ul class="hero-stats">
-        <li><b>3</b><span>дня на лендинг</span></li>
-        <li><b>0 ₽</b><span>в месяц за хостинг</span></li>
-        <li><b>1</b><span>шаг с вашей стороны: короткий бриф</span></li>
+        <li>
+          <b>3 дня</b>
+          <span>срок запуска сайта</span>
+        </li>
+        <li>
+          <b>0 ₽</b>
+          <span>в месяц за хостинг</span>
+        </li>
+        <li>
+          <b>Оплата в конце</b>
+          <span>после просмотра готового сайта</span>
+        </li>
       </ul>
     </section>
 
     <!-- CASES -->
-    <section id="work" class="section wrap">
-      <p class="tag">// кейсы</p>
-      <h2>Работы</h2>
-      <article class="case">
-        <h3><span class="case-num">01</span> Дом Кофе — ручная кофейня</h3>
-      <p class="case-desc">Одностраничный сайт для маленькой кофейни: меню, заказ на дом,
-        галерея и живая витрина. Стиль — тёплый и «бумажный», как интерьер кафе.
-        Кнопка WhatsApp с готовым сообщением, статус «сейчас открыто» считается
-        автоматически по графику.</p>
-      <div class="case-meta">
-        <div><span>Задача</span>представить кофейню онлайн и принять заказы</div>
-        <div><span>Срок</span>бриф → прототип → правки → релиз</div>
-        <div><span>Стек</span>HTML / CSS / JS, без фреймворков</div>
-      </div>
-      <div class="shots">
-        <figure><img src="img/case-hero.jpg" alt="Дом Кофе — первый экран" loading="lazy"><figcaption>Первый экран</figcaption></figure>
-        <figure><img src="img/case-menu.jpg" alt="Дом Кофе — меню" loading="lazy"><figcaption>Меню</figcaption></figure>
-        <figure><img src="img/case-catering.jpg" alt="Дом Кофе — заказ на дом" loading="lazy"><figcaption>Заказ с собой</figcaption></figure>
-        <figure><img src="img/case-gallery.jpg" alt="Дом Кофе — галерея" loading="lazy"><figcaption>Лента и отзывы</figcaption></figure>
-        <figure><img src="img/case-contacts.jpg" alt="Дом Кофе — контакты" loading="lazy"><figcaption>Контакты</figcaption></figure>
-      </div>
-      <div class="case-actions">
-        <a class="btn btn-solid" href="dom-kofe/index.html" target="_blank" rel="noopener">Открыть сайт целиком →</a>
-      </div>
-      </article>
-
-      <!-- Следующие кейсы добавлять сюда: копировать блок <article class="case"> выше
-           и заменить номер, заголовок, описание и скриншоты (img/case2-*.jpg) -->
-
-      <article class="case">
-        <h3><span class="case-num">02</span> Барбершоп «Бритва» — демо</h3>
-      <p class="case-desc">Одностраничный сайт для мужского барбершопа в дерзком тёмном стиле:
-        прайс-лист с точками-отбивками, команда мастеров, галерея работ и запись
-        через Telegram. Живой статус «сейчас открыто/закрыто» считается по графику
-        на JavaScript. Тренировочный проект — снят как реальный заказ.</p>
-      <div class="case-meta">
-        <div><span>Задача</span>записать клиента в барбершоп за один клик</div>
-        <div><span>Срок</span>бриф → прототип → правки → релиз</div>
-        <div><span>Стек</span>HTML / CSS / JS, без фреймворков</div>
-      </div>
-      <div class="shots">
-        <figure><img src="img/case2-hero.jpg" alt="Барбершоп — первый экран" loading="lazy"><figcaption>Первый экран</figcaption></figure>
-        <figure><img src="img/case2-services.jpg" alt="Барбершоп — прайс" loading="lazy"><figcaption>Прайс-лист</figcaption></figure>
-        <figure><img src="img/case2-barbers.jpg" alt="Барбершоп — команда" loading="lazy"><figcaption>Команда</figcaption></figure>
-        <figure><img src="img/case2-booking.jpg" alt="Барбершоп — запись" loading="lazy"><figcaption>Запись</figcaption></figure>
-      </div>
-      <div class="case-actions">
-        <a class="btn btn-solid" href="barbershop/index.html" target="_blank" rel="noopener">Открыть сайт целиком →</a>
-      </div>
-      </article>
-
-      <article class="case">
-        <h3><span class="case-num">03</span> Салон красоты «Чародейка» — Тольятти</h3>
-        <p class="case-desc">Реальный коммерческий заказ для салона красоты полного цикла в Тольятти (ул. Голосова, 97).
-          Яркая малиново-розовая палитра, полный прайс по 5 направлениям (маникюр, педикюр, парикмахер, ресницы,
-          воск, косметолог), блок стерильности и палитры, прямые переходы на DIKIDI, Яндекс Карты, 2ГИС,
-          Telegram и MAX, а также SEO-разметка Schema.org.</p>
-        <div class="case-meta">
-          <div><span>Задача</span>собрать сайт-витрину с полным прайсом и связкой со всеми площадками</div>
-          <div><span>Срок</span>3 дня (черновик в первый день + 3 круга правок)</div>
-          <div><span>Стек</span>HTML / CSS / JS, Schema.org, SEO</div>
+    <section id="work" class="section wrap" data-reveal>
+      <div class="section-head">
+        <div>
+          <p class="tag">// кейсы</p>
+          <h2>Работы</h2>
         </div>
-        <div class="shots">
-          <figure><img src="img/case3-hero.jpg" alt="Салон красоты Чародейка — первый экран" loading="lazy"><figcaption>Первый экран</figcaption></figure>
+
+        <div class="filter-tabs" role="tablist" aria-label="Фильтр проектов">
+          <button class="filter-tab active" type="button" role="tab" aria-selected="true" data-filter="all">Все (3)</button>
+          <button class="filter-tab" type="button" role="tab" aria-selected="false" data-filter="commercial">Коммерческие (1)</button>
+          <button class="filter-tab" type="button" role="tab" aria-selected="false" data-filter="demo">Демо (2)</button>
         </div>
-        <div class="case-actions">
-          <a class="btn btn-solid" href="https://blinoed-uwu.github.io/charodeyka/" target="_blank" rel="noopener">Открыть сайт целиком →</a>
-        </div>
-      </article>
+      </div>
+
+      <div class="cases-list">
+        <!-- CASE 01: CHARODEYKA -->
+        <article class="case" data-kind="commercial">
+          <div class="case-top">
+            <div>
+              <div class="case-kicker">
+                <span class="case-num">01</span>
+                <span class="case-badge badge-live">Коммерческий заказ</span>
+              </div>
+              <h3>Салон красоты «Чародейка», Тольятти</h3>
+            </div>
+            <a class="btn btn-solid" href="https://blinoed-uwu.github.io/charodeyka/" target="_blank" rel="noopener">Открыть живой сайт →</a>
+          </div>
+
+          <p class="case-desc">
+            Одностраничный сайт для салона красоты полного цикла на ул. Голосова, 97.
+            Перенёс весь прайс по 5 направлениям (маникюр, педикюр, парикмахерский зал, ресницы 2D–4D, воск, косметолог),
+            добавил блок стерильности и палитры, прямые переходы на DIKIDI, Яндекс Карты, 2ГИС, Telegram и MAX,
+            а также разметку Schema.org для поисковиков.
+          </p>
+
+          <div class="case-meta">
+            <div><span>Задача</span>Собрать витрину с прайсом и связкой всех площадок</div>
+            <div><span>Срок</span>3 дня (черновик в первый день и 3 круга правок)</div>
+            <div><span>Стек</span>HTML, CSS, JS, Schema.org, SEO</div>
+          </div>
+
+          <div class="browser-frame" data-case="charodeyka">
+            <div class="browser-bar">
+              <span class="browser-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span class="browser-url">blinoed-uwu.github.io/charodeyka</span>
+              <span class="browser-zoom">Клик по кадру для увеличения</span>
+            </div>
+            <button class="browser-stage" type="button" aria-label="Открыть скриншот сайта Чародейка на весь экран">
+              <img src="img/case3-hero.jpg" alt="Салон красоты Чародейка — главный экран" loading="lazy">
+            </button>
+            <div class="browser-thumbs" role="group" aria-label="Экраны проекта Чародейка">
+              <button class="thumb active" type="button" data-src="img/case3-hero.jpg" data-alt="Салон красоты Чародейка — главный экран">
+                <img src="img/case3-hero.jpg" alt="" loading="lazy">
+              </button>
+              <button class="thumb" type="button" data-src="img/case3-services.jpg" data-alt="Салон красоты Чародейка — прайс салона">
+                <img src="img/case3-services.jpg" alt="" loading="lazy">
+              </button>
+              <button class="thumb" type="button" data-src="img/case3-studio.jpg" data-alt="Салон красоты Чародейка — стерильность и палитра">
+                <img src="img/case3-studio.jpg" alt="" loading="lazy">
+              </button>
+              <button class="thumb" type="button" data-src="img/case3-contacts.jpg" alt="Салон красоты Чародейка — контакты">
+                <img src="img/case3-contacts.jpg" alt="" loading="lazy">
+              </button>
+            </div>
+          </div>
+        </article>
+
+        <!-- CASE 02: BRITVA -->
+        <article class="case" data-kind="demo">
+          <div class="case-top">
+            <div>
+              <div class="case-kicker">
+                <span class="case-num">02</span>
+                <span class="case-badge badge-demo">Демо-концепт</span>
+              </div>
+              <h3>Барбершоп «Бритва»</h3>
+            </div>
+            <a class="btn btn-line" href="barbershop/index.html" target="_blank" rel="noopener">Открыть демо →</a>
+          </div>
+
+          <p class="case-desc">
+            Тёмный лендинг для мужского барбершопа: прайс-лист с отбивками, команда мастеров,
+            галерея с лайтбоксом, запись в Telegram и автоматический статус «сейчас открыто» по времени.
+          </p>
+
+          <div class="case-meta">
+            <div><span>Задача</span>Записать клиента на стрижку за один клик</div>
+            <div><span>Срок</span>Бриф, прототип, правки и запуск</div>
+            <div><span>Стек</span>HTML, CSS, JS, без фреймворков</div>
+          </div>
+
+          <div class="browser-frame" data-case="britva">
+            <div class="browser-bar">
+              <span class="browser-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span class="browser-url">barbershop / demo</span>
+              <span class="browser-zoom">Клик по кадру для увеличения</span>
+            </div>
+            <button class="browser-stage" type="button" aria-label="Открыть скриншот барбершопа Бритва на весь экран">
+              <img src="img/case2-hero.jpg" alt="Барбершоп Бритва — главный экран" loading="lazy">
+            </button>
+            <div class="browser-thumbs" role="group" aria-label="Экраны проекта Бритва">
+              <button class="thumb active" type="button" data-src="img/case2-hero.jpg" data-alt="Барбершоп Бритва — главный экран">
+                <img src="img/case2-hero.jpg" alt="" loading="lazy">
+              </button>
+              <button class="thumb" type="button" data-src="img/case2-services.jpg" data-alt="Барбершоп Бритва — прайс-лист">
+                <img src="img/case2-services.jpg" alt="" loading="lazy">
+              </button>
+              <button class="thumb" type="button" data-src="img/case2-barbers.jpg" data-alt="Барбершоп Бритва — команда мастеров">
+                <img src="img/case2-barbers.jpg" alt="" loading="lazy">
+              </button>
+              <button class="thumb" type="button" data-src="img/case2-booking.jpg" data-alt="Барбершоп Бритва — запись в Telegram">
+                <img src="img/case2-booking.jpg" alt="" loading="lazy">
+              </button>
+            </div>
+          </div>
+        </article>
+
+        <!-- CASE 03: DOM KOFE -->
+        <article class="case" data-kind="demo">
+          <div class="case-top">
+            <div>
+              <div class="case-kicker">
+                <span class="case-num">03</span>
+                <span class="case-badge badge-demo">Демо-концепт</span>
+              </div>
+              <h3>Кофейня «Дом Кофе»</h3>
+            </div>
+            <a class="btn btn-line" href="dom-kofe/index.html" target="_blank" rel="noopener">Открыть демо →</a>
+          </div>
+
+          <p class="case-desc">
+            Тёплый сайт в «бумажной» палитре для городской кофейни и выездного кейтеринга:
+            меню с ценами, блок заказа кофе-брейков, фотолента, отзывы и кнопка быстрой связи с готовым текстом.
+          </p>
+
+          <div class="case-meta">
+            <div><span>Задача</span>Показать меню и принимать заявки на кейтеринг</div>
+            <div><span>Срок</span>Бриф, прототип, правки и запуск</div>
+            <div><span>Стек</span>HTML, CSS, JS, без фреймворков</div>
+          </div>
+
+          <div class="browser-frame" data-case="dom-kofe">
+            <div class="browser-bar">
+              <span class="browser-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span class="browser-url">dom-kofe / demo</span>
+              <span class="browser-zoom">Клик по кадру для увеличения</span>
+            </div>
+            <button class="browser-stage" type="button" aria-label="Открыть скриншот кофейни Дом Кофе на весь экран">
+              <img src="img/case-hero.jpg" alt="Кофейня Дом Кофе — главный экран" loading="lazy">
+            </button>
+            <div class="browser-thumbs" role="group" aria-label="Экраны проекта Дом Кофе">
+              <button class="thumb active" type="button" data-src="img/case-hero.jpg" data-alt="Кофейня Дом Кофе — главный экран">
+                <img src="img/case-hero.jpg" alt="" loading="lazy">
+              </button>
+              <button class="thumb" type="button" data-src="img/case-menu.jpg" data-alt="Кофейня Дом Кофе — меню">
+                <img src="img/case-menu.jpg" alt="" loading="lazy">
+              </button>
+              <button class="thumb" type="button" data-src="img/case-catering.jpg" data-alt="Кофейня Дом Кофе — выездной кейтеринг">
+                <img src="img/case-catering.jpg" alt="" loading="lazy">
+              </button>
+              <button class="thumb" type="button" data-src="img/case-contacts.jpg" alt="Кофейня Дом Кофе — контакты">
+                <img src="img/case-contacts.jpg" alt="" loading="lazy">
+              </button>
+            </div>
+          </div>
+        </article>
+      </div>
 
       <div class="case-next">
         <p class="case-next-num">04</p>
-        <p class="case-next-title">Здесь будет ваш сайт</p>
-        <p class="case-next-text">Следующий кейс зарезервирован. Первым трём клиентам делаю
-          по специальной цене — в обмен на отзыв.</p>
-        <a class="btn btn-line" href="#contact">Занять место →</a>
+        <p class="case-next-title">Здесь будет сайт вашего бизнеса</p>
+        <p class="case-next-text">Набираю первые 3 реальных кейса: осталось 2 места по стартовой цене 2 500 ₽ за отзыв.</p>
+        <a class="btn btn-line" href="#contact">Обсудить проект →</a>
       </div>
     </section>
 
-    <!-- STACK / PROCESS -->
-    <section id="stack" class="section wrap">
-      <p class="tag">// как я работаю</p>
-      <h2>Четыре шага, без созвонов</h2>
-      <ol class="steps">
-        <li><b>Бриф.</b> Вы отвечаете на пару простых вопросов — что продаёте, кто клиенты, что нравится.</li>
-        <li><b>Черновик.</b> Через день показываю первую версию сайта — уже с текстами и фото.</li>
-        <li><b>Правки.</b> Меняю всё, что не нравится, до полного «да». Правки бесплатны.</li>
-        <li><b>Запуск.</b> Публикую сайт на бесплатном хостинге GitHub Pages и отдаю вам ссылку и все исходники. Это обычные файлы — позже сайт можно перенести куда угодно.</li>
+    <!-- PROCESS -->
+    <section id="process" class="section wrap" data-reveal>
+      <p class="tag">// как работаю</p>
+      <h2>Четыре шага без созвонов</h2>
+
+      <ol class="steps-grid">
+        <li class="step-card">
+          <span class="step-num">01</span>
+          <h3>Короткий бриф в переписке</h3>
+          <p>Отвечаете на 3–4 вопроса в Telegram или MAX. Если всё уже заполнено на Картах или в DIKIDI, сам соберу цены и фото оттуда.</p>
+        </li>
+        <li class="step-card">
+          <span class="step-num">02</span>
+          <h3>Черновик за сутки</h3>
+          <p>На следующий день присылаю живую ссылку. Можно открыть и покликать сразу с телефона и с компьютера.</p>
+        </li>
+        <li class="step-card">
+          <span class="step-num">03</span>
+          <h3>Бесплатные правки</h3>
+          <p>Меняю цвета, тексты, порядок блоков и фотографии, пока сайт полностью вас не устроит.</p>
+        </li>
+        <li class="step-card">
+          <span class="step-num">04</span>
+          <h3>Запуск и исходники</h3>
+          <p>Публикую сайт на бесплатном хостинге GitHub Pages и передаю все файлы. Его можно поставить в Карты, 2ГИС и соцсети.</p>
+        </li>
       </ol>
     </section>
 
     <!-- PRICE -->
-    <section id="price" class="section wrap">
-      <p class="tag">// прайс</p>
-      <h2>Прозрачно и по-фиксированному</h2>
+    <section id="price" class="section wrap" data-reveal>
+      <p class="tag">// цены</p>
+      <h2>Фиксированная стоимость</h2>
+
       <div class="price-grid">
         <div class="price-card price-hot">
-          <p class="price-badge">осталось 2 места</p>
+          <p class="price-badge">Осталось 2 места</p>
           <h3>Лендинг «Старт»</h3>
           <p class="price"><b>2 500 ₽</b></p>
-          <p>Тот же лендинг, что и за 5 000 ₽ — по полной программе. Взамен прошу
-            честный отзыв и разрешение показать работу в портфолио.</p>
+          <p class="price-sub">Полный одностраничный сайт по стартовой цене за короткий отзыв после сдачи.</p>
+          <ul class="price-features">
+            <li>Адаптация под телефон и компьютер</li>
+            <li>Прайс-лист, галерея работ, отзывы</li>
+            <li>Переходы на Карты, 2ГИС, DIKIDI, Telegram, MAX</li>
+            <li>Мета-теги и Schema.org для поисковиков</li>
+          </ul>
         </div>
+
         <div class="price-card">
-          <h3>Лендинг</h3>
+          <h3>Лендинг «Стандарт»</h3>
           <p class="price">от <b>5 000 ₽</b></p>
-          <p>Одна страница: о бизнесе, услуги и цены, фото, отзывы, контакты и кнопка записи (Telegram / WhatsApp).</p>
+          <p class="price-sub">Обычная стоимость после закрытия трёх стартовых мест.</p>
+          <ul class="price-features">
+            <li>Индивидуальный дизайн под нишу бизнеса</li>
+            <li>Обработка фотографий и настройка структуры</li>
+            <li>Подключение домена при желании</li>
+            <li>Публикация и передача архива файлов</li>
+          </ul>
         </div>
+
         <div class="price-card">
-          <h3>Правки</h3>
+          <h3>Правки после сдачи</h3>
           <p class="price"><b>0 ₽</b></p>
-          <p>Заменить текст, фото, добавить секцию или поменять цвета — бесплатно. Просто напишите.</p>
+          <p class="price-sub">Обновить цены, заменить фото или добавить новую ссылку после запуска.</p>
+          <ul class="price-features">
+            <li>Без абонентской платы за обслуживание</li>
+            <li>Мелкие изменения в день обращения</li>
+            <li>Помощь с размещением ссылки в Картах</li>
+          </ul>
         </div>
       </div>
+
       <div class="guarantee">
-        <b>Гарантия без риска:</b> вы платите только за готовый сайт, который вам нравится.
-        Не понравился — правлю бесплатно, пока не понравится. Совсем не зашло —
-        вы ничего не должны, а сайт остаётся мне как пример работы.
+        <b>Гарантия без риска:</b> оплата только за готовый сайт, который вам понравился.
+        Если результат совсем не подойдёт, вы ничего не платите.
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section id="faq" class="section wrap" data-reveal>
+      <p class="tag">// частые вопросы</p>
+      <h2>Короткие ответы</h2>
+
+      <div class="faq-list">
+        <details class="faq-item">
+          <summary>Сколько стоит хостинг и нужно ли платить каждый месяц?</summary>
+          <p>Ноль рублей. Сайт работает на бесплатном хостинге GitHub Pages — у него нет ежемесячных тарифов и скрытых подписок.</p>
+        </details>
+        <details class="faq-item">
+          <summary>Можно ли привязать свой красивый домен вида .ru?</summary>
+          <p>Да. Вы регистрируете домен на своё имя (обычно 200–300 ₽ в год), а я бесплатно привязываю его к сайту.</p>
+        </details>
+        <details class="faq-item">
+          <summary>Что делать, если у меня нет готовых текстов и фото?</summary>
+          <p>Возьму актуальные цены, описание услуг и фотографии из ваших карточек на Яндекс Картах, 2ГИС или DIKIDI, приведу в порядок и аккуратно оформлю.</p>
+        </details>
+        <details class="faq-item">
+          <summary>Будет ли сайт находиться в Яндексе и Google?</summary>
+          <p>В код сразу заложены SEO-ключи, карта сайта, robots.txt и микроразметка Schema.org. После запуска достаточно добавить ссылку в Яндекс Карты, 2ГИС и соцсети, чтобы поисковики быстрее её проиндексировали.</p>
+        </details>
+        <details class="faq-item">
+          <summary>Когда происходит оплата?</summary>
+          <p>Только в самом конце, когда вы проверили готовую страницу на телефоне и сказали, что всё устраивает. Перевод по СБП.</p>
+        </details>
       </div>
     </section>
 
     <!-- CONTACT -->
-    <section id="contact" class="section wrap contact">
+    <section id="contact" class="section wrap contact" data-reveal>
       <p class="tag">// связь</p>
-      <h2>Расскажите про свой бизнес — <span class="accent">я предложу план</span></h2>
-      <p>Напишите одно сообщение: чем занимаетесь и почему вам нужен сайт.
-        Отвечаю в течение дня.</p>
+      <h2>Расскажите про свой бизнес, я соберу черновик</h2>
+      <p class="contact-sub">
+        Напишите в Telegram, чем занимаетесь и скиньте ссылку на вашу карточку в Картах или DIKIDI.
+        Отвечаю в течение дня.
+      </p>
       <div class="contact-links">
-        <a class="btn btn-solid" href="https://t.me/phant0mnight" target="_blank" rel="noopener">Telegram — @phant0mnight</a>
+        <a class="btn btn-solid btn-lg" href="https://t.me/phant0mnight" target="_blank" rel="noopener">Написать в Telegram (@phant0mnight)</a>
+        <button class="btn btn-line btn-lg" id="copy-tg" type="button" data-copy="@phant0mnight">Скопировать @phant0mnight</button>
       </div>
     </section>
-
   </main>
 
   <footer class="footer wrap">
-    <span>© 2026 · сделано вручную, без конструкторов</span>
+    <span>© 2026 Марк · Сайты для малого бизнеса</span>
     <div class="footer-links">
-      <a href="dom-kofe/index.html">Дом Кофе →</a>
-      <a href="barbershop/index.html">Барбершоп «Бритва» →</a>
       <a href="https://blinoed-uwu.github.io/charodeyka/" target="_blank" rel="noopener">Салон «Чародейка» →</a>
+      <a href="barbershop/index.html" target="_blank" rel="noopener">Барбершоп «Бритва» →</a>
+      <a href="dom-kofe/index.html" target="_blank" rel="noopener">Дом Кофе →</a>
     </div>
   </footer>
 
+  <!-- LIGHTBOX -->
+  <div class="lightbox" id="lightbox" hidden role="dialog" aria-modal="true" aria-label="Просмотр экрана сайта">
+    <button class="lightbox-close" id="lightbox-close" type="button" aria-label="Закрыть">×</button>
+    <button class="lightbox-nav lightbox-prev" id="lightbox-prev" type="button" aria-label="Предыдущий экран">‹</button>
+    <figure class="lightbox-figure">
+      <img class="lightbox-img" id="lightbox-img" src="" alt="">
+      <figcaption class="lightbox-caption" id="lightbox-caption"></figcaption>
+    </figure>
+    <button class="lightbox-nav lightbox-next" id="lightbox-next" type="button" aria-label="Следующий экран">›</button>
+  </div>
+
+  <!-- TOAST -->
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden>Скопировано: @phant0mnight</div>
+
+  <script src="js/main.js"></script>
 </body>
 </html>
