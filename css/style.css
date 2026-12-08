@@ -692,8 +692,9 @@ h2 {
 
 .case-specs div {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
-  gap: 16px;
+  gap: 6px 16px;
   padding: 10px 0;
   border-bottom: 1px solid var(--line);
   font-size: 14px;
@@ -707,6 +708,17 @@ h2 {
 .case-specs dd {
   color: var(--text);
   text-align: right;
+}
+
+@media (max-width: 479px) {
+  .case-specs div {
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .case-specs dd {
+    text-align: left;
+  }
 }
 
 .case-actions {
@@ -788,11 +800,19 @@ h2 {
   background: transparent;
   color: var(--text-3);
   font-family: inherit;
-  font-size: 12px;
+  font-size: 11px;
   text-align: left;
   cursor: pointer;
   min-width: 0;
   transition: color 160ms var(--ease-out);
+}
+
+.thumb span {
+  display: block;
+  width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .thumb img {
@@ -1201,9 +1221,11 @@ h2 {
   background: rgba(8, 8, 10, 0.94);
   backdrop-filter: blur(8px);
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 24px;
+  gap: 16px;
+  padding: 68px 20px 24px;
   opacity: 0;
   transition: opacity 180ms var(--ease-out);
 }
@@ -1230,8 +1252,8 @@ h2 {
 }
 
 .lightbox-img {
-  max-height: 82vh;
-  max-width: 90vw;
+  max-height: 70vh;
+  max-width: 92vw;
   width: auto;
   height: auto;
   border-radius: var(--radius-inner);
@@ -1246,9 +1268,14 @@ h2 {
   text-align: center;
 }
 
+.lightbox-controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
 .lightbox-close,
 .lightbox-nav {
-  position: absolute;
   width: 44px;
   height: 44px;
   border-radius: var(--radius-ctrl);
@@ -1262,27 +1289,50 @@ h2 {
   transition: background-color 160ms var(--ease-out), border-color 160ms var(--ease-out);
 }
 
+.lightbox-close {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+}
+
 .lightbox-close:hover,
 .lightbox-nav:hover {
   background: var(--surface-3);
   border-color: var(--text);
 }
 
-.lightbox-close {
-  top: 20px;
-  right: 20px;
-}
+@media (min-width: 768px) {
+  .lightbox {
+    padding: 24px;
+  }
 
-.lightbox-prev {
-  left: 16px;
-  top: 50%;
-  transform: translateY(-50%);
-}
+  .lightbox-img {
+    max-height: 82vh;
+    max-width: 84vw;
+  }
 
-.lightbox-next {
-  right: 16px;
-  top: 50%;
-  transform: translateY(-50%);
+  .lightbox-controls {
+    display: contents;
+  }
+
+  .lightbox-close {
+    top: 20px;
+    right: 20px;
+  }
+
+  .lightbox-nav {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+  }
+
+  .lightbox-prev {
+    left: 20px;
+  }
+
+  .lightbox-next {
+    right: 20px;
+  }
 }
 
 /* ---------- toast ---------- */

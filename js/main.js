@@ -51,6 +51,17 @@
       ctx.arc(cx, cy, r2, 0, Math.PI * 2);
       ctx.stroke();
 
+      // Subtle degree ticks along the inner orbital arc
+      ctx.strokeStyle = 'rgba(245, 245, 247, 0.06)';
+      for (let i = 0; i < 24; i += 1) {
+        const a = (i / 24) * Math.PI * 2;
+        const innerR = r1 - (i % 3 === 0 ? 6 : 3);
+        ctx.beginPath();
+        ctx.moveTo(cx + Math.cos(a) * innerR, cy + Math.sin(a) * innerR);
+        ctx.lineTo(cx + Math.cos(a) * r1, cy + Math.sin(a) * r1);
+        ctx.stroke();
+      }
+
       // Tiny orbital marker dot
       const angle = prefersReducedMotion ? -0.45 : -0.45 + now * 0.000035;
       const mx = cx + Math.cos(angle) * r1;
