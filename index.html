@@ -3,17 +3,17 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Марк | Сайты для малого бизнеса за 3 дня</title>
-  <meta name="description" content="Делаю быстрые одностраничные сайты для салонов красоты, барбершопов, кофеен и мастерских. Работа без предоплаты, запуск за 3 дня, бесплатные правки.">
-  <meta name="theme-color" content="#070708">
+  <title>Марк — сайты для малого бизнеса за 3 дня</title>
+  <meta name="description" content="Собираю быстрые одностраничные сайты для салонов красоты, барбершопов, кофеен и локальных студий. Чистый код без конструкторов, бесплатный хостинг и оплата только после просмотра готовой страницы.">
+  <meta name="theme-color" content="#08080A">
   <link rel="canonical" href="https://blinoed-uwu.github.io/portfolio/">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
 
   <!-- Open Graph -->
   <meta property="og:type" content="website">
   <meta property="og:locale" content="ru_RU">
-  <meta property="og:title" content="Марк | Сайты для малого бизнеса за 3 дня">
-  <meta property="og:description" content="Быстрые лендинги на чистом коде для салонов, кофеен и барбершопов. Оплата только после просмотра готового сайта.">
+  <meta property="og:title" content="Марк — сайты для малого бизнеса за 3 дня">
+  <meta property="og:description" content="Быстрые одностраничные сайты для салонов, барбершопов и кофеен. Чистый код, бесплатный хостинг и оплата по СБП после сдачи.">
   <meta property="og:url" content="https://blinoed-uwu.github.io/portfolio/">
   <meta property="og:image" content="https://blinoed-uwu.github.io/portfolio/img/case3-hero.jpg">
 
@@ -36,29 +36,52 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body id="top">
+  <canvas class="space-canvas" id="space-canvas" aria-hidden="true"></canvas>
   <a class="skip-link" href="#main">Перейти к содержимому</a>
 
   <!-- HEADER -->
-  <header class="nav">
-    <div class="wrap nav-inner">
-      <a href="#top" class="logo">portfolio<span class="cursor">_</span></a>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a href="#top" class="brand" aria-label="Марк — наверх">
+        <svg class="brand-mark" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
+          <circle cx="3" cy="3" r="1.6" fill="currentColor"/>
+          <circle cx="9" cy="3" r="1.6" fill="currentColor"/>
+          <circle cx="15" cy="3" r="1.6" fill="currentColor"/>
+          <circle cx="3" cy="9" r="1.6" fill="currentColor"/>
+          <circle cx="9" cy="9" r="1.6" fill="currentColor" opacity="0.45"/>
+          <circle cx="15" cy="9" r="1.6" fill="currentColor"/>
+          <circle cx="3" cy="15" r="1.6" fill="currentColor"/>
+          <circle cx="9" cy="15" r="1.6" fill="currentColor"/>
+          <circle cx="15" cy="15" r="1.6" fill="#D71921"/>
+        </svg>
+        <span class="brand-name">Марк</span>
+      </a>
 
       <nav class="nav-links" id="nav-menu" aria-label="Основная навигация">
-        <a href="#work">Работы</a>
-        <a href="#process">Процесс</a>
-        <a href="#price">Цены</a>
-        <a href="#faq">Вопросы</a>
-        <a class="btn btn-solid nav-mobile-cta" href="https://t.me/phant0mnight" target="_blank" rel="noopener">Написать в Telegram</a>
+        <a href="#work" data-nav="work">Проекты</a>
+        <a href="#process" data-nav="process">Процесс</a>
+        <a href="#price" data-nav="price">Стоимость</a>
+        <a href="#faq" data-nav="faq">Вопросы</a>
+        <a class="btn btn-primary nav-mobile-cta" href="https://t.me/phant0mnight" target="_blank" rel="noopener">
+          <span>Написать в Telegram</span>
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4.5 11.5L11.5 4.5M6 4.5h5.5V10"/>
+          </svg>
+        </a>
       </nav>
 
-      <a class="btn btn-solid nav-cta" href="https://t.me/phant0mnight" target="_blank" rel="noopener">Telegram</a>
+      <a class="btn btn-primary nav-cta" href="https://t.me/phant0mnight" target="_blank" rel="noopener">
+        <span>Написать в Telegram</span>
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4.5 11.5L11.5 4.5M6 4.5h5.5V10"/>
+        </svg>
+      </a>
 
-      <button class="burger" id="burger" type="button" aria-label="Открыть меню" aria-expanded="false">
-        <span></span>
+      <button class="burger" id="burger" type="button" aria-label="Открыть меню" aria-expanded="false" aria-controls="nav-menu">
         <span></span>
         <span></span>
       </button>
@@ -68,355 +91,567 @@
   <main id="main">
     <!-- HERO -->
     <section class="hero wrap">
-      <div class="status-badge">
-        <span class="status-dot" aria-hidden="true"></span>
-        <span>Свободен для заказов · 2 места по стартовой цене</span>
+      <div class="hero-grid">
+        <div class="hero-copy">
+          <p class="hero-status">
+            <span class="hw-dot" aria-hidden="true"></span>
+            <span>Свободен для заказов · 2 из 3 стартовых мест</span>
+          </p>
+
+          <h1>Сайты для малого бизнеса за 3 дня</h1>
+
+          <p class="hero-sub">
+            Собираю быстрые одностраничные сайты для салонов красоты, барбершопов, кофеен и локальных студий.
+            Чистый код без конструкторов, бесплатный хостинг и оплата только после просмотра готовой страницы.
+          </p>
+
+          <div class="hero-actions">
+            <a class="btn btn-primary btn-lg" href="#work">
+              <span>Смотреть проекты</span>
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M8 3.5v9M4 8.5l4 4 4-4"/>
+              </svg>
+            </a>
+            <a class="btn btn-secondary btn-lg" href="https://t.me/phant0mnight" target="_blank" rel="noopener">
+              <span>Написать в Telegram</span>
+            </a>
+          </div>
+
+          <dl class="hero-specs">
+            <div>
+              <dt>Запуск</dt>
+              <dd>3 дня</dd>
+            </div>
+            <div>
+              <dt>Хостинг</dt>
+              <dd>0 ₽/мес</dd>
+            </div>
+            <div>
+              <dt>Оплата</dt>
+              <dd>После сдачи по СБП</dd>
+            </div>
+          </dl>
+        </div>
+
+        <!-- ORBITAL TELEMETRY VIEWER -->
+        <aside class="hero-viewer" id="hero-viewer" aria-label="Предпросмотр проектов">
+          <div class="viewer-head">
+            <div class="viewer-id">
+              <span class="mono-idx" id="hero-idx">01 / 03</span>
+              <span class="viewer-status" id="hero-kind">Коммерческий заказ</span>
+            </div>
+            <span class="viewer-url" id="hero-url">blinoed-uwu.github.io/charodeyka</span>
+          </div>
+
+          <button class="viewer-stage" id="hero-stage-btn" type="button" aria-label="Открыть экран проекта на весь экран">
+            <img id="hero-stage-img" src="img/case3-hero.jpg" alt="Салон красоты «Чародейка» — главный экран" width="1280" height="800">
+          </button>
+
+          <div class="viewer-meta">
+            <div>
+              <p class="viewer-title" id="hero-title">Салон красоты «Чародейка», Тольятти</p>
+              <p class="viewer-detail" id="hero-detail">Тольятти · 5 разделов прайса · DIKIDI + MAX</p>
+            </div>
+            <a class="viewer-ext" id="hero-link" href="https://blinoed-uwu.github.io/charodeyka/" target="_blank" rel="noopener" aria-label="Открыть сайт проекта">
+              <span>Открыть</span>
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M4.5 11.5L11.5 4.5M6 4.5h5.5V10"/>
+              </svg>
+            </a>
+          </div>
+
+          <div class="viewer-switch" role="group" aria-label="Переключить проект в окне предпросмотра">
+            <button class="switch-btn active" type="button" data-hero-case="0" aria-pressed="true">01 Чародейка</button>
+            <button class="switch-btn" type="button" data-hero-case="1" aria-pressed="false">02 Бритва</button>
+            <button class="switch-btn" type="button" data-hero-case="2" aria-pressed="false">03 Дом Кофе</button>
+          </div>
+
+          <div class="viewer-slots">
+            <span class="slot-dots" aria-hidden="true">
+              <i class="filled"></i>
+              <i></i>
+              <i></i>
+            </span>
+            <span class="slot-text">1 проект сдан · 2 места по 2 500 ₽</span>
+          </div>
+        </aside>
       </div>
-
-      <h1>Сайты для малого бизнеса <span class="accent">за 3 дня</span></h1>
-      <p class="sub">
-        Собираю быстрые одностраничные сайты для салонов красоты, барбершопов, кофеен и мастерских.
-        Работают на чистом коде без конструкторов и ежемесячных подписок.
-      </p>
-
-      <div class="hero-actions">
-        <a class="btn btn-solid btn-lg" href="#work">Смотреть работы</a>
-        <a class="btn btn-line btn-lg" href="https://t.me/phant0mnight" target="_blank" rel="noopener">Написать в Telegram</a>
-      </div>
-
-      <ul class="hero-stats">
-        <li>
-          <b>3 дня</b>
-          <span>срок запуска сайта</span>
-        </li>
-        <li>
-          <b>0 ₽</b>
-          <span>в месяц за хостинг</span>
-        </li>
-        <li>
-          <b>Оплата в конце</b>
-          <span>после просмотра готового сайта</span>
-        </li>
-      </ul>
     </section>
 
     <!-- CASES -->
     <section id="work" class="section wrap" data-reveal>
       <div class="section-head">
         <div>
-          <p class="tag">// кейсы</p>
-          <h2>Работы</h2>
+          <h2>Проекты</h2>
+          <p class="section-count" id="work-count">Показано: 3 из 3</p>
         </div>
 
-        <div class="filter-tabs" role="tablist" aria-label="Фильтр проектов">
-          <button class="filter-tab active" type="button" role="tab" aria-selected="true" data-filter="all">Все (3)</button>
-          <button class="filter-tab" type="button" role="tab" aria-selected="false" data-filter="commercial">Коммерческие (1)</button>
-          <button class="filter-tab" type="button" role="tab" aria-selected="false" data-filter="demo">Демо (2)</button>
+        <div class="filter-group" role="group" aria-label="Фильтр проектов">
+          <button class="filter-btn active" type="button" aria-pressed="true" data-filter="all">Все (3)</button>
+          <button class="filter-btn" type="button" aria-pressed="false" data-filter="commercial">Коммерческие (1)</button>
+          <button class="filter-btn" type="button" aria-pressed="false" data-filter="demo">Демо (2)</button>
         </div>
       </div>
 
-      <div class="cases-list">
+      <div class="cases-stack">
         <!-- CASE 01: CHARODEYKA -->
-        <article class="case" data-kind="commercial">
-          <div class="case-top">
-            <div>
-              <div class="case-kicker">
-                <span class="case-num">01</span>
-                <span class="case-badge badge-live">Коммерческий заказ</span>
+        <article class="case-row" data-kind="commercial" data-case="charodeyka">
+          <div class="case-info">
+            <div class="case-head-meta">
+              <span class="mono-idx">01</span>
+              <span class="status-pill status-live">Коммерческий заказ</span>
+            </div>
+            <h3>Салон красоты «Чародейка», Тольятти</h3>
+            <p class="case-desc">
+              Одностраничный сайт для салона полного цикла. Перенёс весь прайс по 5 направлениям
+              (маникюр, педикюр, парикмахерский зал, ресницы 2D–4D, воск, косметолог), добавил блок
+              стерильности и палитры, прямые ссылки на DIKIDI, Карты, 2ГИС, MAX и микроразметку Schema.org.
+            </p>
+
+            <dl class="case-specs">
+              <div>
+                <dt>Локация</dt>
+                <dd>Тольятти, ул. Голосова, 97</dd>
               </div>
-              <h3>Салон красоты «Чародейка», Тольятти</h3>
+              <div>
+                <dt>Срок</dt>
+                <dd>3 дня, 3 круга правок</dd>
+              </div>
+              <div>
+                <dt>Интеграции</dt>
+                <dd>DIKIDI, Яндекс Карты, 2ГИС, MAX, Telegram</dd>
+              </div>
+            </dl>
+
+            <div class="case-actions">
+              <a class="btn btn-primary" href="https://blinoed-uwu.github.io/charodeyka/" target="_blank" rel="noopener">
+                <span>Открыть живой сайт</span>
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M4.5 11.5L11.5 4.5M6 4.5h5.5V10"/>
+                </svg>
+              </a>
             </div>
-            <a class="btn btn-solid" href="https://blinoed-uwu.github.io/charodeyka/" target="_blank" rel="noopener">Открыть живой сайт →</a>
           </div>
 
-          <p class="case-desc">
-            Одностраничный сайт для салона красоты полного цикла на ул. Голосова, 97.
-            Перенёс весь прайс по 5 направлениям (маникюр, педикюр, парикмахерский зал, ресницы 2D–4D, воск, косметолог),
-            добавил блок стерильности и палитры, прямые переходы на DIKIDI, Яндекс Карты, 2ГИС, Telegram и MAX,
-            а также разметку Schema.org для поисковиков.
-          </p>
-
-          <div class="case-meta">
-            <div><span>Задача</span>Собрать витрину с прайсом и связкой всех площадок</div>
-            <div><span>Срок</span>3 дня (черновик в первый день и 3 круга правок)</div>
-            <div><span>Стек</span>HTML, CSS, JS, Schema.org, SEO</div>
-          </div>
-
-          <div class="browser-frame" data-case="charodeyka">
-            <div class="browser-bar">
-              <span class="browser-dots" aria-hidden="true"><i></i><i></i><i></i></span>
-              <span class="browser-url">blinoed-uwu.github.io/charodeyka</span>
-              <span class="browser-zoom">Клик по кадру для увеличения</span>
+          <div class="device-frame" data-case="charodeyka" data-active-index="0">
+            <div class="device-bar">
+              <span class="device-url">blinoed-uwu.github.io/charodeyka</span>
+              <span class="device-hint">Клик для увеличения</span>
             </div>
-            <button class="browser-stage" type="button" aria-label="Открыть скриншот сайта Чародейка на весь экран">
-              <img src="img/case3-hero.jpg" alt="Салон красоты Чародейка — главный экран" loading="lazy">
+            <button class="device-stage" type="button" aria-label="Открыть скриншот проекта Чародейка на весь экран">
+              <img src="img/case3-hero.jpg" alt="Салон красоты Чародейка — главный экран" width="1280" height="800">
             </button>
-            <div class="browser-thumbs" role="group" aria-label="Экраны проекта Чародейка">
-              <button class="thumb active" type="button" data-src="img/case3-hero.jpg" data-alt="Салон красоты Чародейка — главный экран">
-                <img src="img/case3-hero.jpg" alt="" loading="lazy">
+            <div class="device-thumbs" role="group" aria-label="Экраны проекта Чародейка">
+              <button class="thumb active" type="button" aria-pressed="true" aria-label="Экран: Главный" data-src="img/case3-hero.jpg" data-alt="Салон красоты Чародейка — главный экран">
+                <img src="img/case3-hero.jpg" alt="" width="1280" height="800">
+                <span>Главный</span>
               </button>
-              <button class="thumb" type="button" data-src="img/case3-services.jpg" data-alt="Салон красоты Чародейка — прайс салона">
-                <img src="img/case3-services.jpg" alt="" loading="lazy">
+              <button class="thumb" type="button" aria-pressed="false" aria-label="Экран: Прайс" data-src="img/case3-services.jpg" data-alt="Салон красоты Чародейка — прайс салона">
+                <img src="img/case3-services.jpg" alt="" width="1280" height="800">
+                <span>Прайс</span>
               </button>
-              <button class="thumb" type="button" data-src="img/case3-studio.jpg" data-alt="Салон красоты Чародейка — стерильность и палитра">
-                <img src="img/case3-studio.jpg" alt="" loading="lazy">
+              <button class="thumb" type="button" aria-pressed="false" aria-label="Экран: Стерильность" data-src="img/case3-studio.jpg" data-alt="Салон красоты Чародейка — стерильность и палитра">
+                <img src="img/case3-studio.jpg" alt="" width="1280" height="800">
+                <span>Стерильность</span>
               </button>
-              <button class="thumb" type="button" data-src="img/case3-contacts.jpg" alt="Салон красоты Чародейка — контакты">
-                <img src="img/case3-contacts.jpg" alt="" loading="lazy">
+              <button class="thumb" type="button" aria-pressed="false" aria-label="Экран: Контакты" data-src="img/case3-contacts.jpg" data-alt="Салон красоты Чародейка — контакты">
+                <img src="img/case3-contacts.jpg" alt="" width="1280" height="800">
+                <span>Контакты</span>
               </button>
             </div>
           </div>
         </article>
 
         <!-- CASE 02: BRITVA -->
-        <article class="case" data-kind="demo">
-          <div class="case-top">
-            <div>
-              <div class="case-kicker">
-                <span class="case-num">02</span>
-                <span class="case-badge badge-demo">Демо-концепт</span>
+        <article class="case-row" data-kind="demo" data-case="britva">
+          <div class="case-info">
+            <div class="case-head-meta">
+              <span class="mono-idx">02</span>
+              <span class="status-pill status-demo">Демо-концепт</span>
+            </div>
+            <h3>Барбершоп «Бритва»</h3>
+            <p class="case-desc">
+              Контрастный лендинг для мужского барбершопа: прайс-лист с отбивками, команда мастеров,
+              галерея с лайтбоксом, запись в Telegram и автоматический статус «сейчас открыто» по текущему времени.
+            </p>
+
+            <dl class="case-specs">
+              <div>
+                <dt>Формат</dt>
+                <dd>Лендинг мужского барбершопа</dd>
               </div>
-              <h3>Барбершоп «Бритва»</h3>
+              <div>
+                <dt>Функции</dt>
+                <dd>Прайс, мастера, галерея, статус работы</dd>
+              </div>
+              <div>
+                <dt>Связь</dt>
+                <dd>Быстрая запись в Telegram, адаптив 360–1920px</dd>
+              </div>
+            </dl>
+
+            <div class="case-actions">
+              <a class="btn btn-secondary" href="barbershop/index.html" target="_blank" rel="noopener">
+                <span>Открыть демо</span>
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M4.5 11.5L11.5 4.5M6 4.5h5.5V10"/>
+                </svg>
+              </a>
             </div>
-            <a class="btn btn-line" href="barbershop/index.html" target="_blank" rel="noopener">Открыть демо →</a>
           </div>
 
-          <p class="case-desc">
-            Тёмный лендинг для мужского барбершопа: прайс-лист с отбивками, команда мастеров,
-            галерея с лайтбоксом, запись в Telegram и автоматический статус «сейчас открыто» по времени.
-          </p>
-
-          <div class="case-meta">
-            <div><span>Задача</span>Записать клиента на стрижку за один клик</div>
-            <div><span>Срок</span>Бриф, прототип, правки и запуск</div>
-            <div><span>Стек</span>HTML, CSS, JS, без фреймворков</div>
-          </div>
-
-          <div class="browser-frame" data-case="britva">
-            <div class="browser-bar">
-              <span class="browser-dots" aria-hidden="true"><i></i><i></i><i></i></span>
-              <span class="browser-url">barbershop / demo</span>
-              <span class="browser-zoom">Клик по кадру для увеличения</span>
+          <div class="device-frame" data-case="britva" data-active-index="0">
+            <div class="device-bar">
+              <span class="device-url">barbershop / demo</span>
+              <span class="device-hint">Клик для увеличения</span>
             </div>
-            <button class="browser-stage" type="button" aria-label="Открыть скриншот барбершопа Бритва на весь экран">
-              <img src="img/case2-hero.jpg" alt="Барбершоп Бритва — главный экран" loading="lazy">
+            <button class="device-stage" type="button" aria-label="Открыть скриншот барбершопа Бритва на весь экран">
+              <img src="img/case2-hero.jpg" alt="Барбершоп Бритва — главный экран" width="1280" height="800" loading="lazy">
             </button>
-            <div class="browser-thumbs" role="group" aria-label="Экраны проекта Бритва">
-              <button class="thumb active" type="button" data-src="img/case2-hero.jpg" data-alt="Барбершоп Бритва — главный экран">
-                <img src="img/case2-hero.jpg" alt="" loading="lazy">
+            <div class="device-thumbs" role="group" aria-label="Экраны проекта Бритва">
+              <button class="thumb active" type="button" aria-pressed="true" aria-label="Экран: Главный" data-src="img/case2-hero.jpg" data-alt="Барбершоп Бритва — главный экран">
+                <img src="img/case2-hero.jpg" alt="" width="1280" height="800" loading="lazy">
+                <span>Главный</span>
               </button>
-              <button class="thumb" type="button" data-src="img/case2-services.jpg" data-alt="Барбершоп Бритва — прайс-лист">
-                <img src="img/case2-services.jpg" alt="" loading="lazy">
+              <button class="thumb" type="button" aria-pressed="false" aria-label="Экран: Прайс" data-src="img/case2-services.jpg" data-alt="Барбершоп Бритва — прайс-лист">
+                <img src="img/case2-services.jpg" alt="" width="1280" height="800" loading="lazy">
+                <span>Прайс</span>
               </button>
-              <button class="thumb" type="button" data-src="img/case2-barbers.jpg" data-alt="Барбершоп Бритва — команда мастеров">
-                <img src="img/case2-barbers.jpg" alt="" loading="lazy">
+              <button class="thumb" type="button" aria-pressed="false" aria-label="Экран: Мастера" data-src="img/case2-barbers.jpg" data-alt="Барбершоп Бритва — команда мастеров">
+                <img src="img/case2-barbers.jpg" alt="" width="1280" height="800" loading="lazy">
+                <span>Мастера</span>
               </button>
-              <button class="thumb" type="button" data-src="img/case2-booking.jpg" data-alt="Барбершоп Бритва — запись в Telegram">
-                <img src="img/case2-booking.jpg" alt="" loading="lazy">
+              <button class="thumb" type="button" aria-pressed="false" aria-label="Экран: Запись" data-src="img/case2-booking.jpg" data-alt="Барбершоп Бритва — запись в Telegram">
+                <img src="img/case2-booking.jpg" alt="" width="1280" height="800" loading="lazy">
+                <span>Запись</span>
               </button>
             </div>
           </div>
         </article>
 
         <!-- CASE 03: DOM KOFE -->
-        <article class="case" data-kind="demo">
-          <div class="case-top">
-            <div>
-              <div class="case-kicker">
-                <span class="case-num">03</span>
-                <span class="case-badge badge-demo">Демо-концепт</span>
+        <article class="case-row" data-kind="demo" data-case="dom-kofe">
+          <div class="case-info">
+            <div class="case-head-meta">
+              <span class="mono-idx">03</span>
+              <span class="status-pill status-demo">Демо-концепт</span>
+            </div>
+            <h3>Кофейня «Дом Кофе»</h3>
+            <p class="case-desc">
+              Светлый сайт в тёплой палитре для городской кофейни и выездного кейтеринга:
+              меню с ценами, блок заказа кофе-брейков, фотолента, отзывы и кнопка быстрой связи с готовым текстом.
+            </p>
+
+            <dl class="case-specs">
+              <div>
+                <dt>Формат</dt>
+                <dd>Городская кофейня и выездной кейтеринг</dd>
               </div>
-              <h3>Кофейня «Дом Кофе»</h3>
+              <div>
+                <dt>Функции</dt>
+                <dd>Меню с ценами, заказ кофе-брейков, отзывы</dd>
+              </div>
+              <div>
+                <dt>Связь</dt>
+                <dd>Заявка с готовым текстом в мессенджер</dd>
+              </div>
+            </dl>
+
+            <div class="case-actions">
+              <a class="btn btn-secondary" href="dom-kofe/index.html" target="_blank" rel="noopener">
+                <span>Открыть демо</span>
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M4.5 11.5L11.5 4.5M6 4.5h5.5V10"/>
+                </svg>
+              </a>
             </div>
-            <a class="btn btn-line" href="dom-kofe/index.html" target="_blank" rel="noopener">Открыть демо →</a>
           </div>
 
-          <p class="case-desc">
-            Тёплый сайт в «бумажной» палитре для городской кофейни и выездного кейтеринга:
-            меню с ценами, блок заказа кофе-брейков, фотолента, отзывы и кнопка быстрой связи с готовым текстом.
-          </p>
-
-          <div class="case-meta">
-            <div><span>Задача</span>Показать меню и принимать заявки на кейтеринг</div>
-            <div><span>Срок</span>Бриф, прототип, правки и запуск</div>
-            <div><span>Стек</span>HTML, CSS, JS, без фреймворков</div>
-          </div>
-
-          <div class="browser-frame" data-case="dom-kofe">
-            <div class="browser-bar">
-              <span class="browser-dots" aria-hidden="true"><i></i><i></i><i></i></span>
-              <span class="browser-url">dom-kofe / demo</span>
-              <span class="browser-zoom">Клик по кадру для увеличения</span>
+          <div class="device-frame" data-case="dom-kofe" data-active-index="0">
+            <div class="device-bar">
+              <span class="device-url">dom-kofe / demo</span>
+              <span class="device-hint">Клик для увеличения</span>
             </div>
-            <button class="browser-stage" type="button" aria-label="Открыть скриншот кофейни Дом Кофе на весь экран">
-              <img src="img/case-hero.jpg" alt="Кофейня Дом Кофе — главный экран" loading="lazy">
+            <button class="device-stage" type="button" aria-label="Открыть скриншот кофейни Дом Кофе на весь экран">
+              <img src="img/case-hero.jpg" alt="Кофейня Дом Кофе — главный экран" width="1296" height="872" loading="lazy">
             </button>
-            <div class="browser-thumbs" role="group" aria-label="Экраны проекта Дом Кофе">
-              <button class="thumb active" type="button" data-src="img/case-hero.jpg" data-alt="Кофейня Дом Кофе — главный экран">
-                <img src="img/case-hero.jpg" alt="" loading="lazy">
+            <div class="device-thumbs" role="group" aria-label="Экраны проекта Дом Кофе">
+              <button class="thumb active" type="button" aria-pressed="true" aria-label="Экран: Главный" data-src="img/case-hero.jpg" data-alt="Кофейня Дом Кофе — главный экран">
+                <img src="img/case-hero.jpg" alt="" width="1296" height="872" loading="lazy">
+                <span>Главный</span>
               </button>
-              <button class="thumb" type="button" data-src="img/case-menu.jpg" data-alt="Кофейня Дом Кофе — меню">
-                <img src="img/case-menu.jpg" alt="" loading="lazy">
+              <button class="thumb" type="button" aria-pressed="false" aria-label="Экран: Меню" data-src="img/case-menu.jpg" data-alt="Кофейня Дом Кофе — меню">
+                <img src="img/case-menu.jpg" alt="" width="1296" height="872" loading="lazy">
+                <span>Меню</span>
               </button>
-              <button class="thumb" type="button" data-src="img/case-catering.jpg" data-alt="Кофейня Дом Кофе — выездной кейтеринг">
-                <img src="img/case-catering.jpg" alt="" loading="lazy">
+              <button class="thumb" type="button" aria-pressed="false" aria-label="Экран: Кейтеринг" data-src="img/case-catering.jpg" data-alt="Кофейня Дом Кофе — выездной кейтеринг">
+                <img src="img/case-catering.jpg" alt="" width="1296" height="872" loading="lazy">
+                <span>Кейтеринг</span>
               </button>
-              <button class="thumb" type="button" data-src="img/case-contacts.jpg" alt="Кофейня Дом Кофе — контакты">
-                <img src="img/case-contacts.jpg" alt="" loading="lazy">
+              <button class="thumb" type="button" aria-pressed="false" aria-label="Экран: Контакты" data-src="img/case-contacts.jpg" data-alt="Кофейня Дом Кофе — контакты">
+                <img src="img/case-contacts.jpg" alt="" width="1296" height="872" loading="lazy">
+                <span>Контакты</span>
               </button>
             </div>
           </div>
         </article>
       </div>
 
-      <div class="case-next">
-        <p class="case-next-num">04</p>
-        <p class="case-next-title">Здесь будет сайт вашего бизнеса</p>
-        <p class="case-next-text">Набираю первые 3 реальных кейса: осталось 2 места по стартовой цене 2 500 ₽ за отзыв.</p>
-        <a class="btn btn-line" href="#contact">Обсудить проект →</a>
+      <div class="slot-banner">
+        <div class="slot-banner-copy">
+          <span class="mono-idx">04</span>
+          <div>
+            <h3>Здесь может быть сайт вашего бизнеса</h3>
+            <p>Набираю первые 3 коммерческих кейса: осталось 2 места по стартовой цене 2 500 ₽ за короткий отзыв.</p>
+          </div>
+        </div>
+        <a class="btn btn-secondary" href="#contact">Обсудить проект</a>
       </div>
     </section>
 
     <!-- PROCESS -->
     <section id="process" class="section wrap" data-reveal>
-      <p class="tag">// как работаю</p>
-      <h2>Четыре шага без созвонов</h2>
+      <h2>Как идёт работа</h2>
 
-      <ol class="steps-grid">
-        <li class="step-card">
-          <span class="step-num">01</span>
+      <ol class="timeline">
+        <li class="timeline-step">
+          <div class="timeline-top">
+            <span class="mono-idx">День 0</span>
+            <span class="timeline-node" aria-hidden="true"></span>
+          </div>
           <h3>Короткий бриф в переписке</h3>
-          <p>Отвечаете на 3–4 вопроса в Telegram или MAX. Если всё уже заполнено на Картах или в DIKIDI, сам соберу цены и фото оттуда.</p>
+          <p>Отвечаете на 3–4 вопроса в Telegram или MAX. Если прайс и фото уже есть на Картах или в DIKIDI, сам соберу их оттуда.</p>
         </li>
-        <li class="step-card">
-          <span class="step-num">02</span>
-          <h3>Черновик за сутки</h3>
-          <p>На следующий день присылаю живую ссылку. Можно открыть и покликать сразу с телефона и с компьютера.</p>
+
+        <li class="timeline-step">
+          <div class="timeline-top">
+            <span class="mono-idx">День 1</span>
+            <span class="timeline-node" aria-hidden="true"></span>
+          </div>
+          <h3>Живой черновик за сутки</h3>
+          <p>На следующий день присылаю рабочую ссылку. Можно сразу открыть с телефона и покликать все разделы.</p>
         </li>
-        <li class="step-card">
-          <span class="step-num">03</span>
+
+        <li class="timeline-step">
+          <div class="timeline-top">
+            <span class="mono-idx">День 2</span>
+            <span class="timeline-node" aria-hidden="true"></span>
+          </div>
           <h3>Бесплатные правки</h3>
-          <p>Меняю цвета, тексты, порядок блоков и фотографии, пока сайт полностью вас не устроит.</p>
+          <p>Меняю цвета, тексты, порядок блоков и фотографии до полного совпадения с тем, как вы видите свой бизнес.</p>
         </li>
-        <li class="step-card">
-          <span class="step-num">04</span>
+
+        <li class="timeline-step">
+          <div class="timeline-top">
+            <span class="mono-idx">День 3</span>
+            <span class="timeline-node active" aria-hidden="true"></span>
+          </div>
           <h3>Запуск и исходники</h3>
-          <p>Публикую сайт на бесплатном хостинге GitHub Pages и передаю все файлы. Его можно поставить в Карты, 2ГИС и соцсети.</p>
+          <p>Публикую сайт на бесплатном хостинге GitHub Pages, передаю все файлы и помогаю поставить ссылку в Карты, 2ГИС и DIKIDI.</p>
         </li>
       </ol>
     </section>
 
     <!-- PRICE -->
     <section id="price" class="section wrap" data-reveal>
-      <p class="tag">// цены</p>
-      <h2>Фиксированная стоимость</h2>
+      <h2>Стоимость</h2>
 
-      <div class="price-grid">
-        <div class="price-card price-hot">
-          <p class="price-badge">Осталось 2 места</p>
-          <h3>Лендинг «Старт»</h3>
-          <p class="price"><b>2 500 ₽</b></p>
-          <p class="price-sub">Полный одностраничный сайт по стартовой цене за короткий отзыв после сдачи.</p>
-          <ul class="price-features">
-            <li>Адаптация под телефон и компьютер</li>
-            <li>Прайс-лист, галерея работ, отзывы</li>
-            <li>Переходы на Карты, 2ГИС, DIKIDI, Telegram, MAX</li>
-            <li>Мета-теги и Schema.org для поисковиков</li>
+      <div class="price-layout">
+        <div class="price-main">
+          <div class="price-main-head">
+            <span class="slot-inline">
+              <span class="hw-dot" aria-hidden="true"></span>
+              <span>Осталось 2 стартовых места</span>
+            </span>
+            <h3>Лендинг «Старт»</h3>
+            <p class="price-val">2 500 ₽</p>
+            <p class="price-desc">Полный одностраничный сайт по стартовой цене за короткий отзыв после сдачи.</p>
+          </div>
+
+          <ul class="check-list">
+            <li>
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3.5 8.5l3 3 6-6.5"/>
+              </svg>
+              <span>Адаптация под телефон и компьютер</span>
+            </li>
+            <li>
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3.5 8.5l3 3 6-6.5"/>
+              </svg>
+              <span>Прайс-лист, галерея работ, отзывы</span>
+            </li>
+            <li>
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3.5 8.5l3 3 6-6.5"/>
+              </svg>
+              <span>Переходы на Карты, 2ГИС, DIKIDI, Telegram, MAX</span>
+            </li>
+            <li>
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3.5 8.5l3 3 6-6.5"/>
+              </svg>
+              <span>Мета-теги и Schema.org для поисковиков</span>
+            </li>
           </ul>
+
+          <a class="btn btn-primary btn-lg" href="#contact">Занять стартовое место</a>
         </div>
 
-        <div class="price-card">
-          <h3>Лендинг «Стандарт»</h3>
-          <p class="price">от <b>5 000 ₽</b></p>
-          <p class="price-sub">Обычная стоимость после закрытия трёх стартовых мест.</p>
-          <ul class="price-features">
-            <li>Индивидуальный дизайн под нишу бизнеса</li>
-            <li>Обработка фотографий и настройка структуры</li>
-            <li>Подключение домена при желании</li>
-            <li>Публикация и передача архива файлов</li>
-          </ul>
-        </div>
+        <div class="price-side">
+          <div class="price-tier">
+            <div class="price-tier-top">
+              <h3>Лендинг «Стандарт»</h3>
+              <span class="price-tier-val">от 5 000 ₽</span>
+            </div>
+            <p>Обычная стоимость после закрытия трёх стартовых мест: индивидуальный дизайн под нишу, обработка фото и привязка домена .ru.</p>
+          </div>
 
-        <div class="price-card">
-          <h3>Правки после сдачи</h3>
-          <p class="price"><b>0 ₽</b></p>
-          <p class="price-sub">Обновить цены, заменить фото или добавить новую ссылку после запуска.</p>
-          <ul class="price-features">
-            <li>Без абонентской платы за обслуживание</li>
-            <li>Мелкие изменения в день обращения</li>
-            <li>Помощь с размещением ссылки в Картах</li>
-          </ul>
+          <div class="price-tier">
+            <div class="price-tier-top">
+              <h3>Правки после запуска</h3>
+              <span class="price-tier-val">0 ₽</span>
+            </div>
+            <p>Обновить цены, заменить фотографию или добавить новую кнопку после сдачи сайта — без абонентской платы и подписок.</p>
+          </div>
         </div>
       </div>
 
-      <div class="guarantee">
-        <b>Гарантия без риска:</b> оплата только за готовый сайт, который вам понравился.
-        Если результат совсем не подойдёт, вы ничего не платите.
+      <div class="guarantee-box">
+        <span class="hw-dot" aria-hidden="true"></span>
+        <p><strong>Оплата только после приёмки.</strong> Сначала проверяете готовый сайт на своём телефоне. Если результат не подойдёт, вы ничего не платите.</p>
       </div>
     </section>
 
     <!-- FAQ -->
     <section id="faq" class="section wrap" data-reveal>
-      <p class="tag">// частые вопросы</p>
-      <h2>Короткие ответы</h2>
+      <div class="faq-grid">
+        <div class="faq-intro">
+          <h2>Вопросы</h2>
+          <p>Если не нашли ответ, напишите напрямую в Telegram — подскажу по вашей задаче.</p>
+        </div>
 
-      <div class="faq-list">
-        <details class="faq-item">
-          <summary>Сколько стоит хостинг и нужно ли платить каждый месяц?</summary>
-          <p>Ноль рублей. Сайт работает на бесплатном хостинге GitHub Pages — у него нет ежемесячных тарифов и скрытых подписок.</p>
-        </details>
-        <details class="faq-item">
-          <summary>Можно ли привязать свой красивый домен вида .ru?</summary>
-          <p>Да. Вы регистрируете домен на своё имя (обычно 200–300 ₽ в год), а я бесплатно привязываю его к сайту.</p>
-        </details>
-        <details class="faq-item">
-          <summary>Что делать, если у меня нет готовых текстов и фото?</summary>
-          <p>Возьму актуальные цены, описание услуг и фотографии из ваших карточек на Яндекс Картах, 2ГИС или DIKIDI, приведу в порядок и аккуратно оформлю.</p>
-        </details>
-        <details class="faq-item">
-          <summary>Будет ли сайт находиться в Яндексе и Google?</summary>
-          <p>В код сразу заложены SEO-ключи, карта сайта, robots.txt и микроразметка Schema.org. После запуска достаточно добавить ссылку в Яндекс Карты, 2ГИС и соцсети, чтобы поисковики быстрее её проиндексировали.</p>
-        </details>
-        <details class="faq-item">
-          <summary>Когда происходит оплата?</summary>
-          <p>Только в самом конце, когда вы проверили готовую страницу на телефоне и сказали, что всё устраивает. Перевод по СБП.</p>
-        </details>
+        <div class="faq-list">
+          <details class="faq-item">
+            <summary>
+              <span>Сколько стоит хостинг и нужно ли платить каждый месяц?</span>
+              <svg class="faq-plus" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
+                <path d="M8 3.5v9M3.5 8h9"/>
+              </svg>
+            </summary>
+            <p>Ноль рублей. Сайт работает на бесплатном хостинге GitHub Pages — у него нет ежемесячных тарифов и скрытых подписок.</p>
+          </details>
+
+          <details class="faq-item">
+            <summary>
+              <span>Можно ли привязать свой домен вида .ru?</span>
+              <svg class="faq-plus" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
+                <path d="M8 3.5v9M3.5 8h9"/>
+              </svg>
+            </summary>
+            <p>Да. Вы регистрируете домен на своё имя (обычно 200–300 ₽ в год), а я бесплатно привязываю его к сайту.</p>
+          </details>
+
+          <details class="faq-item">
+            <summary>
+              <span>Что делать, если нет готовых текстов и фотографий?</span>
+              <svg class="faq-plus" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
+                <path d="M8 3.5v9M3.5 8h9"/>
+              </svg>
+            </summary>
+            <p>Возьму актуальные цены, описание услуг и фотографии из ваших карточек на Яндекс Картах, 2ГИС или DIKIDI, приведу в порядок и аккуратно оформлю.</p>
+          </details>
+
+          <details class="faq-item">
+            <summary>
+              <span>Будет ли сайт находиться в Яндексе и Google?</span>
+              <svg class="faq-plus" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
+                <path d="M8 3.5v9M3.5 8h9"/>
+              </svg>
+            </summary>
+            <p>В код сразу заложены SEO-ключи, карта сайта, robots.txt и микроразметка Schema.org. После запуска достаточно добавить ссылку в Яндекс Карты, 2ГИС и соцсети, чтобы поисковики быстрее её проиндексировали.</p>
+          </details>
+
+          <details class="faq-item">
+            <summary>
+              <span>Когда и как происходит оплата?</span>
+              <svg class="faq-plus" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
+                <path d="M8 3.5v9M3.5 8h9"/>
+              </svg>
+            </summary>
+            <p>Только в самом конце, когда вы проверили готовую страницу на телефоне и сказали, что всё устраивает. Перевод по СБП.</p>
+          </details>
+        </div>
       </div>
     </section>
 
     <!-- CONTACT -->
     <section id="contact" class="section wrap contact" data-reveal>
-      <p class="tag">// связь</p>
-      <h2>Расскажите про свой бизнес, я соберу черновик</h2>
-      <p class="contact-sub">
-        Напишите в Telegram, чем занимаетесь и скиньте ссылку на вашу карточку в Картах или DIKIDI.
-        Отвечаю в течение дня.
-      </p>
-      <div class="contact-links">
-        <a class="btn btn-solid btn-lg" href="https://t.me/phant0mnight" target="_blank" rel="noopener">Написать в Telegram (@phant0mnight)</a>
-        <button class="btn btn-line btn-lg" id="copy-tg" type="button" data-copy="@phant0mnight">Скопировать @phant0mnight</button>
+      <div class="contact-panel">
+        <h2>Расскажите о бизнесе — соберу черновик за сутки</h2>
+        <p class="contact-sub">
+          Выберите направление, чтобы сразу подставить заготовку сообщения, или просто напишите в Telegram и скиньте ссылку на Карты или DIKIDI.
+        </p>
+
+        <div class="niche-group" role="group" aria-label="Выберите нишу бизнеса">
+          <button class="niche-btn active" type="button" aria-pressed="true" data-niche="beauty">Салон красоты</button>
+          <button class="niche-btn" type="button" aria-pressed="false" data-niche="barber">Барбершоп</button>
+          <button class="niche-btn" type="button" aria-pressed="false" data-niche="coffee">Кофейня</button>
+          <button class="niche-btn" type="button" aria-pressed="false" data-niche="other">Другой бизнес</button>
+        </div>
+
+        <p class="niche-preview" id="niche-preview">
+          «Привет! Нужен сайт для салона красоты по стартовой цене 2 500 ₽. Вот ссылка на наши Карты / DIKIDI: »
+        </p>
+
+        <div class="contact-actions">
+          <a class="btn btn-primary btn-lg" id="tg-direct-link" href="https://t.me/phant0mnight?text=%D0%9F%D1%80%D0%B8%D0%B2%D0%B5%D1%82!%20%D0%9D%D1%83%D0%B6%D0%B5%D0%BD%20%D1%81%D0%B0%D0%B9%D1%82%20%D0%B4%D0%BB%D1%8F%20%D1%81%D0%B0%D0%BB%D0%BE%D0%BD%D0%B0%20%D0%BA%D1%80%D0%B0%D1%81%D0%BE%D1%82%D1%8B%20%D0%BF%D0%BE%20%D1%81%D1%82%D0%B0%D1%80%D1%82%D0%BE%D0%B2%D0%BE%D0%B9%20%D1%86%D0%B5%D0%BD%D0%B5%202%20500%20%E2%82%BD.%20%D0%92%D0%BE%D1%82%20%D1%81%D1%81%D1%8B%D0%BB%D0%BA%D0%B0%20%D0%BD%D0%B0%20%D0%BD%D0%B0%D1%88%D0%B8%20%D0%9A%D0%B0%D1%80%D1%82%D1%8B%20%2F%20DIKIDI%3A%20" target="_blank" rel="noopener">
+            <span>Открыть Telegram (@phant0mnight)</span>
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4.5 11.5L11.5 4.5M6 4.5h5.5V10"/>
+            </svg>
+          </a>
+          <button class="btn btn-secondary btn-lg" id="copy-tg" type="button" data-copy="@phant0mnight">
+            <span>Скопировать @phant0mnight</span>
+          </button>
+        </div>
+
+        <p class="contact-note">Отвечаю в течение дня. Если удобнее переписываться в MAX — просто напишите об этом в Telegram, скину прямой контакт.</p>
       </div>
     </section>
   </main>
 
-  <footer class="footer wrap">
-    <span>© 2026 Марк · Сайты для малого бизнеса</span>
+  <footer class="site-footer wrap">
+    <span class="footer-copy">© 2026 Марк · Сайты для малого бизнеса</span>
     <div class="footer-links">
-      <a href="https://blinoed-uwu.github.io/charodeyka/" target="_blank" rel="noopener">Салон «Чародейка» →</a>
-      <a href="barbershop/index.html" target="_blank" rel="noopener">Барбершоп «Бритва» →</a>
-      <a href="dom-kofe/index.html" target="_blank" rel="noopener">Дом Кофе →</a>
+      <a href="https://blinoed-uwu.github.io/charodeyka/" target="_blank" rel="noopener">Чародейка</a>
+      <a href="barbershop/index.html" target="_blank" rel="noopener">Бритва</a>
+      <a href="dom-kofe/index.html" target="_blank" rel="noopener">Дом Кофе</a>
+      <a href="#top" class="back-to-top">Наверх</a>
     </div>
   </footer>
 
   <!-- LIGHTBOX -->
   <div class="lightbox" id="lightbox" hidden role="dialog" aria-modal="true" aria-label="Просмотр экрана сайта">
-    <button class="lightbox-close" id="lightbox-close" type="button" aria-label="Закрыть">×</button>
-    <button class="lightbox-nav lightbox-prev" id="lightbox-prev" type="button" aria-label="Предыдущий экран">‹</button>
+    <button class="lightbox-close" id="lightbox-close" type="button" aria-label="Закрыть просмотр">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
+        <path d="M4.5 4.5l9 9M13.5 4.5l-9 9"/>
+      </svg>
+    </button>
+    <button class="lightbox-nav lightbox-prev" id="lightbox-prev" type="button" aria-label="Предыдущий экран">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M11 4.5L6.5 9 11 13.5"/>
+      </svg>
+    </button>
     <figure class="lightbox-figure">
-      <img class="lightbox-img" id="lightbox-img" src="" alt="">
+      <img class="lightbox-img" id="lightbox-img" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="">
       <figcaption class="lightbox-caption" id="lightbox-caption"></figcaption>
     </figure>
-    <button class="lightbox-nav lightbox-next" id="lightbox-next" type="button" aria-label="Следующий экран">›</button>
+    <button class="lightbox-nav lightbox-next" id="lightbox-next" type="button" aria-label="Следующий экран">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M7 4.5L11.5 9 7 13.5"/>
+      </svg>
+    </button>
   </div>
 
   <!-- TOAST -->
