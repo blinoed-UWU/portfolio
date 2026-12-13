@@ -400,14 +400,17 @@ window.addEventListener('keydown', (e) => {
   }
 });
 
-// ==================== INTERACTIVE RADIAL ROULETTES ====================
+// ==================== INTERACTIVE INFINITE RADIAL ROULETTES ====================
 function createRoulette({ container, itemsEl, items, side, onSelect }) {
-  let virtualIndex = 0;
-  let targetIndex = 0;
+  const n = items.length;
+  let virtualIndex = 0; // Unbounded continuous position
+  let targetIndex = 0;  // Unbounded continuous target
+  let velocity = 0;     // Spring velocity
   let selectedIndex = 0;
   let isDragging = false;
   let dragStartPos = 0;
-  let dragStartIndex = 0;
+  let dragStartTarget = 0;
+  let lastWheelAt = 0;
 
   const buttons = items.map((item, idx) => {
     const btn = document.createElement('button');
@@ -416,17 +419,19 @@ function createRoulette({ container, itemsEl, items, side, onSelect }) {
     btn.setAttribute('role', 'option');
     btn.innerHTML = `<span>${item.name}</span><span class="roulette-item-price">${item.price} ₽</span>`;
     btn.addEventListener('click', () => {
-      if (Math.abs(virtualIndex - targetIndex) < 0.2) {
-        select(idx);
+      if (Math.abs(virtualIndex - targetIndex) < 0.35) {
+        let d = ((idx - selectedIndex) % n + n) % n;
+        if (d > n / 2) d -= n;
+        setTarget(Math.round(targetIndex) + d);
       }
     });
     itemsEl.appendChild(btn);
     return btn;
   });
 
-  function select(idx) {
-    const wrapped = ((idx % items.length) + items.length) % items.length;
-    targetIndex = wrapped;
+  function setTarget(nextUnbounded) {
+    targetIndex = nextUnbounded;
+    const wrapped = ((Math.round(targetIndex) % n) + n) % n;
     if (wrapped !== selectedIndex) {
       selectedIndex = wrapped;
       onSelect(items[wrapped], wrapped);
@@ -442,18 +447,28 @@ function createRoulette({ container, itemsEl, items, side, onSelect }) {
     });
   }
 
-  function render() {
-    virtualIndex += (targetIndex - virtualIndex) * 0.18;
+  let lastTime = performance.now();
+  function render(now) {
+    const dt = Math.min((now - lastTime) / 1000, 0.05);
+    lastTime = now;
+
+    if (isDragging) {
+      virtualIndex += (targetIndex - virtualIndex) * 0.32;
+      velocity = 0;
+    } else {
+      // Critically damped spring toward unbounded targetIndex
+      const accel = (targetIndex - virtualIndex) * 145 - velocity * 22;
+      velocity += accel * dt;
+      virtualIndex += velocity * dt;
+    }
+
     const isMobile = window.innerWidth < 768;
-    const n = items.length;
 
     buttons.forEach((btn, i) => {
-      // Shortest circular offset
-      let diff = i - virtualIndex;
-      while (diff > n / 2) diff -= n;
-      while (diff < -n / 2) diff += n;
+      let diff = ((i - virtualIndex) % n + n) % n;
+      if (diff > n / 2) diff -= n;
 
-      if (Math.abs(diff) > 2.6) {
+      if (Math.abs(diff) > 2.65) {
         btn.style.opacity = '0';
         btn.style.pointerEvents = 'none';
         return;
@@ -464,20 +479,19 @@ function createRoulette({ container, itemsEl, items, side, onSelect }) {
       btn.style.opacity = fade.toFixed(3);
 
       if (isMobile) {
-        // Horizontal curved thumb-arc on mobile bottom with clear pill separation
         const x = diff * 148;
         const y = Math.pow(Math.abs(diff), 1.5) * 14;
         const scale = 1 - Math.abs(diff) * 0.14;
         btn.style.zIndex = Math.abs(diff) < 0.35 ? '3' : '1';
         btn.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) translate(-50%, -50%) scale(${scale.toFixed(3)})`;
       } else {
-        // Vertical semi-circular edge roulette on desktop
         const ang = diff * 0.44;
         const r = 190;
         const xOffset = (Math.cos(ang) * r) - 120;
         const y = Math.sin(ang) * r;
         const scale = 1 - Math.abs(diff) * 0.09;
         const x = side === 'left' ? Math.max(16, xOffset) : -Math.max(16, xOffset);
+        btn.style.zIndex = Math.abs(diff) < 0.35 ? '3' : '1';
         btn.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) translateY(-50%) scale(${scale.toFixed(3)})`;
       }
     });
@@ -485,34 +499,35 @@ function createRoulette({ container, itemsEl, items, side, onSelect }) {
     requestAnimationFrame(render);
   }
 
-  // Pointer drag on roulette
   container.addEventListener('pointerdown', (e) => {
     if (e.target.closest('.roulette-item')) return;
     isDragging = true;
     container.setPointerCapture(e.pointerId);
     const isMobile = window.innerWidth < 768;
     dragStartPos = isMobile ? e.clientX : e.clientY;
-    dragStartIndex = targetIndex;
+    dragStartTarget = targetIndex;
   });
 
   container.addEventListener('pointermove', (e) => {
     if (!isDragging) return;
     const isMobile = window.innerWidth < 768;
     const delta = (isMobile ? e.clientX : e.clientY) - dragStartPos;
-    targetIndex = dragStartIndex - delta / 64;
+    targetIndex = dragStartTarget - delta / 64;
   });
 
   container.addEventListener('pointerup', () => {
     if (!isDragging) return;
     isDragging = false;
-    select(Math.round(targetIndex));
+    setTarget(Math.round(targetIndex));
   });
 
-  // Wheel directly over roulette spins the wheel
   container.addEventListener('wheel', (e) => {
     e.preventDefault();
     e.stopPropagation();
-    select(selectedIndex + (e.deltaY > 0 ? 1 : -1));
+    const now = performance.now();
+    if (now - lastWheelAt < 85 || Math.abs(e.deltaY) < 6) return;
+    lastWheelAt = now;
+    setTarget(Math.round(targetIndex) + (e.deltaY > 0 ? 1 : -1));
   }, { passive: false });
 
   updateSelectionClasses();
@@ -520,7 +535,7 @@ function createRoulette({ container, itemsEl, items, side, onSelect }) {
 
   return {
     step(delta) {
-      select(selectedIndex + delta);
+      setTarget(Math.round(targetIndex) + delta);
     }
   };
 }
