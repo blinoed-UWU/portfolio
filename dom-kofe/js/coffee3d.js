@@ -1,4 +1,6 @@
 import * as THREE from './vendor/three.module.min.js';
+import { GLTFLoader } from './vendor/GLTFLoader.js';
+import { RGBELoader } from './vendor/RGBELoader.js';
 
 export function createCoffee3D({ canvas, labelsContainer, prefersReducedMotion }) {
   const renderer = new THREE.WebGLRenderer({
@@ -11,20 +13,50 @@ export function createCoffee3D({ canvas, labelsContainer, prefersReducedMotion }
   THREE.ColorManagement.enabled = true;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.06;
+  renderer.toneMappingExposure = 1.08;
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
 
   const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(36, 1, 0.1, 40);
-  camera.position.set(0, 0.58, 6.8);
-  camera.lookAt(0, 0.05, 0);
+  const camera = new THREE.PerspectiveCamera(36, 1, 0.1, 45);
+  camera.position.set(0, 0.62, 6.85);
+  camera.lookAt(0, 0.04, 0);
 
-  // ==================== STUDIO LIGHTBOX ENVIRONMENT ====================
-  function buildStudioEnv() {
-    const pmrem = new THREE.PMREMGenerator(renderer);
+  // ==================== SPRING PHYSICS HELPER ====================
+  class Spring {
+    constructor(value, stiffness = 170, damping = 22) {
+      this.value = value;
+      this.target = value;
+      this.velocity = 0;
+      this.stiffness = stiffness;
+      this.damping = damping;
+    }
+    set(target) {
+      this.target = target;
+    }
+    impulse(v) {
+      this.velocity += v;
+    }
+    snap(value) {
+      this.value = value;
+      this.target = value;
+      this.velocity = 0;
+    }
+    update(dt) {
+      const force = (this.target - this.value) * this.stiffness;
+      const accel = force - this.velocity * this.damping;
+      this.velocity += accel * dt;
+      this.value += this.velocity * dt;
+      return this.value;
+    }
+  }
+
+  // ==================== STUDIO FALLBACK + REAL CAFE HDRI ====================
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  pmrem.compileEquirectangularShader();
+
+  function buildInstantStudioEnv() {
     const envScene = new THREE.Scene();
     envScene.background = new THREE.Color(0x2e1f16);
-
     const panels = [
       { pos: [5, 6, 4], size: [10, 6], color: 0xfff4e4 },
       { pos: [-6, 4, 3], size: [8, 5], color: 0xffd7a6 },
@@ -40,29 +72,42 @@ export function createCoffee3D({ canvas, labelsContainer, prefersReducedMotion }
       m.lookAt(0, 0, 0);
       envScene.add(m);
     }
-
     const rt = pmrem.fromScene(envScene, 0.04);
     scene.environment = rt.texture;
-    pmrem.dispose();
   }
-  buildStudioEnv();
+  buildInstantStudioEnv();
+
+  const rgbeLoader = new RGBELoader();
+  rgbeLoader.load(
+    './models/venice_sunset_1k.hdr',
+    (hdrTex) => {
+      hdrTex.mapping = THREE.EquirectangularReflectionMapping;
+      const rt = pmrem.fromEquirectangular(hdrTex);
+      scene.environment = rt.texture;
+      hdrTex.dispose();
+    },
+    undefined,
+    () => {
+      // Studio fallback remains active
+    }
+  );
 
   // Studio Lights
-  scene.add(new THREE.HemisphereLight(0xfff8ee, 0x5c3c28, 1.0));
+  scene.add(new THREE.HemisphereLight(0xfff8ee, 0x5c3c28, 0.95));
 
-  const keyLight = new THREE.DirectionalLight(0xfff3e0, 2.3);
+  const keyLight = new THREE.DirectionalLight(0xfff3e0, 2.25);
   keyLight.position.set(4.5, 6.5, 5.2);
   scene.add(keyLight);
 
-  const rimLight = new THREE.DirectionalLight(0xffcb8c, 1.45);
+  const rimLight = new THREE.DirectionalLight(0xffcb8c, 1.4);
   rimLight.position.set(-5.2, 3.8, -4.4);
   scene.add(rimLight);
 
-  const fillLight = new THREE.PointLight(0xffe9d0, 1.15, 16);
+  const fillLight = new THREE.PointLight(0xffe9d0, 1.1, 16);
   fillLight.position.set(-2.5, -1.2, 4.2);
   scene.add(fillLight);
 
-  // ==================== PROCEDURAL PBR TEXTURES ====================
+  // ==================== PROCEDURAL PBR & LIQUID TEXTURES ====================
   function createNoiseBump(size, contrast = 28, scale = 2) {
     const c = document.createElement('canvas');
     c.width = size;
@@ -137,8 +182,9 @@ export function createCoffee3D({ canvas, labelsContainer, prefersReducedMotion }
     depthWrite: false
   });
 
-  // ==================== 1024x1024 LIQUID TEXTURES ====================
-  function createLiquidTexture(style) {
+  const liquidTexCache = new Map();
+  function getLiquidTexture(style) {
+    if (liquidTexCache.has(style)) return liquidTexCache.get(style);
     const c = document.createElement('canvas');
     c.width = 1024;
     c.height = 1024;
@@ -153,7 +199,6 @@ export function createCoffee3D({ canvas, labelsContainer, prefersReducedMotion }
       g.fillStyle = grad;
       g.fillRect(0, 0, 1024, 1024);
 
-      // Tiger-stripe crema flecks
       for (let i = 0; i < 420; i++) {
         const ang = Math.random() * Math.PI * 2;
         const rad = 110 + Math.random() * 360;
@@ -185,7 +230,6 @@ export function createCoffee3D({ canvas, labelsContainer, prefersReducedMotion }
       g.fillStyle = grad;
       g.fillRect(0, 0, 1024, 1024);
     } else {
-      // Multi-leaf rosetta latte art
       const grad = g.createRadialGradient(512, 512, 60, 512, 512, 512);
       grad.addColorStop(0, '#be804a');
       grad.addColorStop(0.7, '#9e6233');
@@ -204,7 +248,6 @@ export function createCoffee3D({ canvas, labelsContainer, prefersReducedMotion }
       g.beginPath();
       g.ellipse(512, 278, 86, 62, 0, 0, Math.PI * 2);
       g.fill();
-      // Center stem cut
       g.strokeStyle = '#9e6233';
       g.lineWidth = 18;
       g.lineCap = 'round';
@@ -214,7 +257,6 @@ export function createCoffee3D({ canvas, labelsContainer, prefersReducedMotion }
       g.stroke();
     }
 
-    // Fine micro-bubbles around rim
     for (let i = 0; i < 180; i++) {
       const ang = Math.random() * Math.PI * 2;
       const rad = 360 + Math.random() * 130;
@@ -226,818 +268,610 @@ export function createCoffee3D({ canvas, labelsContainer, prefersReducedMotion }
 
     const tex = new THREE.CanvasTexture(c);
     tex.colorSpace = THREE.SRGBColorSpace;
+    liquidTexCache.set(style, tex);
     return tex;
   }
 
-  // ==================== SOFT CONTACT SHADOW TEXTURE ====================
   function createContactShadowTexture() {
     const c = document.createElement('canvas');
     c.width = 256;
     c.height = 256;
     const g = c.getContext('2d');
     const grad = g.createRadialGradient(128, 128, 10, 128, 128, 124);
-    grad.addColorStop(0, 'rgba(36, 22, 14, 0.22)');
+    grad.addColorStop(0, 'rgba(36, 22, 14, 0.24)');
     grad.addColorStop(0.55, 'rgba(36, 22, 14, 0.09)');
     grad.addColorStop(1, 'rgba(36, 22, 14, 0)');
     g.fillStyle = grad;
     g.fillRect(0, 0, 256, 256);
-    const tex = new THREE.CanvasTexture(c);
-    return tex;
+    return new THREE.CanvasTexture(c);
   }
 
-  // ==================== BUILD 3D COFFEE CUP + SAUCER + STEAM RIBBONS ====================
+  // ==================== GLTF MODEL NORMALIZATION HELPER ====================
+  const gltfLoader = new GLTFLoader();
+
+  function normalizeModel(root, targetSize, { align = 'center', envIntensity = 1.15 } = {}) {
+    root.updateMatrixWorld(true);
+    const box = new THREE.Box3().setFromObject(root);
+    const size = new THREE.Vector3();
+    const center = new THREE.Vector3();
+    box.getSize(size);
+    box.getCenter(center);
+
+    const maxDim = Math.max(size.x, size.y, size.z) || 1;
+    const scale = targetSize / maxDim;
+
+    const wrapper = new THREE.Group();
+    root.scale.multiplyScalar(scale);
+    root.position.set(
+      -center.x * scale,
+      align === 'bottom' ? -box.min.y * scale : -center.y * scale,
+      -center.z * scale
+    );
+    wrapper.add(root);
+
+    wrapper.traverse((obj) => {
+      if (obj.isMesh) {
+        obj.frustumCulled = false;
+        const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+        for (const m of mats) {
+          if (m && 'envMapIntensity' in m) {
+            m.envMapIntensity = envIntensity;
+          }
+        }
+      }
+    });
+
+    return { wrapper, box: new THREE.Box3().setFromObject(wrapper) };
+  }
+
+  // ==================== HERO CUP + DUAL-LAYER SWIRL LIQUID + STEAM ====================
   const cupRoot = new THREE.Group();
   const cupPivot = new THREE.Group();
   cupRoot.add(cupPivot);
   scene.add(cupRoot);
 
-  // Soft contact shadow disc
   const shadowDisc = new THREE.Mesh(
-    new THREE.PlaneGeometry(3.1, 3.1),
+    new THREE.PlaneGeometry(3.2, 3.2),
     new THREE.MeshBasicMaterial({ map: createContactShadowTexture(), transparent: true, depthWrite: false })
   );
   shadowDisc.rotation.x = -Math.PI / 2;
-  shadowDisc.position.y = -0.80;
+  shadowDisc.position.y = -0.86;
   cupPivot.add(shadowDisc);
 
-  // Sculpted Saucer
+  // Instant procedural fallback cup while cup.glb streams in
+  const cupModelSlot = new THREE.Group();
+  cupPivot.add(cupModelSlot);
+
+  const fallbackCup = new THREE.Group();
   const saucerPts = [
-    new THREE.Vector2(0.0, -0.78),
-    new THREE.Vector2(0.52, -0.78),
-    new THREE.Vector2(0.68, -0.75),
-    new THREE.Vector2(1.10, -0.68),
-    new THREE.Vector2(1.28, -0.56),
-    new THREE.Vector2(1.25, -0.52),
-    new THREE.Vector2(1.06, -0.63),
-    new THREE.Vector2(0.58, -0.68),
-    new THREE.Vector2(0.42, -0.68),
+    new THREE.Vector2(0.0, -0.78), new THREE.Vector2(0.54, -0.78),
+    new THREE.Vector2(1.12, -0.68), new THREE.Vector2(1.26, -0.55),
+    new THREE.Vector2(1.06, -0.63), new THREE.Vector2(0.42, -0.68),
     new THREE.Vector2(0.0, -0.68)
   ];
-  cupPivot.add(new THREE.Mesh(new THREE.LatheGeometry(saucerPts, 64), porcelainMat));
-
-  // Refined Cup Body
+  fallbackCup.add(new THREE.Mesh(new THREE.LatheGeometry(saucerPts, 48), porcelainMat));
   const cupPts = [
-    new THREE.Vector2(0.0, -0.67),
-    new THREE.Vector2(0.41, -0.67),
-    new THREE.Vector2(0.46, -0.62),
-    new THREE.Vector2(0.56, -0.48),
-    new THREE.Vector2(0.74, -0.06),
-    new THREE.Vector2(0.84, 0.40),
-    new THREE.Vector2(0.87, 0.53),
-    new THREE.Vector2(0.83, 0.565),
-    new THREE.Vector2(0.79, 0.54),
-    new THREE.Vector2(0.75, 0.42),
-    new THREE.Vector2(0.63, -0.08),
-    new THREE.Vector2(0.45, -0.52),
-    new THREE.Vector2(0.0, -0.54)
+    new THREE.Vector2(0.0, -0.67), new THREE.Vector2(0.42, -0.67),
+    new THREE.Vector2(0.74, -0.06), new THREE.Vector2(0.86, 0.53),
+    new THREE.Vector2(0.81, 0.56), new THREE.Vector2(0.75, 0.42),
+    new THREE.Vector2(0.45, -0.52), new THREE.Vector2(0.0, -0.54)
   ];
-  cupPivot.add(new THREE.Mesh(new THREE.LatheGeometry(cupPts, 64), porcelainMat));
+  fallbackCup.add(new THREE.Mesh(new THREE.LatheGeometry(cupPts, 48), porcelainMat));
+  cupModelSlot.add(fallbackCup);
 
-  // Gold Rim
-  const rimMesh = new THREE.Mesh(new THREE.TorusGeometry(0.835, 0.015, 16, 64), goldRimMat);
-  rimMesh.rotation.x = Math.PI / 2;
-  rimMesh.position.y = 0.555;
-  cupPivot.add(rimMesh);
+  let cupRimY = 0.43;
+  let liquidRadius = 0.72;
 
-  // Sculpted Cup Handle
-  const handleCurve = new THREE.CatmullRomCurve3([
-    new THREE.Vector3(0.79, 0.36, 0),
-    new THREE.Vector3(1.12, 0.40, 0),
-    new THREE.Vector3(1.20, 0.14, 0),
-    new THREE.Vector3(1.06, -0.18, 0),
-    new THREE.Vector3(0.62, -0.26, 0)
-  ]);
-  cupPivot.add(new THREE.Mesh(new THREE.TubeGeometry(handleCurve, 36, 0.068, 16, false), porcelainMat));
+  // Dual-layer liquid surface for vortex spin + smooth opacity crossfade
+  const liquidGroup = new THREE.Group();
+  liquidGroup.position.y = cupRimY;
+  cupPivot.add(liquidGroup);
 
-  // Liquid Disc + Ripple Ring
-  const liquidMat = new THREE.MeshStandardMaterial({
-    map: createLiquidTexture('rosetta'),
-    roughness: 0.28,
-    metalness: 0.02
+  const liquidMat = new THREE.MeshPhysicalMaterial({
+    map: getLiquidTexture('rosetta'),
+    roughness: 0.24,
+    clearcoat: 0.35,
+    clearcoatRoughness: 0.18,
+    transparent: true,
+    opacity: 1
   });
-  const liquidMesh = new THREE.Mesh(new THREE.CircleGeometry(0.745, 56), liquidMat);
+  const liquidMesh = new THREE.Mesh(new THREE.CircleGeometry(liquidRadius, 64), liquidMat);
   liquidMesh.rotation.x = -Math.PI / 2;
-  liquidMesh.position.y = 0.40;
-  cupPivot.add(liquidMesh);
+  liquidGroup.add(liquidMesh);
 
-  const rippleMat = new THREE.MeshBasicMaterial({
-    color: 0xffffff,
+  const liquidNextMat = new THREE.MeshPhysicalMaterial({
+    map: getLiquidTexture('rosetta'),
+    roughness: 0.24,
+    clearcoat: 0.35,
+    clearcoatRoughness: 0.18,
     transparent: true,
     opacity: 0,
-    side: THREE.DoubleSide,
     depthWrite: false
   });
-  const rippleMesh = new THREE.Mesh(new THREE.RingGeometry(0.18, 0.23, 40), rippleMat);
-  rippleMesh.rotation.x = -Math.PI / 2;
-  rippleMesh.position.y = 0.405;
-  cupPivot.add(rippleMesh);
+  const liquidNextMesh = new THREE.Mesh(new THREE.CircleGeometry(liquidRadius * 0.996, 64), liquidNextMat);
+  liquidNextMesh.rotation.x = -Math.PI / 2;
+  liquidNextMesh.position.y = 0.004;
+  liquidGroup.add(liquidNextMesh);
 
-  // Curved Translucent Steam Ribbons (NO oval spheres!)
-  function createSteamRibbonTexture() {
-    const c = document.createElement('canvas');
-    c.width = 128;
-    c.height = 256;
-    const g = c.getContext('2d');
-    const grad = g.createLinearGradient(0, 256, 0, 0);
-    grad.addColorStop(0, 'rgba(255,255,255,0)');
-    grad.addColorStop(0.25, 'rgba(255,252,246,0.22)');
-    grad.addColorStop(0.65, 'rgba(255,252,246,0.12)');
-    grad.addColorStop(1, 'rgba(255,255,255,0)');
-    g.fillStyle = grad;
-    for (let x = 0; x < 128; x++) {
-      const env = Math.sin((x / 128) * Math.PI);
-      g.globalAlpha = env * env;
-      g.fillRect(x, 0, 1, 256);
-    }
-    return new THREE.CanvasTexture(c);
-  }
-
-  const steamTex = createSteamRibbonTexture();
-  const steamRibbons = [];
+  // 3 Concentric Ripples
+  const ripples = [];
   for (let i = 0; i < 3; i++) {
-    const geo = new THREE.PlaneGeometry(0.32, 1.15, 6, 18);
-    const pos = geo.attributes.position;
-    for (let j = 0; j < pos.count; j++) {
-      const y = pos.getY(j);
-      pos.setZ(j, Math.sin(y * 3.8 + i * 1.4) * 0.08);
-      pos.setX(j, pos.getX(j) + Math.cos(y * 2.6 + i) * 0.04);
-    }
-    geo.computeVertexNormals();
     const mat = new THREE.MeshBasicMaterial({
-      map: steamTex,
+      color: 0xfff6e9,
       transparent: true,
-      opacity: 0.35,
+      opacity: 0,
       side: THREE.DoubleSide,
       depthWrite: false
     });
-    const ribbon = new THREE.Mesh(geo, mat);
-    ribbon.position.set((i - 1) * 0.20, 0.98, (i - 1) * 0.06);
-    ribbon.rotation.y = i * 0.85;
-    cupPivot.add(ribbon);
-    steamRibbons.push({ mesh: ribbon, phase: i * 2.1, baseX: (i - 1) * 0.20 });
+    const mesh = new THREE.Mesh(new THREE.RingGeometry(0.10, 0.14, 48), mat);
+    mesh.rotation.x = -Math.PI / 2;
+    mesh.position.y = cupRimY + 0.012;
+    cupPivot.add(mesh);
+    ripples.push({ mesh, mat, phase: i * 0.33 });
   }
 
-  // ==================== REAL SCULPTED 3D BARISTA SPOON ====================
-  function createBaristaSpoon() {
-    const g = new THREE.Group();
-    const spoonMat = new THREE.MeshPhysicalMaterial({
-      color: 0xeef1f5,
-      metalness: 0.94,
-      roughness: 0.14,
-      clearcoat: 0.55,
-      side: THREE.DoubleSide
-    });
+  // Load real cup.glb
+  let cupSwapPop = 0;
+  gltfLoader.load(
+    './models/cup.glb',
+    (gltf) => {
+      const { wrapper, box } = normalizeModel(gltf.scene, 2.35, { align: 'bottom', envIntensity: 1.25 });
+      wrapper.position.y = -0.78;
+      // Compute liquid surface height & radius relative to cup bounding box
+      const h = box.max.y - box.min.y;
+      const w = Math.max(box.max.x - box.min.x, box.max.z - box.min.z);
+      cupRimY = -0.78 + h * 0.80;
+      liquidRadius = Math.min(0.76, w * 0.285);
 
-    // 1. Concave elliptical spoon bowl (parametric vertex-displaced disc)
-    const bowlGeo = new THREE.SphereGeometry(0.145, 28, 18, 0, Math.PI * 2, Math.PI * 0.52, Math.PI * 0.48);
-    bowlGeo.scale(0.82, 0.36, 1.38);
-    const bowl = new THREE.Mesh(bowlGeo, spoonMat);
-    bowl.position.set(0, 0.04, 0.05);
-    g.add(bowl);
-
-    // 2. Graceful S-curved neck + tapered teardrop handle
-    const neckCurve = new THREE.CatmullRomCurve3([
-      new THREE.Vector3(0, 0.02, -0.14),
-      new THREE.Vector3(0, 0.14, -0.22),
-      new THREE.Vector3(0, 0.55, -0.26),
-      new THREE.Vector3(0, 1.05, -0.21),
-      new THREE.Vector3(0, 1.48, -0.24)
-    ]);
-    const handleGeo = new THREE.TubeGeometry(neckCurve, 36, 0.024, 12, false);
-    const hPos = handleGeo.attributes.position;
-    for (let i = 0; i < hPos.count; i++) {
-      const y = hPos.getY(i);
-      const t = Math.max(0, Math.min(1, y / 1.48));
-      // Flatten front-to-back & flare slightly into ergonomic teardrop top
-      const widthScale = t < 0.3 ? 1.0 : 1.0 + Math.sin((t - 0.3) * Math.PI * 0.8) * 1.15;
-      hPos.setX(i, hPos.getX(i) * widthScale);
-      hPos.setZ(i, -0.24 + (hPos.getZ(i) + 0.24) * 0.55);
-    }
-    handleGeo.computeVertexNormals();
-    g.add(new THREE.Mesh(handleGeo, spoonMat));
-
-    // Rounded handle tip cap
-    const cap = new THREE.Mesh(new THREE.SphereGeometry(0.036, 14, 12), spoonMat);
-    cap.scale.set(1.3, 0.8, 0.55);
-    cap.position.set(0, 1.48, -0.24);
-    g.add(cap);
-
-    g.position.set(0, 3.2, 0);
-    g.visible = false;
-    return g;
-  }
-
-  const spoonGroup = createBaristaSpoon();
-  cupRoot.add(spoonGroup);
-
-  // ==================== SCULPTED 3D EXPLODED INGREDIENTS ====================
-  function createSculptedBean() {
-    const geo = new THREE.SphereGeometry(0.20, 32, 24);
-    const pos = geo.attributes.position;
-    for (let i = 0; i < pos.count; i++) {
-      let x = pos.getX(i);
-      let y = pos.getY(i);
-      let z = pos.getZ(i);
-      // Elongate vertically into coffee bean proportions
-      y *= 1.32;
-      x *= 0.88;
-      z *= 0.62;
-      // Flatten belly (z > 0) and carve S-shaped crease
-      if (z > 0) {
-        z *= 0.55;
-        const sCurve = Math.sin(y * 7.5) * 0.026;
-        const distFromCrease = Math.abs(x - sCurve);
-        if (distFromCrease < 0.042) {
-          z -= (0.042 - distFromCrease) * 1.45;
-        }
+      liquidGroup.position.y = cupRimY;
+      liquidMesh.geometry.dispose();
+      liquidMesh.geometry = new THREE.CircleGeometry(liquidRadius, 64);
+      liquidNextMesh.geometry.dispose();
+      liquidNextMesh.geometry = new THREE.CircleGeometry(liquidRadius * 0.996, 64);
+      for (const r of ripples) {
+        r.mesh.position.y = cupRimY + 0.012;
       }
-      pos.setXYZ(i, x, y, z);
-    }
-    geo.computeVertexNormals();
-    const mat = new THREE.MeshPhysicalMaterial({
-      color: 0x3b1e10,
+
+      cupModelSlot.remove(fallbackCup);
+      cupModelSlot.add(wrapper);
+      cupSwapPop = 1;
+    },
+    undefined,
+    () => {}
+  );
+
+  // Curved Steam Ribbons
+  const steamRibbons = [];
+  for (let i = 0; i < 4; i++) {
+    const curve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(0, 0, 0),
+      new THREE.Vector3(0.06, 0.25, 0.03),
+      new THREE.Vector3(-0.05, 0.55, -0.02),
+      new THREE.Vector3(0.03, 0.85, 0.02)
+    ]);
+    const mat = new THREE.MeshBasicMaterial({
+      color: 0xf7eee3,
+      transparent: true,
+      opacity: 0.26,
+      depthWrite: false
+    });
+    const ribbon = new THREE.Mesh(new THREE.TubeGeometry(curve, 20, 0.024, 8, false), mat);
+    ribbon.position.set((i - 1.5) * 0.20, 0.82, (i % 2 === 0 ? 1 : -1) * 0.14);
+    cupPivot.add(ribbon);
+    steamRibbons.push({ mesh: ribbon, baseX: ribbon.position.x, baseZ: ribbon.position.z, phase: i * 1.6 });
+  }
+
+  // ==================== SCULPTED 3D BARISTA SPOON ====================
+  const spoonGroup = new THREE.Group();
+  spoonGroup.visible = false;
+  cupPivot.add(spoonGroup);
+
+  const spoonMat = new THREE.MeshPhysicalMaterial({
+    color: 0xe6c896,
+    roughness: 0.16,
+    metalness: 0.88,
+    clearcoat: 0.45,
+    transparent: true,
+    opacity: 1
+  });
+
+  // Concave teardrop spoon bowl + tapered S-curved barista handle
+  const bowlGeo = new THREE.SphereGeometry(0.16, 28, 18, 0, Math.PI * 2, Math.PI * 0.50, Math.PI * 0.50);
+  const bowlMesh = new THREE.Mesh(bowlGeo, spoonMat);
+  bowlMesh.scale.set(0.86, 0.58, 1.42);
+  bowlMesh.position.y = 0.08;
+  const bowlRim = new THREE.Mesh(new THREE.TorusGeometry(0.145, 0.012, 10, 28), spoonMat);
+  bowlRim.rotation.x = Math.PI / 2;
+  bowlRim.scale.set(0.86, 1.42, 1);
+  bowlRim.position.y = 0.08;
+
+  const handleMesh = new THREE.Mesh(
+    new THREE.TubeGeometry(
+      new THREE.CatmullRomCurve3([
+        new THREE.Vector3(0, 0.09, -0.18),
+        new THREE.Vector3(0, 0.46, -0.13),
+        new THREE.Vector3(0, 1.08, -0.02),
+        new THREE.Vector3(0, 1.56, 0.04)
+      ]),
+      28,
+      0.026,
+      12,
+      false
+    ),
+    spoonMat
+  );
+  const handleFinial = new THREE.Mesh(new THREE.SphereGeometry(0.036, 14, 12), spoonMat);
+  handleFinial.scale.set(1.1, 1.45, 0.7);
+  handleFinial.position.set(0, 1.57, 0.04);
+  spoonGroup.add(bowlMesh, bowlRim, handleMesh, handleFinial);
+
+  // ==================== SHARED EXTERNAL ASSET TEMPLATES FOR INGREDIENTS ====================
+  const ingredientTemplates = {};
+
+  function preloadIngredientGLTF(key, url, targetSize, postProcess) {
+    gltfLoader.load(
+      url,
+      (gltf) => {
+        const { wrapper } = normalizeModel(gltf.scene, targetSize, { align: 'center', envIntensity: 1.25 });
+        if (postProcess) postProcess(wrapper);
+        ingredientTemplates[key] = wrapper;
+      },
+      undefined,
+      () => {}
+    );
+  }
+
+  preloadIngredientGLTF('jug', './models/mug.glb', 0.86);
+  preloadIngredientGLTF('glass', './models/glass.glb', 0.88, (w) => {
+    const water = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.24, 0.21, 0.42, 24),
+      new THREE.MeshPhysicalMaterial({ color: 0xc2ebff, roughness: 0.08, transparent: true, opacity: 0.72, ior: 1.33 })
+    );
+    water.position.y = -0.04;
+    w.add(water);
+  });
+  preloadIngredientGLTF('latteGlass', './models/latte.glb', 0.98);
+
+  // ==================== PROCEDURAL MICRO-INGREDIENTS ====================
+  function createSculptedBean() {
+    const g = new THREE.Group();
+    const mat = new THREE.MeshStandardMaterial({
+      color: 0x4b2916,
       bumpMap: roastBump,
-      bumpScale: 0.012,
-      roughness: 0.38,
-      metalness: 0.04,
-      clearcoat: 0.28,
-      clearcoatRoughness: 0.42
+      bumpScale: 0.015,
+      roughness: 0.42,
+      metalness: 0.05
     });
-    return new THREE.Mesh(geo, mat);
-  }
-
-  function createCafeGlass(liquidColor, { tall = false, translucent = false, ice = false } = {}) {
-    const g = new THREE.Group();
-    const h = tall ? 0.78 : 0.56;
-    const rTop = tall ? 0.27 : 0.25;
-    const rBot = tall ? 0.20 : 0.185;
-    const wall = 0.022;
-
-    // Thick-bottomed café glass Lathe
-    const pts = [
-      new THREE.Vector2(0, -h / 2),
-      new THREE.Vector2(rBot, -h / 2),
-      new THREE.Vector2(rTop, h / 2),
-      new THREE.Vector2(rTop - wall * 0.5, h / 2 + 0.01),
-      new THREE.Vector2(rTop - wall, h / 2),
-      new THREE.Vector2(rBot - wall, -h / 2 + 0.08),
-      new THREE.Vector2(0, -h / 2 + 0.08)
-    ];
-    g.add(new THREE.Mesh(new THREE.LatheGeometry(pts, 36), glassMat));
-
-    // Liquid inside with raised meniscus rim
-    const liqH = h * 0.72;
-    const liqMat = new THREE.MeshPhysicalMaterial({
-      color: liquidColor,
-      roughness: translucent ? 0.10 : 0.22,
-      transparent: translucent,
-      opacity: translucent ? 0.58 : 0.98,
-      clearcoat: 0.65
-    });
-    const liq = new THREE.Mesh(
-      new THREE.CylinderGeometry(rTop * 0.86, rBot * 0.86, liqH, 32),
-      liqMat
-    );
-    liq.position.y = -h / 2 + 0.08 + liqH / 2;
-    g.add(liq);
-
-    const meniscus = new THREE.Mesh(
-      new THREE.TorusGeometry(rTop * 0.84, 0.012, 10, 32),
-      liqMat
-    );
-    meniscus.rotation.x = Math.PI / 2;
-    meniscus.position.y = -h / 2 + 0.08 + liqH;
-    g.add(meniscus);
-
-    if (ice) {
-      const iceMat = new THREE.MeshPhysicalMaterial({
-        color: 0xe6f7ff,
-        roughness: 0.08,
-        transparent: true,
-        opacity: 0.52,
-        clearcoat: 1.0
-      });
-      const cube = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.14, 0.14), iceMat);
-      cube.position.set(0.03, liq.position.y + liqH * 0.35, 0.02);
-      cube.rotation.set(0.35, 0.6, -0.25);
-      g.add(cube);
-    }
-
-    return g;
-  }
-
-  function createFoamSwirlMesh() {
-    // Fluted soft-serve microfoam peak
-    const pts = [];
-    for (let i = 0; i <= 20; i++) {
-      const t = i / 20;
-      const r = Math.sin(t * Math.PI * 0.85) * (1 - t * 0.65) * 0.30;
-      const y = -0.18 + t * 0.44;
-      pts.push(new THREE.Vector2(Math.max(0.001, r), y));
-    }
-    const geo = new THREE.LatheGeometry(pts, 36);
-    const pos = geo.attributes.position;
-    for (let i = 0; i < pos.count; i++) {
-      const x = pos.getX(i);
-      const y = pos.getY(i);
-      const z = pos.getZ(i);
-      const ang = Math.atan2(z, x);
-      const flute = 1 + Math.sin(ang * 5 + y * 10) * 0.10;
-      pos.setXYZ(i, x * flute, y, z * flute);
-    }
-    geo.computeVertexNormals();
-    return new THREE.Mesh(geo, new THREE.MeshStandardMaterial({
-      color: 0xfff9f2,
-      bumpMap: ceramicBump,
-      bumpScale: 0.005,
-      roughness: 0.68
-    }));
-  }
-
-  function createCreamPitcher() {
-    const g = new THREE.Group();
-    const pts = [
-      new THREE.Vector2(0, -0.22),
-      new THREE.Vector2(0.18, -0.22),
-      new THREE.Vector2(0.24, -0.05),
-      new THREE.Vector2(0.19, 0.18),
-      new THREE.Vector2(0.22, 0.24),
-      new THREE.Vector2(0.19, 0.24),
-      new THREE.Vector2(0.16, 0.16),
-      new THREE.Vector2(0.19, -0.05),
-      new THREE.Vector2(0, -0.18)
-    ];
-    g.add(new THREE.Mesh(new THREE.LatheGeometry(pts, 32), porcelainMat));
-    const handle = new THREE.Mesh(
+    const halfGeo = new THREE.SphereGeometry(0.24, 24, 20, 0, Math.PI);
+    const left = new THREE.Mesh(halfGeo, mat);
+    left.scale.set(1.15, 0.82, 0.65);
+    left.position.z = 0.014;
+    const right = new THREE.Mesh(halfGeo, mat);
+    right.scale.set(1.15, 0.82, 0.65);
+    right.rotation.y = Math.PI;
+    right.position.z = -0.014;
+    const seam = new THREE.Mesh(
       new THREE.TubeGeometry(
         new THREE.CatmullRomCurve3([
-          new THREE.Vector3(0.19, 0.14, 0),
-          new THREE.Vector3(0.32, 0.12, 0),
-          new THREE.Vector3(0.30, -0.08, 0),
-          new THREE.Vector3(0.21, -0.12, 0)
+          new THREE.Vector3(-0.22, 0.04, 0),
+          new THREE.Vector3(-0.07, 0.14, 0.025),
+          new THREE.Vector3(0.07, 0.14, -0.025),
+          new THREE.Vector3(0.22, 0.04, 0)
         ]),
-        20, 0.025, 10, false
+        18, 0.022, 8, false
       ),
-      porcelainMat
+      new THREE.MeshStandardMaterial({ color: 0x1d0e07, roughness: 0.85 })
     );
-    g.add(handle);
-    const creamDisc = new THREE.Mesh(
-      new THREE.CircleGeometry(0.165, 24),
-      new THREE.MeshStandardMaterial({ color: 0xf9ebd2, roughness: 0.25 })
-    );
-    creamDisc.rotation.x = -Math.PI / 2;
-    creamDisc.position.y = 0.14;
-    g.add(creamDisc);
+    g.add(left, right, seam);
+    g.rotation.set(0.5, 0.3, 0.2);
     return g;
   }
 
-  function createCaramelCube() {
+  function buildIngredientMesh(kind) {
     const g = new THREE.Group();
-    const shape = new THREE.Shape();
-    const s = 0.14;
-    shape.moveTo(-s, -s);
-    shape.lineTo(s, -s);
-    shape.lineTo(s, s);
-    shape.lineTo(-s, s);
-    shape.closePath();
-    const geo = new THREE.ExtrudeGeometry(shape, {
-      depth: 0.24,
-      bevelEnabled: true,
-      bevelThickness: 0.04,
-      bevelSize: 0.04,
-      bevelSegments: 4
-    });
-    geo.center();
-    const mat = new THREE.MeshPhysicalMaterial({
-      color: 0xc97022,
-      roughness: 0.14,
-      clearcoat: 0.9,
-      clearcoatRoughness: 0.08
-    });
-    g.add(new THREE.Mesh(geo, mat));
-    const saltMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.2 });
-    for (const [x, z] of [[-0.04, 0.03], [0.05, -0.02], [0.01, 0.05]]) {
-      const f = new THREE.Mesh(new THREE.BoxGeometry(0.028, 0.02, 0.028), saltMat);
-      f.position.set(x, 0.165, z);
-      g.add(f);
-    }
-    g.rotation.set(0.25, 0.45, -0.15);
-    return g;
-  }
 
-  function createLavenderSprig() {
-    const g = new THREE.Group();
-    const stemMat = new THREE.MeshStandardMaterial({ color: 0x5c7a4d, roughness: 0.72 });
-    const budMat = new THREE.MeshStandardMaterial({ color: 0x8d67ba, roughness: 0.48 });
-    const stemCurve = new THREE.CatmullRomCurve3([
-      new THREE.Vector3(0, -0.34, 0),
-      new THREE.Vector3(-0.04, 0, 0.02),
-      new THREE.Vector3(0.05, 0.36, -0.02)
-    ]);
-    g.add(new THREE.Mesh(new THREE.TubeGeometry(stemCurve, 20, 0.016, 8, false), stemMat));
-    for (let i = 0; i < 16; i++) {
-      const t = 0.35 + (i / 16) * 0.65;
-      const pt = stemCurve.getPoint(t);
-      const ang = i * 2.1;
-      const bud = new THREE.Mesh(new THREE.SphereGeometry(0.046, 10, 10), budMat);
-      bud.scale.set(0.72, 1.35, 0.72);
-      bud.position.set(pt.x + Math.cos(ang) * 0.048, pt.y, pt.z + Math.sin(ang) * 0.048);
-      bud.rotation.z = -Math.cos(ang) * 0.5;
-      g.add(bud);
-    }
-    return g;
-  }
-
-  function createChocolateSquares() {
-    const g = new THREE.Group();
-    const chocMat = new THREE.MeshPhysicalMaterial({
-      color: 0x381b10,
-      roughness: 0.32,
-      clearcoat: 0.25
-    });
-    const base = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.06, 0.26), chocMat);
-    g.add(base);
-    for (const x of [-0.09, 0.09]) {
-      for (const z of [-0.06, 0.06]) {
-        const sq = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.04, 0.10), chocMat);
-        sq.position.set(x, 0.04, z);
-        g.add(sq);
+    if (kind === 'bean') {
+      g.add(createSculptedBean());
+    } else if (kind === 'beans2') {
+      const b1 = createSculptedBean();
+      b1.position.set(-0.15, 0.06, 0.05);
+      b1.scale.setScalar(0.84);
+      const b2 = createSculptedBean();
+      b2.position.set(0.16, -0.05, -0.04);
+      b2.rotation.set(-0.4, 0.8, 0.3);
+      b2.scale.setScalar(0.78);
+      g.add(b1, b2);
+    } else if (kind === 'milk' || kind === 'cream') {
+      if (ingredientTemplates.jug) {
+        g.add(ingredientTemplates.jug.clone());
+      } else {
+        const pitcherPts = [
+          new THREE.Vector2(0.0, -0.34), new THREE.Vector2(0.22, -0.34),
+          new THREE.Vector2(0.28, -0.10), new THREE.Vector2(0.20, 0.24),
+          new THREE.Vector2(0.24, 0.36), new THREE.Vector2(0.18, 0.22),
+          new THREE.Vector2(0.23, -0.10), new THREE.Vector2(0.0, -0.28)
+        ];
+        g.add(new THREE.Mesh(new THREE.LatheGeometry(pitcherPts, 32), porcelainMat));
       }
-    }
-    g.rotation.set(0.35, 0.5, -0.2);
-    return g;
-  }
-
-  function createMarshmallowMesh() {
-    const g = new THREE.Group();
-    const m1 = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.11, 0.11, 0.16, 20),
-      new THREE.MeshStandardMaterial({ color: 0xfff6f0, roughness: 0.85 })
-    );
-    const top1 = new THREE.Mesh(
-      new THREE.CircleGeometry(0.105, 20),
-      new THREE.MeshStandardMaterial({ color: 0xd9a068, roughness: 0.75 })
-    );
-    top1.rotation.x = -Math.PI / 2;
-    top1.position.y = 0.081;
-    m1.add(top1);
-    m1.position.set(-0.09, 0, 0.04);
-    m1.rotation.z = 0.35;
-
-    const m2 = m1.clone();
-    m2.position.set(0.11, 0.09, -0.05);
-    m2.rotation.z = -0.35;
-    g.add(m1, m2);
-    return g;
-  }
-
-  function buildIngredientObject(kind) {
-    switch (kind) {
-      case 'bean': return createSculptedBean();
-      case 'beans2': {
-        const g = new THREE.Group();
-        const b1 = createSculptedBean();
-        b1.position.set(-0.14, -0.04, 0.05);
-        const b2 = createSculptedBean();
-        b2.position.set(0.14, 0.06, -0.04);
-        b2.rotation.set(0.3, 1.2, -0.2);
-        g.add(b1, b2);
-        return g;
+    } else if (kind === 'milkTall') {
+      if (ingredientTemplates.latteGlass) {
+        g.add(ingredientTemplates.latteGlass.clone());
+      } else {
+        const tallGlass = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.17, 0.84, 32, 1, true), glassMat);
+        const tallMilk = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.20, 0.15, 0.68, 32),
+          new THREE.MeshPhysicalMaterial({ color: 0xfff8ee, roughness: 0.18 })
+        );
+        tallMilk.position.y = -0.06;
+        g.add(tallGlass, tallMilk);
       }
-      case 'milk': return createCafeGlass(0xfffaf2);
-      case 'milkTall': return createCafeGlass(0xfffaf2, { tall: true });
-      case 'cream': return createCreamPitcher();
-      case 'water': return createCafeGlass(0xcbeeff, { translucent: true, ice: true });
-      case 'foam': return createFoamSwirlMesh();
-      case 'caramel': return createCaramelCube();
-      case 'lavender': return createLavenderSprig();
-      case 'cocoa': return createChocolateSquares();
-      case 'marshmallow': return createMarshmallowMesh();
-      default: return createSculptedBean();
+    } else if (kind === 'water') {
+      if (ingredientTemplates.glass) {
+        g.add(ingredientTemplates.glass.clone());
+      } else {
+        const wGlass = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.20, 0.66, 32, 1, true), glassMat);
+        const water = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.23, 0.18, 0.44, 32),
+          new THREE.MeshPhysicalMaterial({ color: 0xc2ebff, roughness: 0.08, transparent: true, opacity: 0.72, ior: 1.33 })
+        );
+        water.position.y = -0.08;
+        g.add(wGlass, water);
+      }
+    } else if (kind === 'foam') {
+      const foamMat = new THREE.MeshPhysicalMaterial({ color: 0xfffaf3, roughness: 0.34, clearcoat: 0.25 });
+      const swirlPts = [];
+      for (let i = 0; i <= 24; i++) {
+        const p = i / 24;
+        const ang = p * Math.PI * 5;
+        const rad = 0.28 * (1 - p * 0.85);
+        swirlPts.push(new THREE.Vector3(Math.cos(ang) * rad, -0.12 + p * 0.34, Math.sin(ang) * rad));
+      }
+      g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(swirlPts), 48, 0.075, 12, false), foamMat));
+    } else if (kind === 'caramel') {
+      const carMat = new THREE.MeshPhysicalMaterial({
+        color: 0xd9872e, roughness: 0.10, clearcoat: 1.0, transparent: true, opacity: 0.92, ior: 1.48
+      });
+      const cube = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.36, 0.42), carMat);
+      cube.rotation.set(0.3, 0.5, 0.2);
+      g.add(cube);
+      const saltMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.2 });
+      for (let i = 0; i < 6; i++) {
+        const fleck = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.025, 0.04), saltMat);
+        fleck.position.set((i - 2.5) * 0.06, 0.19, (i % 2 === 0 ? 1 : -1) * 0.07);
+        g.add(fleck);
+      }
+    } else if (kind === 'lavender') {
+      const stem = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.018, 0.024, 0.66, 8),
+        new THREE.MeshStandardMaterial({ color: 0x627c50, roughness: 0.7 })
+      );
+      g.add(stem);
+      const budMat = new THREE.MeshStandardMaterial({ color: 0x9973c4, roughness: 0.45 });
+      for (let i = 0; i < 10; i++) {
+        const bud = new THREE.Mesh(new THREE.SphereGeometry(0.065, 12, 10), budMat);
+        const a = i * 1.4;
+        bud.position.set(Math.cos(a) * 0.055, -0.02 + i * 0.038, Math.sin(a) * 0.055);
+        bud.scale.set(0.85, 1.25, 0.85);
+        g.add(bud);
+      }
+      g.rotation.z = -0.32;
+    } else if (kind === 'cocoa') {
+      const chocMat = new THREE.MeshPhysicalMaterial({ color: 0x3b1f12, roughness: 0.30, clearcoat: 0.35 });
+      const sq1 = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.10, 0.30), chocMat);
+      sq1.rotation.set(0.35, 0.2, 0.1);
+      const sq2 = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.10, 0.26), chocMat);
+      sq2.position.set(0.10, 0.14, 0.05);
+      sq2.rotation.set(-0.2, 0.6, -0.25);
+      g.add(sq1, sq2);
+    } else {
+      const marshMat = new THREE.MeshStandardMaterial({ color: 0xfff8f4, roughness: 0.68 });
+      const m1 = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.17, 0.26, 20), marshMat);
+      m1.position.set(-0.08, -0.04, 0);
+      m1.rotation.z = 0.2;
+      const m2 = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 0.24, 20), marshMat);
+      m2.position.set(0.13, 0.10, 0.05);
+      m2.rotation.z = -0.35;
+      g.add(m1, m2);
     }
+    return g;
   }
 
-  // ==================== EXPLODED INGREDIENTS POOL ====================
-  const ingredientsGroup = new THREE.Group();
-  cupRoot.add(ingredientsGroup);
+  const ingredientGroup = new THREE.Group();
+  cupRoot.add(ingredientGroup);
   let activeIngredients = [];
   let explodeAmount = 0;
   let explodeTarget = 0;
 
-  function setIngredients(items) {
-    while (ingredientsGroup.children.length) {
-      ingredientsGroup.remove(ingredientsGroup.children[0]);
+  function setIngredients(list) {
+    for (const item of activeIngredients) {
+      ingredientGroup.remove(item.mesh);
+      if (item.pill && item.pill.parentNode) item.pill.parentNode.removeChild(item.pill);
     }
-    if (labelsContainer) labelsContainer.innerHTML = '';
     activeIngredients = [];
+    if (labelsContainer) labelsContainer.innerHTML = '';
 
     const isMobile = window.innerWidth < 768;
-    const positions = isMobile
+    const count = list.length;
+    const slots = count === 2
       ? [
-          new THREE.Vector3(-0.88, 0.78, 0.30),
-          new THREE.Vector3(0.88, 0.74, 0.24),
-          new THREE.Vector3(0.02, 1.38, -0.10),
-          new THREE.Vector3(-0.72, -0.10, 0.62)
+          new THREE.Vector3(isMobile ? -0.62 : -1.85, isMobile ? 1.04 : 1.04, 0.15),
+          new THREE.Vector3(isMobile ? 0.56 : 1.85, isMobile ? 0.98 : 0.94, -0.10)
         ]
       : [
-          new THREE.Vector3(-1.45, 0.92, 0.35),
-          new THREE.Vector3(1.48, 0.85, 0.25),
-          new THREE.Vector3(0.05, 1.56, -0.15),
-          new THREE.Vector3(-1.18, -0.15, 0.72)
+          new THREE.Vector3(isMobile ? -0.64 : -1.92, isMobile ? 1.02 : 1.04, 0.12),
+          new THREE.Vector3(0.02, isMobile ? 1.30 : 1.62, -0.18),
+          new THREE.Vector3(isMobile ? 0.58 : 1.92, isMobile ? 0.94 : 0.94, 0.16)
         ];
 
-    items.forEach((item, idx) => {
-      const mesh = buildIngredientObject(item.kind);
-      mesh.position.set(0, 0.35, 0);
+    list.forEach((ing, idx) => {
+      const mesh = buildIngredientMesh(ing.kind);
       mesh.scale.setScalar(0.01);
-      ingredientsGroup.add(mesh);
+      ingredientGroup.add(mesh);
 
       let pill = null;
       if (labelsContainer) {
         pill = document.createElement('div');
         pill.className = 'ing-pill';
-        pill.innerHTML = `<b>${item.name}</b><span>${item.amount}</span>`;
+        pill.innerHTML = `<strong>${ing.name}</strong> · ${ing.amount}`;
         labelsContainer.appendChild(pill);
       }
 
       activeIngredients.push({
         mesh,
-        targetPos: positions[idx % positions.length].clone(),
         pill,
-        phase: idx * 1.65,
-        stagger: idx * 0.08
+        targetPos: slots[idx] || new THREE.Vector3(0, 1.35, 0),
+        phase: idx * 2.15,
+        stagger: idx * 0.14
       });
     });
   }
 
-  // ==================== 6 HIGH-DETAIL 3D DESSERTS ON PORCELAIN PLATE ====================
+  // ==================== REAL 3D DESSERTS ON PORCELAIN PLATE ====================
   const dessertRoot = new THREE.Group();
   const dessertPivot = new THREE.Group();
   dessertRoot.add(dessertPivot);
   scene.add(dessertRoot);
 
-  // Soft contact shadow under dessert plate
-  const plateShadow = new THREE.Mesh(
-    new THREE.PlaneGeometry(3.3, 3.3),
+  const dShadow = new THREE.Mesh(
+    new THREE.PlaneGeometry(3.4, 3.4),
     new THREE.MeshBasicMaterial({ map: createContactShadowTexture(), transparent: true, depthWrite: false })
   );
-  plateShadow.rotation.x = -Math.PI / 2;
-  plateShadow.position.y = -0.46;
-  dessertPivot.add(plateShadow);
+  dShadow.rotation.x = -Math.PI / 2;
+  dShadow.position.y = -0.58;
+  dessertPivot.add(dShadow);
 
   const platePts = [
-    new THREE.Vector2(0, -0.45),
-    new THREE.Vector2(0.84, -0.45),
-    new THREE.Vector2(1.42, -0.33),
-    new THREE.Vector2(1.44, -0.29),
-    new THREE.Vector2(0.88, -0.39),
-    new THREE.Vector2(0, -0.39)
+    new THREE.Vector2(0.0, -0.54), new THREE.Vector2(0.84, -0.54),
+    new THREE.Vector2(1.42, -0.45), new THREE.Vector2(1.58, -0.33),
+    new THREE.Vector2(1.52, -0.29), new THREE.Vector2(1.22, -0.40),
+    new THREE.Vector2(0.80, -0.44), new THREE.Vector2(0.0, -0.44)
   ];
-  dessertPivot.add(new THREE.Mesh(new THREE.LatheGeometry(platePts, 64), porcelainMat));
+  const dessertPlate = new THREE.Mesh(new THREE.LatheGeometry(platePts, 64), porcelainMat);
+  dessertPivot.add(dessertPlate);
 
-  function buildWedgeGeo(radius, height) {
-    const shape = new THREE.Shape();
-    shape.moveTo(0, 0);
-    shape.lineTo(radius, -radius * 0.43);
-    shape.quadraticCurveTo(radius * 1.08, 0, radius, radius * 0.43);
-    shape.closePath();
-    const geo = new THREE.ExtrudeGeometry(shape, {
-      depth: height,
-      bevelEnabled: true,
-      bevelThickness: 0.014,
-      bevelSize: 0.014,
-      bevelSegments: 2
-    });
-    geo.rotateX(-Math.PI / 2);
-    geo.translate(-radius * 0.46, 0, 0);
-    return geo;
-  }
+  const dessertSlot = new THREE.Group();
+  dessertPivot.add(dessertSlot);
 
-  const dessertModels = {};
+  const croissantMat = new THREE.MeshPhysicalMaterial({
+    color: 0xd3883e,
+    bumpMap: pastryBump,
+    bumpScale: 0.022,
+    roughness: 0.54,
+    metalness: 0.02,
+    clearcoat: 0.18,
+    clearcoatRoughness: 0.35
+  });
 
-  // 1. Medovik (10 alternating honey sponge + cream layers, rosettes, walnut half)
-  {
-    const g = new THREE.Group();
-    const honeyMat = new THREE.MeshStandardMaterial({ color: 0xc27730, bumpMap: pastryBump, bumpScale: 0.016, roughness: 0.78 });
-    const creamMat = new THREE.MeshStandardMaterial({ color: 0xf8edd6, roughness: 0.48 });
-    for (let i = 0; i < 10; i++) {
-      const isCake = i % 2 === 0;
-      const layer = new THREE.Mesh(buildWedgeGeo(1.36, isCake ? 0.052 : 0.044), isCake ? honeyMat : creamMat);
-      layer.position.y = -0.37 + i * 0.054;
-      g.add(layer);
-    }
-    // Piped cream rosettes & walnut half on top
-    const topY = -0.37 + 10 * 0.054;
-    for (const [rx, rz] of [[0.25, 0], [0.45, -0.22], [0.45, 0.22]]) {
-      const ros = new THREE.Mesh(new THREE.ConeGeometry(0.08, 0.11, 12), creamMat);
-      ros.position.set(rx, topY + 0.04, rz);
-      g.add(ros);
-    }
-    const walnut = new THREE.Mesh(
-      new THREE.SphereGeometry(0.11, 14, 12),
-      new THREE.MeshStandardMaterial({ color: 0x7c451c, bumpMap: roastBump, bumpScale: 0.018, roughness: 0.72 })
-    );
-    walnut.scale.set(1.2, 0.65, 0.9);
-    walnut.position.set(0.05, topY + 0.04, 0);
-    g.add(walnut);
-    dessertModels.medovik = g;
-  }
-
-  // 2. Lavender Cheesecake (textured biscuit crust, velvet body, dripping lavender glaze, buds)
-  {
-    const g = new THREE.Group();
-    const crust = new THREE.Mesh(
-      buildWedgeGeo(1.34, 0.11),
-      new THREE.MeshStandardMaterial({ color: 0xb27a40, bumpMap: pastryBump, bumpScale: 0.018, roughness: 0.82 })
-    );
-    crust.position.y = -0.38;
-    const body = new THREE.Mesh(
-      buildWedgeGeo(1.32, 0.36),
-      new THREE.MeshPhysicalMaterial({ color: 0xf8f3fa, roughness: 0.36, clearcoat: 0.15 })
-    );
-    body.position.y = -0.26;
-    const glazeMat = new THREE.MeshPhysicalMaterial({
-      color: 0xa482cb,
-      roughness: 0.12,
-      clearcoat: 0.95,
-      clearcoatRoughness: 0.06
-    });
-    const glaze = new THREE.Mesh(buildWedgeGeo(1.33, 0.065), glazeMat);
-    glaze.position.y = 0.11;
-    // Glaze drips along wedge side
-    for (const [dx, len] of [[-0.2, 0.14], [0.15, 0.19], [0.42, 0.11]]) {
-      const drip = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.018, len, 10), glazeMat);
-      drip.position.set(dx, 0.11 - len / 2, 0.25 + dx * 0.2);
-      g.add(drip);
-    }
-    const berry = new THREE.Mesh(new THREE.SphereGeometry(0.085, 16, 14), new THREE.MeshStandardMaterial({ color: 0x4b2a66, roughness: 0.25 }));
-    berry.position.set(0.28, 0.22, 0);
-    g.add(crust, body, glaze, berry);
-    dessertModels.cheesecake = g;
-  }
-
-  // 3. Cinnabon (organic coiled brioche + cinnamon groove + draped cream-cheese frosting ribbons)
-  {
-    const g = new THREE.Group();
-    const doughMat = new THREE.MeshStandardMaterial({ color: 0xd0904c, bumpMap: pastryBump, bumpScale: 0.015, roughness: 0.68 });
-    const cinMat = new THREE.MeshStandardMaterial({ color: 0x5c2b12, roughness: 0.78 });
-    const icingMat = new THREE.MeshPhysicalMaterial({ color: 0xfffaf4, roughness: 0.14, clearcoat: 0.85 });
-
-    const pts = [];
-    for (let t = 0; t <= 22; t++) {
-      const ang = t * 0.62;
-      const rad = 0.07 + t * 0.032;
-      pts.push(new THREE.Vector3(Math.cos(ang) * rad, 0, Math.sin(ang) * rad));
-    }
-    const curve = new THREE.CatmullRomCurve3(pts);
-    const roll = new THREE.Mesh(new THREE.TubeGeometry(curve, 80, 0.145, 16, false), doughMat);
-    roll.position.y = -0.22;
-    const swirl = new THREE.Mesh(new THREE.TubeGeometry(curve, 64, 0.055, 12, false), cinMat);
-    swirl.position.y = -0.10;
-    g.add(roll, swirl);
-
-    // Glossy icing ribbons draped across top
-    for (let i = -2; i <= 2; i++) {
-      const ribCurve = new THREE.CatmullRomCurve3([
-        new THREE.Vector3(-0.62, -0.22, i * 0.18),
-        new THREE.Vector3(-0.22, -0.02, i * 0.18 + 0.06),
-        new THREE.Vector3(0.22, -0.01, i * 0.18 - 0.05),
-        new THREE.Vector3(0.62, -0.22, i * 0.18)
-      ]);
-      g.add(new THREE.Mesh(new THREE.TubeGeometry(ribCurve, 24, 0.042, 10, false), icingMat));
-    }
-    dessertModels.cinnabon = g;
-  }
-
-  // 4. Tiramisu (espresso savoiardi layers + 6 piped mascarpone peaks + cocoa dust + coffee bean)
-  {
-    const g = new THREE.Group();
-    const bisMat = new THREE.MeshStandardMaterial({ color: 0x5a321d, bumpMap: pastryBump, bumpScale: 0.015, roughness: 0.78 });
-    const mascMat = new THREE.MeshStandardMaterial({ color: 0xfbf2e3, roughness: 0.42 });
-    const cocoaMat = new THREE.MeshStandardMaterial({ color: 0x422112, bumpMap: pastryBump, bumpScale: 0.02, roughness: 0.94 });
-
-    const b1 = new THREE.Mesh(new THREE.BoxGeometry(1.22, 0.14, 0.80), bisMat);
-    b1.position.y = -0.31;
-    const m1 = new THREE.Mesh(new THREE.BoxGeometry(1.22, 0.16, 0.80), mascMat);
-    m1.position.y = -0.15;
-    const b2 = new THREE.Mesh(new THREE.BoxGeometry(1.22, 0.12, 0.80), bisMat);
-    b2.position.y = -0.01;
-    const m2 = new THREE.Mesh(new THREE.BoxGeometry(1.22, 0.12, 0.80), mascMat);
-    m2.position.y = 0.11;
-    g.add(b1, m1, b2, m2);
-
-    for (const x of [-0.36, 0, 0.36]) {
-      for (const z of [-0.18, 0.18]) {
-        const peak = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.15, 18), cocoaMat);
-        peak.position.set(x, 0.24, z);
-        g.add(peak);
+  const DESSERT_ASSETS = {
+    croissant: {
+      url: './models/croissant.glb',
+      size: 1.95,
+      plate: true,
+      yOffset: -0.44,
+      postProcess(wrapper) {
+        wrapper.traverse((o) => {
+          if (o.isMesh && (!o.material || !o.material.map)) {
+            o.material = croissantMat;
+          }
+        });
       }
+    },
+    chocolate_cake: { url: './models/chocolate_cake.glb', size: 1.85, plate: true, yOffset: -0.44 },
+    tiramisu: { url: './models/tiramisu.glb', size: 1.85, plate: true, yOffset: -0.44 },
+    cake_slice: { url: './models/cake_slice.glb', size: 2.35, plate: false, yOffset: -0.52 }
+  };
+
+  const dessertCache = {};
+  function loadDessertModel(id, onReady) {
+    if (dessertCache[id]) {
+      if (onReady) onReady(dessertCache[id]);
+      return;
     }
-    const beanTop = createSculptedBean();
-    beanTop.scale.setScalar(0.55);
-    beanTop.position.set(0, 0.34, 0);
-    beanTop.rotation.set(Math.PI / 2, 0.4, 0);
-    g.add(beanTop);
-    dessertModels.tiramisu = g;
+    const cfg = DESSERT_ASSETS[id] || DESSERT_ASSETS.croissant;
+    gltfLoader.load(
+      cfg.url,
+      (gltf) => {
+        const { wrapper } = normalizeModel(gltf.scene, cfg.size, { align: 'bottom', envIntensity: 1.2 });
+        wrapper.position.y = cfg.yOffset;
+        if (cfg.postProcess) cfg.postProcess(wrapper);
+        dessertCache[id] = { mesh: wrapper, showPlate: cfg.plate };
+        if (onReady) onReady(dessertCache[id]);
+      },
+      undefined,
+      () => {}
+    );
   }
 
-  // 5. Napoleon (9 flaky puff layers + vanilla custard + scattered crumbs)
-  {
-    const g = new THREE.Group();
-    const puffMat = new THREE.MeshStandardMaterial({ color: 0xd9a058, bumpMap: pastryBump, bumpScale: 0.022, roughness: 0.75 });
-    const custMat = new THREE.MeshStandardMaterial({ color: 0xfbefca, roughness: 0.35 });
-    for (let i = 0; i < 9; i++) {
-      const isPuff = i % 2 === 0;
-      const box = new THREE.Mesh(
-        new THREE.BoxGeometry(isPuff ? 1.14 : 1.06, isPuff ? 0.048 : 0.072, isPuff ? 0.88 : 0.82),
-        isPuff ? puffMat : custMat
-      );
-      box.position.y = -0.35 + i * 0.062;
-      box.rotation.y = isPuff ? (i % 4 === 0 ? 0.02 : -0.02) : 0;
-      g.add(box);
-    }
-    for (let i = 0; i < 16; i++) {
-      const crumb = new THREE.Mesh(new THREE.DodecahedronGeometry(0.045), puffMat);
-      crumb.position.set(((i * 31) % 90 - 45) / 100, 0.21, ((i * 57) % 70 - 35) / 100);
-      g.add(crumb);
-    }
-    dessertModels.napoleon = g;
-  }
+  // Preload all 5 real dessert models in background
+  Object.keys(DESSERT_ASSETS).forEach((id) => loadDessertModel(id));
 
-  // 6. Chocolate Chunk Cookie (vertex-displaced organic bumpy cookie + melting choc chunks + sea salt)
-  {
-    const g = new THREE.Group();
-    const cookieGeo = new THREE.CylinderGeometry(0.78, 0.84, 0.17, 40, 3);
-    const cPos = cookieGeo.attributes.position;
-    for (let i = 0; i < cPos.count; i++) {
-      const x = cPos.getX(i);
-      const y = cPos.getY(i);
-      const z = cPos.getZ(i);
-      if (y > 0) {
-        cPos.setY(i, y + Math.sin(x * 7) * Math.cos(z * 6) * 0.024);
-      }
-    }
-    cookieGeo.computeVertexNormals();
-    const cookieMat = new THREE.MeshStandardMaterial({ color: 0xb7773c, bumpMap: pastryBump, bumpScale: 0.02, roughness: 0.82 });
-    const base = new THREE.Mesh(cookieGeo, cookieMat);
-    base.position.y = -0.29;
-    g.add(base);
-
-    const chocMat = new THREE.MeshPhysicalMaterial({ color: 0x2c160c, roughness: 0.24, clearcoat: 0.4 });
-    const chunks = [
-      [-0.28, 0.14], [0.24, -0.18], [0.06, 0.34], [-0.34, -0.24],
-      [0.36, 0.16], [-0.04, -0.06], [0.16, 0.12], [-0.14, 0.32]
-    ];
-    for (const [cx, cz] of chunks) {
-      const chunk = new THREE.Mesh(new THREE.DodecahedronGeometry(0.095), chocMat);
-      chunk.scale.set(1.2, 0.65, 1.0);
-      chunk.position.set(cx, -0.19, cz);
-      chunk.rotation.set(cx * 2, cz * 3, 0.4);
-      g.add(chunk);
-    }
-    const saltMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.18 });
-    for (const [sx, sz] of [[-0.08, 0.10], [0.12, -0.04], [-0.22, -0.06]]) {
-      const salt = new THREE.Mesh(new THREE.BoxGeometry(0.036, 0.025, 0.036), saltMat);
-      salt.position.set(sx, -0.175, sz);
-      g.add(salt);
-    }
-    dessertModels.cookie = g;
-  }
-
-  // ==================== SCENE & CONTINUOUS rAF TIMELINE STATE ====================
+  // ==================== SCENE & SPRING ANIMATION STATE ====================
   let currentScene = 0;
   const cupSpinVelocity = 0.24;
   let spinBurst = 0;
   let pointerX = 0;
   let pointerY = 0;
 
+  const cupSprings = {
+    x: new Spring(0, 145, 21),
+    y: new Spring(0.14, 145, 21),
+    z: new Spring(0, 145, 21),
+    scale: new Spring(1, 165, 22),
+    tiltX: new Spring(0.34, 120, 20),
+    bankZ: new Spring(0, 140, 18)
+  };
+
+  const dessertSprings = {
+    x: new Spring(0, 140, 21),
+    y: new Spring(0, 140, 21),
+    z: new Spring(-6.5, 140, 21),
+    scale: new Spring(0.38, 160, 22),
+    swapY: new Spring(0, 210, 18),
+    swapScale: new Spring(1, 220, 17)
+  };
+
+  let activeDessertId = 'croissant';
   let activeDessertMesh = null;
-  let dessertSettleScale = 1;
-  function setDessert(id) {
-    if (activeDessertMesh) dessertPivot.remove(activeDessertMesh);
-    activeDessertMesh = dessertModels[id] || dessertModels.medovik;
-    dessertPivot.add(activeDessertMesh);
-    dessertSettleScale = 0.88;
-    spinBurst = 3.2;
+  let outgoingDessert = null;
+
+  function mountDessertMesh(id) {
+    loadDessertModel(id, (entry) => {
+      if (id !== activeDessertId) return;
+      if (activeDessertMesh) dessertSlot.remove(activeDessertMesh);
+      activeDessertMesh = entry.mesh;
+      dessertPlate.visible = entry.showPlate;
+      dessertSlot.add(activeDessertMesh);
+      dessertSprings.swapY.snap(-0.28);
+      dessertSprings.swapY.set(0);
+      dessertSprings.swapScale.snap(0.82);
+      dessertSprings.swapScale.set(1);
+    });
   }
 
-  // Initialize defaults
+  function setDessert(id) {
+    activeDessertId = id;
+    if (activeDessertMesh && !prefersReducedMotion) {
+      outgoingDessert = { mesh: activeDessertMesh, elapsed: 0 };
+      activeDessertMesh = null;
+    } else {
+      mountDessertMesh(id);
+    }
+    spinBurst = 3.4;
+  }
+
   setIngredients([
     { kind: 'bean', name: 'Зерно', amount: '18 г' },
     { kind: 'milk', name: 'Молоко', amount: '150 мл' },
     { kind: 'foam', name: 'Пенка', amount: '60 мл' }
   ]);
-  setDessert('medovik');
+  mountDessertMesh('croissant');
 
-  const cupState = { x: 0, y: 0.16, z: 0, scale: 1, tx: 0, ty: 0.16, tz: 0, tScale: 1 };
-  const dessertState = { x: 0, y: 0, z: -6.5, scale: 0.38, tx: 0, ty: 0, tz: -6.5, tScale: 0.38 };
-
-  // Continuous rAF Spoon Stirring Timeline
+  // 5-Phase Barista Spoon Stirring Timeline
   let stirActive = false;
   let stirElapsed = 0;
   let stirSwapped = false;
   let pendingDrink = null;
-  let cupPulseBoost = 0;
+  let liquidVortexSpeed = 0;
 
   function easeOutCubic(t) { return 1 - Math.pow(1 - t, 3); }
   function easeInOutCubic(t) { return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
@@ -1045,35 +879,35 @@ export function createCoffee3D({ canvas, labelsContainer, prefersReducedMotion }
   function updateLayoutTargets(sceneIdx) {
     const isMobile = window.innerWidth < 768;
     if (sceneIdx === 0) {
-      cupState.tx = 0;
-      cupState.ty = isMobile ? 0.20 : 0.14;
-      cupState.tz = 0;
-      cupState.tScale = isMobile ? 0.78 : 1.0;
+      cupSprings.x.set(0);
+      cupSprings.y.set(isMobile ? 0.20 : 0.14);
+      cupSprings.z.set(0);
+      cupSprings.scale.set(isMobile ? 0.78 : 1.0);
       explodeTarget = 0;
-      dessertState.tx = 0;
-      dessertState.ty = 0;
-      dessertState.tz = -6.5;
-      dessertState.tScale = 0.38;
+      dessertSprings.x.set(0);
+      dessertSprings.y.set(0);
+      dessertSprings.z.set(-6.5);
+      dessertSprings.scale.set(0.38);
     } else if (sceneIdx === 1) {
-      cupState.tx = isMobile ? 0 : 0.38;
-      cupState.ty = isMobile ? 0.10 : 0.08;
-      cupState.tz = 0;
-      cupState.tScale = isMobile ? 0.72 : 0.94;
+      cupSprings.x.set(isMobile ? -0.04 : 0.38);
+      cupSprings.y.set(isMobile ? -0.05 : 0.08);
+      cupSprings.z.set(0);
+      cupSprings.scale.set(isMobile ? 0.64 : 0.94);
       explodeTarget = stirActive ? 0 : 1;
-      dessertState.tx = 0;
-      dessertState.ty = 0;
-      dessertState.tz = -6.5;
-      dessertState.tScale = 0.38;
+      dessertSprings.x.set(0);
+      dessertSprings.y.set(0);
+      dessertSprings.z.set(-6.5);
+      dessertSprings.scale.set(0.38);
     } else if (sceneIdx === 2) {
-      cupState.tx = isMobile ? -1.15 : -2.42;
-      cupState.ty = isMobile ? 1.38 : 0.40;
-      cupState.tz = -0.5;
-      cupState.tScale = isMobile ? 0.34 : 0.44;
+      cupSprings.x.set(isMobile ? -1.15 : -2.42);
+      cupSprings.y.set(isMobile ? 1.38 : 0.40);
+      cupSprings.z.set(-0.5);
+      cupSprings.scale.set(isMobile ? 0.34 : 0.44);
       explodeTarget = 0;
-      dessertState.tx = isMobile ? 0 : -0.15;
-      dessertState.ty = isMobile ? -0.16 : 0.10;
-      dessertState.tz = 0.25;
-      dessertState.tScale = isMobile ? 0.85 : 1.08;
+      dessertSprings.x.set(isMobile ? 0 : -0.15);
+      dessertSprings.y.set(isMobile ? -0.16 : 0.10);
+      dessertSprings.z.set(0.25);
+      dessertSprings.scale.set(isMobile ? 0.85 : 1.08);
     } else {
       explodeTarget = 0;
     }
@@ -1083,14 +917,15 @@ export function createCoffee3D({ canvas, labelsContainer, prefersReducedMotion }
     currentScene = nextScene;
     const dir = nextScene >= prevScene ? 1 : -1;
     if ((prevScene <= 2 || nextScene <= 2) && nextScene !== prevScene) {
-      spinBurst = dir * (prefersReducedMotion ? 1.0 : 8.2);
+      spinBurst = dir * (prefersReducedMotion ? 1.0 : 8.5);
+      cupSprings.bankZ.impulse(-dir * 0.18);
     }
     updateLayoutTargets(nextScene);
   }
 
   function triggerDrinkSwitch(drink) {
     if (prefersReducedMotion) {
-      liquidMat.map = createLiquidTexture(drink.liquidStyle);
+      liquidMat.map = getLiquidTexture(drink.liquidStyle);
       liquidMat.needsUpdate = true;
       setIngredients(drink.ingredients);
       explodeTarget = currentScene === 1 ? 1 : 0;
@@ -1101,7 +936,8 @@ export function createCoffee3D({ canvas, labelsContainer, prefersReducedMotion }
     stirActive = true;
     stirElapsed = 0;
     stirSwapped = false;
-    explodeTarget = 0; // smoothly pull current ingredients back into cup
+    explodeTarget = 0;
+    cupSprings.y.impulse(-0.22);
   }
 
   function resize() {
@@ -1128,110 +964,164 @@ export function createCoffee3D({ canvas, labelsContainer, prefersReducedMotion }
     lastTime = now;
     const t = now * 0.001;
 
-    // Smoothly damp spin burst back to gentle base rotation
+    // Spin burst & banking
     spinBurst *= Math.pow(0.08, dt);
     const rotStep = (cupSpinVelocity + spinBurst) * dt;
 
-    // Smooth critically-damped lerp for cup position & scale
-    const lerpSpeed = 1 - Math.pow(0.0025, dt);
-    cupState.x += (cupState.tx - cupState.x) * lerpSpeed;
-    cupState.y += (cupState.ty - cupState.y) * lerpSpeed;
-    cupState.z += (cupState.tz - cupState.z) * lerpSpeed;
-    cupState.scale += (cupState.tScale - cupState.scale) * lerpSpeed;
-    cupPulseBoost *= Math.pow(0.02, dt);
+    cupSwapPop *= Math.pow(0.05, dt);
+    const cx = cupSprings.x.update(dt);
+    const cy = cupSprings.y.update(dt);
+    const cz = cupSprings.z.update(dt);
+    const cScale = cupSprings.scale.update(dt);
 
-    cupRoot.position.set(cupState.x, cupState.y + Math.sin(t * 1.2) * 0.024, cupState.z);
-    cupRoot.scale.setScalar(cupState.scale * (1 + cupPulseBoost * 0.032));
+    cupSprings.tiltX.set(0.34 + pointerY * 0.05);
+    const cTiltX = cupSprings.tiltX.update(dt);
+    const cBankZ = cupSprings.bankZ.update(dt);
 
-    const targetTiltX = 0.34 + pointerY * 0.05;
-    cupPivot.rotation.x += (targetTiltX - cupPivot.rotation.x) * 0.08;
+    cupRoot.position.set(cx, cy + Math.sin(t * 1.15) * 0.022, cz);
+    cupRoot.scale.setScalar(Math.max(0.05, cScale * (1 - cupSwapPop * 0.06)));
+
+    cupPivot.rotation.x = cTiltX;
+    cupPivot.rotation.z = cBankZ + pointerX * -0.025;
     cupPivot.rotation.y += prefersReducedMotion ? 0 : rotStep;
 
-    // Curved Steam Ribbons
+    // Steam Ribbons react to stir vortex speed
+    const steamEnergy = 1 + liquidVortexSpeed * 0.45;
     for (const s of steamRibbons) {
-      const wave = Math.sin(t * 1.1 + s.phase);
-      s.mesh.position.y = 0.96 + Math.sin(t * 0.8 + s.phase) * 0.06;
-      s.mesh.position.x = s.baseX + wave * 0.04;
-      s.mesh.rotation.z = wave * 0.08;
-      s.mesh.material.opacity = currentScene <= 2 ? 0.30 + Math.sin(t * 1.4 + s.phase) * 0.08 : 0;
+      const wave = Math.sin(t * 1.15 * steamEnergy + s.phase);
+      s.mesh.position.y = 0.82 + Math.sin(t * 0.85 * steamEnergy + s.phase) * 0.06;
+      s.mesh.position.x = s.baseX + wave * 0.045;
+      s.mesh.position.z = s.baseZ + Math.cos(t * 0.9 * steamEnergy + s.phase) * 0.03;
+      s.mesh.rotation.z = wave * 0.09;
+      s.mesh.material.opacity = currentScene <= 2 ? 0.26 + Math.sin(t * 1.4 + s.phase) * 0.07 : 0;
     }
 
-    // Continuous rAF Barista Spoon Stirring Timeline
+    // 5-Phase Barista Spoon Stirring Timeline
     if (stirActive) {
       stirElapsed += dt;
-      if (stirElapsed < 0.24) {
-        // Phase 1: Waiting for ingredients to arc smoothly into cup
+
+      if (stirElapsed < 0.36) {
+        // Phase 1: Vortex Recall (ingredients spiral inward over rim)
         spoonGroup.visible = false;
-      } else if (stirElapsed < 0.52) {
-        // Phase 2: Spoon descends gracefully at natural barista angle
-        const p = easeOutCubic((stirElapsed - 0.24) / 0.28);
+        liquidVortexSpeed = THREE.MathUtils.lerp(liquidVortexSpeed, 0.8, dt * 6);
+      } else if (stirElapsed < 0.68) {
+        // Phase 2: Spoon Dip from upper-right at ~22° barista tilt
+        const p = easeOutCubic((stirElapsed - 0.36) / 0.32);
         spoonGroup.visible = true;
-        spoonGroup.position.set(0.18 * p, 2.9 - p * 2.52, 0.10 * p);
-        spoonGroup.rotation.set(0.12 * p, 0, -0.26 * p);
-      } else if (stirElapsed < 1.24) {
-        // Phase 3: 2 smooth orbital stirring loops + liquid texture swap + ripple
-        const p = (stirElapsed - 0.52) / 0.72;
-        const smoothAngle = easeInOutCubic(p) * Math.PI * 4;
-        const r = 0.24 * Math.sin(p * Math.PI);
+        spoonMat.opacity = p;
+        spoonGroup.scale.setScalar(0.7 + 0.3 * p);
+        spoonGroup.position.set(0.24 * p, cupRimY + 2.35 * (1 - p) - 0.08 * p, 0.12 * p);
+        spoonGroup.rotation.set(0.14 * p, 0, -0.34 * p);
+        liquidVortexSpeed = THREE.MathUtils.lerp(liquidVortexSpeed, 1.5, dt * 8);
+      } else if (stirElapsed < 1.62) {
+        // Phase 3: Orbital Barista Stir (2.5 loops) + Liquid Vortex Crossfade
+        const p = (stirElapsed - 0.68) / 0.94;
+        const smoothAngle = easeInOutCubic(p) * Math.PI * 5;
+        const r = (liquidRadius * 0.42) * Math.sin(p * Math.PI);
+        const sx = Math.cos(smoothAngle) * r;
+        const sz = Math.sin(smoothAngle) * r;
+
         spoonGroup.visible = true;
-        spoonGroup.position.set(Math.cos(smoothAngle) * r, 0.38, Math.sin(smoothAngle) * r);
-        spoonGroup.rotation.set(Math.sin(smoothAngle) * 0.16, 0, -0.24 - Math.cos(smoothAngle) * 0.14);
+        spoonMat.opacity = 1;
+        spoonGroup.scale.setScalar(1);
+        spoonGroup.position.set(sx, cupRimY - 0.08, sz);
+        // Wrist-pivot natural tilt: top of handle orbits smaller radius than bowl
+        spoonGroup.rotation.set(-sz * 0.65, 0, -0.22 + sx * 0.65);
 
-        // Expanding ripple ring on liquid surface
-        rippleMesh.scale.setScalar(1 + (p * 2.2) % 1.8);
-        rippleMat.opacity = Math.sin(p * Math.PI) * 0.28;
+        liquidVortexSpeed = 6.5 * Math.sin(p * Math.PI) + 1.2;
 
-        if (p > 0.35 && !stirSwapped && pendingDrink) {
-          stirSwapped = true;
-          liquidMat.map = createLiquidTexture(pendingDrink.liquidStyle);
-          liquidMat.needsUpdate = true;
-          setIngredients(pendingDrink.ingredients);
-          spinBurst = 3.6;
+        // 3 Concentric Ripples
+        for (const rp of ripples) {
+          const rpP = (p * 2.4 + rp.phase) % 1;
+          rp.mesh.scale.setScalar(1 + rpP * 3.6);
+          rp.mat.opacity = Math.sin(rpP * Math.PI) * 0.28 * Math.sin(p * Math.PI);
         }
-      } else if (stirElapsed < 1.50) {
-        // Phase 4: Spoon lifts cleanly out upward
-        const p = easeInOutCubic((stirElapsed - 1.24) / 0.26);
-        spoonGroup.position.set(0.16 * (1 - p), 0.38 + p * 2.7, 0);
-        spoonGroup.rotation.set(0, 0, -0.24 * (1 - p));
-        rippleMat.opacity = 0;
+
+        // Prepare next drink texture & smoothly crossfade during stir
+        if (!stirSwapped && pendingDrink) {
+          stirSwapped = true;
+          liquidNextMat.map = getLiquidTexture(pendingDrink.liquidStyle);
+          liquidNextMat.needsUpdate = true;
+          liquidNextMat.opacity = 0;
+          setIngredients(pendingDrink.ingredients);
+          spinBurst = 3.8;
+        }
+        const fadeP = Math.max(0, Math.min(1, (p - 0.15) / 0.65));
+        liquidNextMat.opacity = easeInOutCubic(fadeP);
+      } else if (stirElapsed < 1.96) {
+        // Phase 4: Spoon lifts cleanly along curved exit arc
+        const p = easeInOutCubic((stirElapsed - 1.62) / 0.34);
+        spoonMat.opacity = 1 - p;
+        spoonGroup.position.set(0.18 * p, (cupRimY - 0.08) + p * 2.45, 0);
+        spoonGroup.rotation.set(0.1 * p, 0, -0.26 * (1 - p * 0.5));
+        liquidVortexSpeed *= Math.pow(0.15, dt);
+        for (const rp of ripples) rp.mat.opacity = 0;
+
+        if (pendingDrink && liquidNextMat.opacity > 0.95) {
+          liquidMat.map = liquidNextMat.map;
+          liquidMat.needsUpdate = true;
+          liquidNextMat.opacity = 0;
+        }
       } else {
-        // Phase 5: Finish stir, subtle cup pulse, burst new ingredients out
+        // Phase 5: Tactile Cup Micro-Bounce & Fountain Reveal
         spoonGroup.visible = false;
+        spoonMat.opacity = 1;
         stirActive = false;
-        cupPulseBoost = 1;
+        if (pendingDrink) {
+          liquidMat.map = getLiquidTexture(pendingDrink.liquidStyle);
+          liquidMat.needsUpdate = true;
+          liquidNextMat.opacity = 0;
+        }
+        cupSprings.scale.impulse(0.45);
+        cupSprings.y.impulse(0.32);
         if (currentScene === 1) explodeTarget = 1;
       }
     } else {
-      rippleMat.opacity = 0;
+      liquidVortexSpeed *= Math.pow(0.08, dt);
+      for (const rp of ripples) rp.mat.opacity = 0;
     }
 
-    // Calm Buoyant Levitation + Staggered Parabolic Arcs (NO harsh vibration!)
-    explodeAmount += (explodeTarget - explodeAmount) * (1 - Math.pow(0.002, dt));
+    if (!prefersReducedMotion && liquidVortexSpeed > 0.01) {
+      liquidMesh.rotation.z -= liquidVortexSpeed * dt;
+      liquidNextMesh.rotation.z -= liquidVortexSpeed * dt;
+    }
+
+    // Exploded Ingredients: Vortex Recall + Staggered Parabolic Fountain + Calm Lissajous Float
+    explodeAmount += (explodeTarget - explodeAmount) * (1 - Math.pow(0.0018, dt));
     const w = canvas.clientWidth || window.innerWidth;
     const h = canvas.clientHeight || window.innerHeight;
 
     for (const ing of activeIngredients) {
-      const localExp = Math.max(0, Math.min(1, (explodeAmount - ing.stagger * 0.4) / (1 - ing.stagger * 0.4)));
-      const arcLift = Math.sin(localExp * Math.PI) * 0.26; // natural parabolic arc over cup rim
-      const floatY = Math.sin(t * 1.45 + ing.phase) * 0.055;
-      const floatX = Math.cos(t * 1.05 + ing.phase) * 0.022;
+      const localExp = Math.max(0, Math.min(1, (explodeAmount - ing.stagger * 0.38) / (1 - ing.stagger * 0.38)));
+      const arcLift = Math.sin(localExp * Math.PI) * 0.34;
+      const swirlAngle = (1 - localExp) * 1.4; // tangential spiral on recall/launch
+      const floatY = Math.sin(t * 1.35 + ing.phase) * 0.055 + Math.cos(t * 0.75 + ing.phase) * 0.02;
+      const floatX = Math.cos(t * 0.95 + ing.phase) * 0.026;
 
-      const px = THREE.MathUtils.lerp(0, ing.targetPos.x + floatX, localExp);
-      const py = THREE.MathUtils.lerp(0.36, ing.targetPos.y + floatY, localExp) + arcLift;
-      const pz = THREE.MathUtils.lerp(0, ing.targetPos.z, localExp);
+      const baseTargetX = ing.targetPos.x + floatX + pointerX * 0.08;
+      const baseTargetZ = ing.targetPos.z + pointerY * -0.05;
+      const cosS = Math.cos(swirlAngle);
+      const sinS = Math.sin(swirlAngle);
+      const rx = baseTargetX * cosS - baseTargetZ * sinS;
+      const rz = baseTargetX * sinS + baseTargetZ * cosS;
+
+      const px = THREE.MathUtils.lerp(0, rx, localExp);
+      const py = THREE.MathUtils.lerp(cupRimY, ing.targetPos.y + floatY, localExp) + arcLift;
+      const pz = THREE.MathUtils.lerp(0, rz, localExp);
 
       ing.mesh.position.set(px, py, pz);
-      ing.mesh.scale.setScalar(THREE.MathUtils.lerp(0.02, 0.84, localExp));
-      ing.mesh.rotation.y += dt * 0.55;
-      ing.mesh.rotation.z = Math.sin(t * 1.15 + ing.phase) * 0.07;
+      ing.mesh.scale.setScalar(THREE.MathUtils.lerp(0.02, 0.86, localExp));
+      ing.mesh.rotation.y += dt * (0.52 + (1 - localExp) * 2.2);
+      ing.mesh.rotation.z = Math.sin(t * 1.1 + ing.phase) * 0.07;
 
       if (ing.pill) {
-        if (localExp > 0.60 && currentScene === 1) {
+        if (localExp > 0.62 && currentScene === 1) {
           ing.mesh.getWorldPosition(projVec);
-          projVec.y -= 0.40;
+          projVec.y -= 0.42;
           projVec.project(camera);
-          const maxRight = w < 768 ? w - 86 : w - 64;
-          const sx = Math.max(64, Math.min(maxRight, (projVec.x * 0.5 + 0.5) * w));
+          const maxRight = w < 768 ? w - 116 : w - 64;
+          const minLeft = w < 768 ? 76 : 64;
+          const sx = Math.max(minLeft, Math.min(maxRight, (projVec.x * 0.5 + 0.5) * w));
           const sy = Math.max(52, Math.min(h - 90, (-projVec.y * 0.5 + 0.5) * h));
           ing.pill.style.transform = `translate3d(${Math.round(sx)}px, ${Math.round(sy)}px, 0) translate(-50%, 0)`;
           ing.pill.classList.add('is-visible');
@@ -1241,16 +1131,35 @@ export function createCoffee3D({ canvas, labelsContainer, prefersReducedMotion }
       }
     }
 
-    // Dessert emergence & settle
-    dessertState.x += (dessertState.tx - dessertState.x) * lerpSpeed;
-    dessertState.y += (dessertState.ty - dessertState.y) * lerpSpeed;
-    dessertState.z += (dessertState.tz - dessertState.z) * lerpSpeed;
-    dessertState.scale += (dessertState.tScale - dessertState.scale) * lerpSpeed;
-    dessertSettleScale += (1 - dessertSettleScale) * lerpSpeed;
+    // Outgoing dessert exit spin & scale down
+    if (outgoingDessert) {
+      outgoingDessert.elapsed += dt;
+      const p = Math.min(1, outgoingDessert.elapsed / 0.22);
+      const e = easeInOutCubic(p);
+      outgoingDessert.mesh.scale.setScalar(1 - e * 0.72);
+      outgoingDessert.mesh.position.y = -e * 0.22;
+      outgoingDessert.mesh.rotation.y += dt * 4.5;
+      if (p >= 1) {
+        dessertSlot.remove(outgoingDessert.mesh);
+        outgoingDessert.mesh.scale.setScalar(1);
+        outgoingDessert.mesh.position.y = 0;
+        outgoingDessert.mesh.rotation.y = 0;
+        outgoingDessert = null;
+        mountDessertMesh(activeDessertId);
+      }
+    }
 
-    dessertRoot.visible = dessertState.z > -6.3 || currentScene === 2;
-    dessertRoot.position.set(dessertState.x, dessertState.y + Math.sin(t * 1.15) * 0.022, dessertState.z);
-    dessertRoot.scale.setScalar(dessertState.scale * dessertSettleScale);
+    // Dessert emergence & spring settle
+    const dx = dessertSprings.x.update(dt);
+    const dy = dessertSprings.y.update(dt);
+    const dz = dessertSprings.z.update(dt);
+    const dScale = dessertSprings.scale.update(dt);
+    const swapY = dessertSprings.swapY.update(dt);
+    const swapScale = dessertSprings.swapScale.update(dt);
+
+    dessertRoot.visible = dz > -6.3 || currentScene === 2;
+    dessertRoot.position.set(dx, dy + Math.sin(t * 1.1) * 0.022 + swapY, dz);
+    dessertRoot.scale.setScalar(Math.max(0.05, dScale * swapScale));
     dessertPivot.rotation.x += (0.34 + pointerY * 0.05 - dessertPivot.rotation.x) * 0.08;
     if (!prefersReducedMotion) {
       dessertPivot.rotation.y += (0.28 + spinBurst * 0.22) * dt;

@@ -105,58 +105,40 @@ const DRINKS = [
 
 const DESSERTS = [
   {
-    id: 'medovik',
-    name: 'Медовик',
-    price: 180,
-    sugar: '16 г',
-    weight: '130 г',
-    kcal: '340 ккал',
-    desc: 'Восемь тонких медовых коржей, сметанный крем и крошка обжаренного грецкого ореха.'
+    id: 'croissant',
+    name: 'Круассан масляный',
+    price: 190,
+    sugar: '9 г',
+    weight: '85 г',
+    kcal: '320 ккал',
+    desc: 'Воздушное слоёное тесто на фермерском сливочном масле с хрустящей золотистой корочкой.'
   },
   {
-    id: 'cheesecake',
-    name: 'Чизкейк лавандовый',
-    price: 220,
-    sugar: '14 г',
-    weight: '125 г',
-    kcal: '310 ккал',
-    desc: 'Нежный творожный сыр на песочной основе с лёгкой цветочной глазурью.'
-  },
-  {
-    id: 'cinnabon',
-    name: 'Синнабон',
-    price: 170,
-    sugar: '22 г',
-    weight: '140 г',
-    kcal: '380 ккал',
-    desc: 'Тёплая сдобная улитка с цейлонской корицей и сливочной помадкой.'
+    id: 'chocolate_cake',
+    name: 'Шоколадный торт',
+    price: 260,
+    sugar: '18 г',
+    weight: '135 г',
+    kcal: '390 ккал',
+    desc: 'Тёмный шоколадный ганаш, влажные коржи и насыщенное какао-послевкусие.'
   },
   {
     id: 'tiramisu',
     name: 'Тирамису',
-    price: 230,
-    sugar: '15 г',
-    weight: '135 г',
-    kcal: '295 ккал',
+    price: 240,
+    sugar: '13 г',
+    weight: '125 г',
+    kcal: '310 ккал',
     desc: 'Савоярди, пропитанные нашим утренним эспрессо, крем маскарпоне и какао.'
   },
   {
-    id: 'napoleon',
-    name: 'Наполеон',
-    price: 190,
-    sugar: '13 г',
-    weight: '120 г',
-    kcal: '330 ккал',
-    desc: 'Хрустящие слоёные коржи и густой заварной крем на натуральной ванили.'
-  },
-  {
-    id: 'cookie',
-    name: 'Печенье с шоколадом',
-    price: 120,
-    sugar: '11 г',
-    weight: '75 г',
-    kcal: '240 ккал',
-    desc: 'Тёплое печенье с крупными кусками тёмного шоколада и щепоткой морской соли.'
+    id: 'cake_slice',
+    name: 'Торт дня',
+    price: 210,
+    sugar: '14 г',
+    weight: '130 г',
+    kcal: '340 ккал',
+    desc: 'Нежный бисквитный торт с лёгким заварным кремом — печём каждое утро.'
   }
 ];
 
@@ -541,12 +523,26 @@ function createRoulette({ container, itemsEl, items, side, onSelect }) {
 }
 
 // Coffee Roulette
+const coffeeCardEl = document.getElementById('coffee-card');
 const coffeeNameEl = document.getElementById('coffee-name');
 const coffeeBadgeEl = document.getElementById('coffee-badge');
 const coffeeVolumeEl = document.getElementById('coffee-volume');
 const coffeePriceEl = document.getElementById('coffee-price');
 const coffeeDescEl = document.getElementById('coffee-desc');
 const dessertPairingEl = document.getElementById('dessert-pairing');
+
+function swapCardText(cardEl, applyFn) {
+  if (!cardEl || prefersReducedMotion) {
+    applyFn();
+    return;
+  }
+  cardEl.classList.add('is-switching');
+  clearTimeout(cardEl._swapTimer);
+  cardEl._swapTimer = setTimeout(() => {
+    applyFn();
+    cardEl.classList.remove('is-switching');
+  }, 150);
+}
 
 const coffeeRoulette = createRoulette({
   container: document.getElementById('coffee-roulette'),
@@ -555,18 +551,21 @@ const coffeeRoulette = createRoulette({
   side: 'left',
   onSelect(drink, idx) {
     activeDrinkIdx = idx;
-    if (coffeeNameEl) coffeeNameEl.textContent = drink.name;
-    if (coffeeBadgeEl) coffeeBadgeEl.textContent = drink.badge;
-    if (coffeeVolumeEl) coffeeVolumeEl.textContent = drink.volume;
-    if (coffeePriceEl) coffeePriceEl.textContent = `${drink.price} ₽`;
-    if (coffeeDescEl) coffeeDescEl.textContent = drink.desc;
-    if (dessertPairingEl) dessertPairingEl.textContent = `Пара к: ${drink.name}`;
+    swapCardText(coffeeCardEl, () => {
+      if (coffeeNameEl) coffeeNameEl.textContent = drink.name;
+      if (coffeeBadgeEl) coffeeBadgeEl.textContent = drink.badge;
+      if (coffeeVolumeEl) coffeeVolumeEl.textContent = drink.volume;
+      if (coffeePriceEl) coffeePriceEl.textContent = `${drink.price} ₽`;
+      if (coffeeDescEl) coffeeDescEl.textContent = drink.desc;
+      if (dessertPairingEl) dessertPairingEl.textContent = `Пара к: ${drink.name}`;
+    });
     coffee3D.triggerDrinkSwitch(drink);
     updateCateringPreview();
   }
 });
 
 // Dessert Roulette
+const dessertCardEl = document.getElementById('dessert-card');
 const dessertNameEl = document.getElementById('dessert-name');
 const dessertPriceEl = document.getElementById('dessert-price');
 const dessertDescEl = document.getElementById('dessert-desc');
@@ -581,12 +580,14 @@ const dessertRoulette = createRoulette({
   side: 'right',
   onSelect(dessert, idx) {
     activeDessertIdx = idx;
-    if (dessertNameEl) dessertNameEl.textContent = dessert.name;
-    if (dessertPriceEl) dessertPriceEl.textContent = `${dessert.price} ₽`;
-    if (dessertDescEl) dessertDescEl.textContent = dessert.desc;
-    if (dessertSugarEl) dessertSugarEl.textContent = dessert.sugar;
-    if (dessertWeightEl) dessertWeightEl.textContent = dessert.weight;
-    if (dessertKcalEl) dessertKcalEl.textContent = dessert.kcal;
+    swapCardText(dessertCardEl, () => {
+      if (dessertNameEl) dessertNameEl.textContent = dessert.name;
+      if (dessertPriceEl) dessertPriceEl.textContent = `${dessert.price} ₽`;
+      if (dessertDescEl) dessertDescEl.textContent = dessert.desc;
+      if (dessertSugarEl) dessertSugarEl.textContent = dessert.sugar;
+      if (dessertWeightEl) dessertWeightEl.textContent = dessert.weight;
+      if (dessertKcalEl) dessertKcalEl.textContent = dessert.kcal;
+    });
     coffee3D.setDessert(dessert.id);
     updateCateringPreview();
   }

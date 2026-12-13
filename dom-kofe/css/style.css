@@ -532,6 +532,19 @@ input:focus-visible,
   transform: translateY(18px);
 }
 
+.scene-card.is-switching .card-title-row,
+.scene-card.is-switching .card-desc,
+.scene-card.is-switching .nutrition-grid {
+  opacity: 0;
+  transform: translateY(6px);
+}
+
+.scene-card .card-title-row,
+.scene-card .card-desc,
+.scene-card .nutrition-grid {
+  transition: opacity 220ms var(--ease-out), transform 260ms var(--ease-out);
+}
+
 .card-kicker-row {
   display: flex;
   align-items: center;
