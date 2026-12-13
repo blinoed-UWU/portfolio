@@ -132,10 +132,10 @@
         <span class="card-pairing" id="dessert-pairing">Пара к: Капучино</span>
       </div>
       <div class="card-title-row">
-        <h2 class="card-title" id="dessert-name">Шоколадный торт</h2>
+        <h2 class="card-title" id="dessert-name">Шоколадный бенто-торт</h2>
         <span class="card-price" id="dessert-price">260 ₽</span>
       </div>
-      <p class="card-desc" id="dessert-desc">Тёмный шоколадный ганаш, влажные коржи и насыщенное какао-послевкусие.</p>
+      <p class="card-desc" id="dessert-desc">Компактный бисквитный бенто-торт с тёмным шоколадным ганашем и кремовой окантовкой.</p>
       <dl class="nutrition-grid">
         <div class="nutrition-sugar">
           <dt>Сахар</dt>
@@ -171,15 +171,15 @@
 
         <div class="corner-frame">
           <div class="corner-media">
-            <img id="corner-img" src="img/photo-window.jpg" alt="Чашка на подоконнике в утреннем свете" width="900" height="600">
+            <img id="corner-img" src="img/photo-kitchen.jpg" alt="Открытая кухня и выпечка в Доме Кофе" width="900" height="600">
           </div>
           <div class="corner-bar">
-            <p class="corner-caption" id="corner-caption">Утренний свет на подоконнике — сюда приходят до начала рабочего дня.</p>
+            <p class="corner-caption" id="corner-caption">Открытая кухня — здесь каждое утро выпекаем круассаны и бенто-торты.</p>
             <div class="corner-nav" role="group" aria-label="Выбор уголка кофейни">
-              <button class="corner-tab active" type="button" data-corner="0" aria-pressed="true">Подоконник</button>
-              <button class="corner-tab" type="button" data-corner="1" aria-pressed="false">Кресло</button>
+              <button class="corner-tab active" type="button" data-corner="0" aria-pressed="true">Кухня</button>
+              <button class="corner-tab" type="button" data-corner="1" aria-pressed="false">Внутренняя обстановка</button>
               <button class="corner-tab" type="button" data-corner="2" aria-pressed="false">Ростер</button>
-              <button class="corner-tab" type="button" data-corner="3" aria-pressed="false">Вечерние окна</button>
+              <button class="corner-tab" type="button" data-corner="3" aria-pressed="false">Вид снаружи</button>
             </div>
           </div>
         </div>
@@ -246,8 +246,18 @@
               <input class="guests-range" id="guests-range" type="range" min="15" max="80" step="5" value="25">
             </div>
 
-            <div class="catering-selection" id="catering-selection">
-              В набор добавим: <strong id="catering-pair">Капучино + Медовик</strong>
+            <div class="catering-field">
+              <span class="field-label">Бесплатный напиток + десерт на дегустацию</span>
+              <div class="gift-picker-grid">
+                <label class="gift-field">
+                  <span class="gift-sub">Напиток</span>
+                  <select class="gift-select" id="gift-drink-select" aria-label="Бесплатный напиток к заказу"></select>
+                </label>
+                <label class="gift-field">
+                  <span class="gift-sub">Десерт</span>
+                  <select class="gift-select" id="gift-dessert-select" aria-label="Бесплатный десерт к заказу"></select>
+                </label>
+              </div>
             </div>
 
             <p class="catering-preview" id="catering-preview"></p>

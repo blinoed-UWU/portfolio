@@ -486,10 +486,10 @@ input:focus-visible,
   gap: 8px;
   padding: 6px 12px;
   border-radius: 999px;
-  background: rgba(20, 12, 8, 0.24);
-  border: 1px solid rgba(255, 238, 214, 0.14);
-  backdrop-filter: blur(6px);
-  color: rgba(255, 246, 235, 0.76);
+  background: rgba(20, 12, 8, 0.56);
+  border: 1px solid rgba(255, 238, 214, 0.20);
+  backdrop-filter: blur(8px);
+  color: rgba(255, 246, 235, 0.88);
   font-size: 13px;
   font-weight: 500;
   white-space: nowrap;
@@ -1091,9 +1091,41 @@ input:focus-visible,
   color: var(--white);
 }
 
-.catering-selection {
+.gift-picker-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.gift-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.gift-sub {
+  font-size: 11px;
+  color: var(--ink-3);
+}
+
+.gift-select {
+  width: 100%;
+  min-height: 38px;
+  padding: 6px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--border-light);
+  background: var(--white);
+  font-family: inherit;
   font-size: 13px;
-  color: var(--ink-2);
+  font-weight: 500;
+  color: var(--ink);
+  cursor: pointer;
+  transition: border-color 160ms var(--ease-out);
+}
+
+.gift-select:focus-visible {
+  outline: none;
+  border-color: var(--caramel);
 }
 
 .catering-preview {
@@ -1367,6 +1399,12 @@ input:focus-visible,
   .scene:not(.is-active) .roulette-left,
   .scene:not(.is-active) .roulette-right {
     transform: translateX(-50%) translateY(120%);
+  }
+
+  .scene.is-active .roulette-left,
+  .scene.is-active .roulette-right {
+    transform: translateX(-50%) translateY(0);
+    opacity: 1;
   }
 
   .roulette-left .roulette-dial-svg,

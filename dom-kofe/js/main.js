@@ -13,10 +13,11 @@ const DRINKS = [
     volume: '250 мл',
     desc: 'Эспрессо на свежеобжаренной арабике, тёплое молоко и плотная бархатная пенка.',
     liquidStyle: 'rosetta',
+    cupScale: { xz: 1.0, y: 1.0 },
     ingredients: [
       { kind: 'bean', name: 'Зерно', amount: '18 г' },
       { kind: 'milk', name: 'Молоко', amount: '150 мл' },
-      { kind: 'foam', name: 'Пенка', amount: '60 мл' }
+      { kind: 'foam', name: 'Молочная пенка', amount: '60 мл' }
     ]
   },
   {
@@ -27,6 +28,7 @@ const DRINKS = [
     volume: '40 мл',
     desc: 'Чистый шот собственной обжарки с орехово-шоколадным послевкусием и стаканом воды.',
     liquidStyle: 'espresso',
+    cupScale: { xz: 0.72, y: 0.72 },
     ingredients: [
       { kind: 'beans2', name: 'Двойное зерно', amount: '19 г' },
       { kind: 'water', name: 'Вода', amount: '40 мл' }
@@ -40,6 +42,7 @@ const DRINKS = [
     volume: '220 мл',
     desc: 'Двойной эспрессо, смягчённый горячей фильтрованной водой. Можно со льдом.',
     liquidStyle: 'americano',
+    cupScale: { xz: 0.94, y: 0.98 },
     ingredients: [
       { kind: 'bean', name: 'Зерно', amount: '18 г' },
       { kind: 'water', name: 'Горячая вода', amount: '180 мл' }
@@ -52,11 +55,12 @@ const DRINKS = [
     price: 290,
     volume: '200 мл',
     desc: 'Двойная порция эспрессо и тонкое шёлковое молоко без лишней пены.',
-    liquidStyle: 'rosetta',
+    liquidStyle: 'tulip',
+    cupScale: { xz: 0.90, y: 0.84 },
     ingredients: [
       { kind: 'beans2', name: 'Двойной эспрессо', amount: '36 мл' },
       { kind: 'milk', name: 'Молоко', amount: '140 мл' },
-      { kind: 'foam', name: 'Микропена', amount: '24 мл' }
+      { kind: 'foam', name: 'Молочная пенка', amount: '24 мл' }
     ]
   },
   {
@@ -66,7 +70,8 @@ const DRINKS = [
     price: 280,
     volume: '320 мл',
     desc: 'Большой сливочный напиток для неспешных разговоров и мягкой карамельной ноты.',
-    liquidStyle: 'rosetta',
+    liquidStyle: 'heart',
+    cupScale: { xz: 1.06, y: 1.26 },
     ingredients: [
       { kind: 'bean', name: 'Эспрессо', amount: '18 г' },
       { kind: 'milkTall', name: 'Тёплое молоко', amount: '240 мл' },
@@ -81,6 +86,7 @@ const DRINKS = [
     volume: '280 мл',
     desc: 'Взбитые сливки, эспрессо и домашний сироп, который мы варим из настоящих цветов лаванды.',
     liquidStyle: 'lavender',
+    cupScale: { xz: 1.10, y: 1.14 },
     ingredients: [
       { kind: 'bean', name: 'Эспрессо', amount: '18 г' },
       { kind: 'cream', name: 'Сливки 10%', amount: '180 мл' },
@@ -95,6 +101,7 @@ const DRINKS = [
     volume: '260 мл',
     desc: 'Густой тёмный какао на цельном молоке с мягким маршмеллоу сверху.',
     liquidStyle: 'cocoa',
+    cupScale: { xz: 1.04, y: 1.06 },
     ingredients: [
       { kind: 'cocoa', name: 'Какао-бобы', amount: '25 г' },
       { kind: 'milk', name: 'Молоко', amount: '210 мл' },
@@ -106,12 +113,12 @@ const DRINKS = [
 const DESSERTS = [
   {
     id: 'chocolate_cake',
-    name: 'Шоколадный торт',
+    name: 'Шоколадный бенто-торт',
     price: 260,
     sugar: '18 г',
     weight: '135 г',
     kcal: '390 ккал',
-    desc: 'Тёмный шоколадный ганаш, влажные коржи и насыщенное какао-послевкусие.'
+    desc: 'Компактный бисквитный бенто-торт с тёмным шоколадным ганашем и кремовой окантовкой.'
   },
   {
     id: 'tiramisu',
@@ -124,7 +131,7 @@ const DESSERTS = [
   },
   {
     id: 'croissant',
-    name: 'Круассан масляный',
+    name: 'Круассан',
     price: 190,
     sugar: '9 г',
     weight: '85 г',
@@ -135,14 +142,14 @@ const DESSERTS = [
 
 const CORNERS = [
   {
-    img: 'img/photo-window.jpg',
-    alt: 'Чашка на подоконнике в утреннем свете',
-    caption: 'Утренний свет на подоконнике — сюда приходят до начала рабочего дня.'
+    img: 'img/photo-kitchen.jpg',
+    alt: 'Открытая кухня и выпечка в Доме Кофе',
+    caption: 'Открытая кухня — здесь каждое утро выпекаем круассаны и бенто-торты.'
   },
   {
     img: 'img/photo-armchair.jpg',
-    alt: 'Деревянные кресла у окна в зале кофейни',
-    caption: 'Кресло у окна с пледом — здесь можно сидеть с книгой сколько угодно.'
+    alt: 'Деревянные столы и тёплая внутренняя обстановка зала',
+    caption: 'Внутренняя обстановка — живые деревянные столы, мягкий свет и тишина для бесед.'
   },
   {
     img: 'img/photo-roaster.jpg',
@@ -151,8 +158,8 @@ const CORNERS = [
   },
   {
     img: 'img/photo-facade.jpg',
-    alt: 'Тёплые окна кофейни вечером',
-    caption: 'Вечером — тёплые окна на Пушкина, 12 до самого закрытия в 22:00.'
+    alt: 'Вид снаружи на фасад кофейни Дом Кофе',
+    caption: 'Вид снаружи на Пушкина, 12 — тёплая витрина и аромат свежего кофе с улицы.'
   }
 ];
 
@@ -160,8 +167,8 @@ const REVIEWS = [
   {
     author: 'Анна К.',
     tag: 'постоянный гость',
-    order: 'Капучино + Медовик',
-    quote: 'Пришла за капучино, осталась на два часа. Книги, плед, тишина — домой с неохотой собиралась.'
+    order: 'Капучино + Круассан',
+    quote: 'Пришла за капучино, осталась на два часа. Хрустящий круассан, тёплый зал, тишина — домой с неохотой собиралась.'
   },
   {
     author: 'Дмитрий',
@@ -190,8 +197,8 @@ const REVIEWS = [
   {
     author: 'Наташа',
     tag: 'приходит с мамой',
-    order: 'Латте + Синнабон',
-    quote: 'Медовик как у моей бабушки, только здесь ещё и тёплый синнабон по утрам пекут.'
+    order: 'Латте + Бенто-торт',
+    quote: 'Шоколадный бенто-торт просто тает во рту, а ещё по утрам здесь пекут свежие круассаны.'
   }
 ];
 
@@ -297,7 +304,7 @@ function goToScene(targetIdx) {
   currentScene = clamped;
   isTransitioning = true;
 
-  coffee3D.setScene(clamped, prev);
+  coffee3D.setScene(clamped, prev, DRINKS[activeDrinkIdx]);
   updateSceneUI(clamped, prev);
 
   setTimeout(() => {
@@ -782,10 +789,45 @@ function updateOpenStatus() {
 }
 updateOpenStatus();
 
+const giftDrinkSelect = document.getElementById('gift-drink-select');
+const giftDessertSelect = document.getElementById('gift-dessert-select');
+let giftDrinkName = DRINKS[0].name;
+let giftDessertName = DESSERTS[0].name;
+let giftManuallyPicked = false;
+
+if (giftDrinkSelect) {
+  DRINKS.forEach((d) => {
+    const opt = document.createElement('option');
+    opt.value = d.name;
+    opt.textContent = d.name;
+    giftDrinkSelect.appendChild(opt);
+  });
+  giftDrinkSelect.value = giftDrinkName;
+  giftDrinkSelect.addEventListener('change', () => {
+    giftDrinkName = giftDrinkSelect.value;
+    giftManuallyPicked = true;
+    updateCateringPreview();
+  });
+}
+
+if (giftDessertSelect) {
+  DESSERTS.forEach((d) => {
+    const opt = document.createElement('option');
+    opt.value = d.name;
+    opt.textContent = d.name;
+    giftDessertSelect.appendChild(opt);
+  });
+  giftDessertSelect.value = giftDessertName;
+  giftDessertSelect.addEventListener('change', () => {
+    giftDessertName = giftDessertSelect.value;
+    giftManuallyPicked = true;
+    updateCateringPreview();
+  });
+}
+
 const eventBtns = Array.from(document.querySelectorAll('.chip-btn[data-event]'));
 const guestsRange = document.getElementById('guests-range');
 const guestsValEl = document.getElementById('guests-val');
-const cateringPairEl = document.getElementById('catering-pair');
 const cateringPreviewEl = document.getElementById('catering-preview');
 const cateringTgBtn = document.getElementById('catering-tg-btn');
 const cateringCopyBtn = document.getElementById('catering-copy-btn');
@@ -795,16 +837,17 @@ let selectedEvent = 'Офис';
 let guestCount = 25;
 
 function buildCateringMessage() {
-  const drink = DRINKS[activeDrinkIdx].name;
-  const dessert = DESSERTS[activeDessertIdx].name;
-  return `Здравствуйте! Хотим заказать выездной кофе-брейк («${selectedEvent}») примерно на ${guestCount} гостей. В набор просим добавить: ${drink} и ${dessert}. Подскажите по свободным датам и расчёту?`;
+  return `Здравствуйте! Хотим заказать выездной кофе-брейк («${selectedEvent}») примерно на ${guestCount} гостей. Бесплатный набор на дегустацию к заказу: ${giftDrinkName} + ${giftDessertName}. Подскажите по свободным датам и расчёту?`;
 }
 
 function updateCateringPreview() {
-  const drink = DRINKS[activeDrinkIdx].name;
-  const dessert = DESSERTS[activeDessertIdx].name;
+  if (!giftManuallyPicked) {
+    giftDrinkName = DRINKS[activeDrinkIdx].name;
+    giftDessertName = DESSERTS[activeDessertIdx].name;
+    if (giftDrinkSelect) giftDrinkSelect.value = giftDrinkName;
+    if (giftDessertSelect) giftDessertSelect.value = giftDessertName;
+  }
   const msg = buildCateringMessage();
-  if (cateringPairEl) cateringPairEl.textContent = `${drink} + ${dessert}`;
   if (guestsValEl) guestsValEl.textContent = `${guestCount} человек`;
   if (cateringPreviewEl) cateringPreviewEl.textContent = `«${msg}»`;
   if (cateringTgBtn) {
