@@ -105,15 +105,6 @@ const DRINKS = [
 
 const DESSERTS = [
   {
-    id: 'croissant',
-    name: 'Круассан масляный',
-    price: 190,
-    sugar: '9 г',
-    weight: '85 г',
-    kcal: '320 ккал',
-    desc: 'Воздушное слоёное тесто на фермерском сливочном масле с хрустящей золотистой корочкой.'
-  },
-  {
     id: 'chocolate_cake',
     name: 'Шоколадный торт',
     price: 260,
@@ -132,13 +123,13 @@ const DESSERTS = [
     desc: 'Савоярди, пропитанные нашим утренним эспрессо, крем маскарпоне и какао.'
   },
   {
-    id: 'cake_slice',
-    name: 'Торт дня',
-    price: 210,
-    sugar: '14 г',
-    weight: '130 г',
-    kcal: '340 ккал',
-    desc: 'Нежный бисквитный торт с лёгким заварным кремом — печём каждое утро.'
+    id: 'croissant',
+    name: 'Круассан масляный',
+    price: 190,
+    sugar: '9 г',
+    weight: '85 г',
+    kcal: '320 ккал',
+    desc: 'Воздушное слоёное тесто на фермерском сливочном масле с хрустящей золотистой корочкой.'
   }
 ];
 
@@ -382,7 +373,7 @@ window.addEventListener('keydown', (e) => {
   }
 });
 
-// ==================== INTERACTIVE INFINITE RADIAL ROULETTES ====================
+// ==================== INTERACTIVE INFINITE CURVED RULER ROULETTES ====================
 function createRoulette({ container, itemsEl, items, side, onSelect }) {
   const n = items.length;
   let virtualIndex = 0; // Unbounded continuous position
@@ -393,6 +384,28 @@ function createRoulette({ container, itemsEl, items, side, onSelect }) {
   let dragStartPos = 0;
   let dragStartTarget = 0;
   let lastWheelAt = 0;
+
+  // Populate 72 radial graduated tick marks on the curved SVG ruler
+  const ticksGroup = container.querySelector('[data-ruler-ticks]');
+  if (ticksGroup) {
+    const svgNS = 'http://www.w3.org/2000/svg';
+    const totalTicks = 72;
+    for (let i = 0; i < totalTicks; i++) {
+      const deg = (i / totalTicks) * 360;
+      const rad = (deg * Math.PI) / 180;
+      const isMajor = i % 6 === 0;
+      const isMed = !isMajor && i % 3 === 0;
+      const rOuter = 196;
+      const rInner = isMajor ? 178 : isMed ? 184 : 190;
+      const line = document.createElementNS(svgNS, 'line');
+      line.setAttribute('x1', (Math.cos(rad) * rInner).toFixed(2));
+      line.setAttribute('y1', (Math.sin(rad) * rInner).toFixed(2));
+      line.setAttribute('x2', (Math.cos(rad) * rOuter).toFixed(2));
+      line.setAttribute('y2', (Math.sin(rad) * rOuter).toFixed(2));
+      line.setAttribute('class', isMajor ? 'ruler-tick is-major' : isMed ? 'ruler-tick is-medium' : 'ruler-tick');
+      ticksGroup.appendChild(line);
+    }
+  }
 
   const buttons = items.map((item, idx) => {
     const btn = document.createElement('button');
@@ -446,6 +459,13 @@ function createRoulette({ container, itemsEl, items, side, onSelect }) {
 
     const isMobile = window.innerWidth < 768;
 
+    if (ticksGroup) {
+      const rotDeg = isMobile
+        ? -virtualIndex * 24
+        : (side === 'left' ? -1 : 1) * virtualIndex * 25.2;
+      ticksGroup.setAttribute('transform', `rotate(${rotDeg.toFixed(2)})`);
+    }
+
     buttons.forEach((btn, i) => {
       let diff = ((i - virtualIndex) % n + n) % n;
       if (diff > n / 2) diff -= n;
@@ -461,20 +481,22 @@ function createRoulette({ container, itemsEl, items, side, onSelect }) {
       btn.style.opacity = fade.toFixed(3);
 
       if (isMobile) {
-        const x = diff * 148;
+        const x = diff * 158;
         const y = Math.pow(Math.abs(diff), 1.5) * 14;
         const scale = 1 - Math.abs(diff) * 0.14;
+        const tiltDeg = diff * 6;
         btn.style.zIndex = Math.abs(diff) < 0.35 ? '3' : '1';
-        btn.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) translate(-50%, -50%) scale(${scale.toFixed(3)})`;
+        btn.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) translate(-50%, -50%) rotate(${tiltDeg.toFixed(1)}deg) scale(${scale.toFixed(3)})`;
       } else {
         const ang = diff * 0.44;
-        const r = 190;
-        const xOffset = (Math.cos(ang) * r) - 120;
+        const r = 196;
+        const xOffset = (Math.cos(ang) * r) - 118;
         const y = Math.sin(ang) * r;
         const scale = 1 - Math.abs(diff) * 0.09;
-        const x = side === 'left' ? Math.max(16, xOffset) : -Math.max(16, xOffset);
+        const x = side === 'left' ? Math.max(20, xOffset) : -Math.max(20, xOffset);
+        const tiltDeg = (side === 'left' ? 1 : -1) * (ang * 180 / Math.PI) * 0.38;
         btn.style.zIndex = Math.abs(diff) < 0.35 ? '3' : '1';
-        btn.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) translateY(-50%) scale(${scale.toFixed(3)})`;
+        btn.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) translateY(-50%) rotate(${tiltDeg.toFixed(1)}deg) scale(${scale.toFixed(3)})`;
       }
     });
 

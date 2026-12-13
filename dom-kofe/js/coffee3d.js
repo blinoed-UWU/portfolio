@@ -161,13 +161,15 @@ export function createCoffee3D({ canvas, labelsContainer, prefersReducedMotion }
     roughness: 0.16,
     metalness: 0.02,
     clearcoat: 0.92,
-    clearcoatRoughness: 0.08
+    clearcoatRoughness: 0.08,
+    envMapIntensity: 0.55
   });
 
   const goldRimMat = new THREE.MeshStandardMaterial({
-    color: 0xd8a862,
-    roughness: 0.22,
-    metalness: 0.85
+    color: 0xebb969,
+    roughness: 0.16,
+    metalness: 0.88,
+    envMapIntensity: 1.3
   });
 
   const glassMat = new THREE.MeshPhysicalMaterial({
@@ -410,18 +412,28 @@ export function createCoffee3D({ canvas, labelsContainer, prefersReducedMotion }
     ripples.push({ mesh, mat, phase: i * 0.33 });
   }
 
-  // Load real cup.glb
+  // Load real cup.glb and unify stoneware porcelain + gold hairline rim
   let cupSwapPop = 0;
   gltfLoader.load(
     './models/cup.glb',
     (gltf) => {
+      gltf.scene.traverse((obj) => {
+        if (obj.name === 'Badge' || obj.name === 'BadgeText' || obj.name === 'SaucerWell') {
+          obj.visible = false;
+        } else if (obj.isMesh && (obj.name === 'CupBody' || obj.name === 'CupHandle' || obj.name === 'Saucer')) {
+          obj.material = porcelainMat;
+        }
+      });
+
       const { wrapper, box } = normalizeModel(gltf.scene, 2.35, { align: 'bottom', envIntensity: 1.25 });
       wrapper.position.y = -0.78;
-      // Compute liquid surface height & radius relative to cup bounding box
+      wrapper.updateMatrixWorld(true);
+
       const h = box.max.y - box.min.y;
       const w = Math.max(box.max.x - box.min.x, box.max.z - box.min.z);
-      cupRimY = -0.78 + h * 0.80;
-      liquidRadius = Math.min(0.76, w * 0.285);
+      // Place liquid surface cleanly near top of cup rim so latte art is always visible
+      cupRimY = -0.78 + h * 0.88;
+      liquidRadius = Math.min(0.76, w * 0.295);
 
       liquidGroup.position.y = cupRimY;
       liquidMesh.geometry.dispose();
@@ -431,6 +443,13 @@ export function createCoffee3D({ canvas, labelsContainer, prefersReducedMotion }
       for (const r of ripples) {
         r.mesh.position.y = cupRimY + 0.012;
       }
+
+      // Subtle brushed-gold hairline rim at top of cup
+      const topY = -0.78 + h - 0.005;
+      const goldRim = new THREE.Mesh(new THREE.TorusGeometry(liquidRadius * 1.07, 0.016, 16, 64), goldRimMat);
+      goldRim.rotation.x = Math.PI / 2;
+      goldRim.position.y = topY;
+      wrapper.add(goldRim);
 
       cupModelSlot.remove(fallbackCup);
       cupModelSlot.add(wrapper);
@@ -521,16 +540,29 @@ export function createCoffee3D({ canvas, labelsContainer, prefersReducedMotion }
     );
   }
 
-  preloadIngredientGLTF('jug', './models/mug.glb', 0.86);
+  function stripThirdPartyVesselParts(w) {
+    w.traverse((obj) => {
+      if (obj.name === 'Badge' || obj.name === 'BadgeText') {
+        obj.visible = false;
+      } else if (obj.isMesh && (obj.name === 'MugBody' || obj.name === 'MugHandle' || obj.name === 'LatteBody' || obj.name === 'LatteHandle')) {
+        obj.material = porcelainMat;
+      }
+    });
+  }
+
+  preloadIngredientGLTF('jug', './models/mug.glb', 0.86, stripThirdPartyVesselParts);
   preloadIngredientGLTF('glass', './models/glass.glb', 0.88, (w) => {
+    w.traverse((obj) => {
+      if (obj.isMesh) obj.material = glassMat;
+    });
     const water = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.24, 0.21, 0.42, 24),
-      new THREE.MeshPhysicalMaterial({ color: 0xc2ebff, roughness: 0.08, transparent: true, opacity: 0.72, ior: 1.33 })
+      new THREE.CylinderGeometry(0.24, 0.20, 0.44, 24),
+      new THREE.MeshPhysicalMaterial({ color: 0xb8e6ff, roughness: 0.06, transparent: true, opacity: 0.72, ior: 1.33 })
     );
     water.position.y = -0.04;
     w.add(water);
   });
-  preloadIngredientGLTF('latteGlass', './models/latte.glb', 0.98);
+  preloadIngredientGLTF('latteGlass', './models/latte.glb', 0.98, stripThirdPartyVesselParts);
 
   // ==================== PROCEDURAL MICRO-INGREDIENTS ====================
   function createSculptedBean() {
@@ -694,13 +726,13 @@ export function createCoffee3D({ canvas, labelsContainer, prefersReducedMotion }
     const count = list.length;
     const slots = count === 2
       ? [
-          new THREE.Vector3(isMobile ? -0.62 : -1.85, isMobile ? 1.04 : 1.04, 0.15),
-          new THREE.Vector3(isMobile ? 0.56 : 1.85, isMobile ? 0.98 : 0.94, -0.10)
+          new THREE.Vector3(isMobile ? -1.02 : -1.85, isMobile ? 1.56 : 1.04, 0.15),
+          new THREE.Vector3(isMobile ? 0.98 : 1.85, isMobile ? 1.50 : 0.94, -0.10)
         ]
       : [
-          new THREE.Vector3(isMobile ? -0.64 : -1.92, isMobile ? 1.02 : 1.04, 0.12),
-          new THREE.Vector3(0.02, isMobile ? 1.30 : 1.62, -0.18),
-          new THREE.Vector3(isMobile ? 0.58 : 1.92, isMobile ? 0.94 : 0.94, 0.16)
+          new THREE.Vector3(isMobile ? -1.04 : -1.92, isMobile ? 1.52 : 1.04, 0.12),
+          new THREE.Vector3(0.02, isMobile ? 2.04 : 1.62, -0.18),
+          new THREE.Vector3(isMobile ? 1.00 : 1.92, isMobile ? 1.46 : 0.94, 0.16)
         ];
 
     list.forEach((ing, idx) => {
@@ -747,22 +779,135 @@ export function createCoffee3D({ canvas, labelsContainer, prefersReducedMotion }
     new THREE.Vector2(0.80, -0.44), new THREE.Vector2(0.0, -0.44)
   ];
   const dessertPlate = new THREE.Mesh(new THREE.LatheGeometry(platePts, 64), porcelainMat);
-  dessertPivot.add(dessertPlate);
+  const plateGoldRim = new THREE.Mesh(new THREE.TorusGeometry(1.55, 0.011, 14, 64), goldRimMat);
+  plateGoldRim.rotation.x = Math.PI / 2;
+  plateGoldRim.position.y = -0.305;
+  dessertPivot.add(dessertPlate, plateGoldRim);
 
   const dessertSlot = new THREE.Group();
   dessertPivot.add(dessertSlot);
 
+  // 1024x1024 Laminated Flaky-Pastry PBR Textures for Croissant
+  function createCroissantPBRTextures() {
+    const size = 1024;
+    const colC = document.createElement('canvas');
+    colC.width = colC.height = size;
+    const cg = colC.getContext('2d');
+
+    const bumpC = document.createElement('canvas');
+    bumpC.width = bumpC.height = size;
+    const bg = bumpC.getContext('2d');
+
+    const roughC = document.createElement('canvas');
+    roughC.width = roughC.height = size;
+    const rg = roughC.getContext('2d');
+
+    // Rich golden butter pastry base
+    const baseGrad = cg.createLinearGradient(0, 0, size, 0);
+    baseGrad.addColorStop(0, '#a65c1e');
+    baseGrad.addColorStop(0.25, '#cf8033');
+    baseGrad.addColorStop(0.5, '#de9443');
+    baseGrad.addColorStop(0.75, '#c6752b');
+    baseGrad.addColorStop(1, '#9d531b');
+    cg.fillStyle = baseGrad;
+    cg.fillRect(0, 0, size, size);
+
+    bg.fillStyle = '#808080';
+    bg.fillRect(0, 0, size, size);
+    rg.fillStyle = '#999999';
+    rg.fillRect(0, 0, size, size);
+
+    // Laminated puff-pastry layers + toasted crests
+    for (let i = 0; i < 42; i++) {
+      const y = (i / 42) * size;
+      const bandH = 12 + (i % 3) * 6;
+      const g = cg.createLinearGradient(0, y, 0, y + bandH);
+      g.addColorStop(0, 'rgba(110, 50, 14, 0.48)');
+      g.addColorStop(0.4, 'rgba(236, 170, 88, 0.35)');
+      g.addColorStop(1, 'rgba(130, 62, 18, 0.42)');
+      cg.fillStyle = g;
+      cg.fillRect(0, y, size, bandH);
+
+      const bGrad = bg.createLinearGradient(0, y, 0, y + bandH);
+      bGrad.addColorStop(0, '#444444');
+      bGrad.addColorStop(0.5, '#d6d6d6');
+      bGrad.addColorStop(1, '#525252');
+      bg.fillStyle = bGrad;
+      bg.fillRect(0, y, size, bandH);
+
+      rg.fillStyle = i % 2 === 0 ? '#787878' : '#b4b4b4';
+      rg.fillRect(0, y, size, bandH * 0.5);
+    }
+
+    // Crisp baked crumb flecks & caramelized highlights
+    for (let i = 0; i < 2400; i++) {
+      const x = Math.random() * size;
+      const y = Math.random() * size;
+      const r = 1 + Math.random() * 2.8;
+      cg.fillStyle = Math.random() > 0.45
+        ? `rgba(116, 52, 14, ${(0.12 + Math.random() * 0.22).toFixed(2)})`
+        : `rgba(248, 200, 128, ${(0.10 + Math.random() * 0.18).toFixed(2)})`;
+      cg.beginPath();
+      cg.arc(x, y, r, 0, Math.PI * 2);
+      cg.fill();
+
+      bg.fillStyle = `rgba(255,255,255,${(0.08 + Math.random() * 0.14).toFixed(2)})`;
+      bg.fillRect(x, y, r, r);
+    }
+
+    const map = new THREE.CanvasTexture(colC);
+    map.colorSpace = THREE.SRGBColorSpace;
+    map.wrapS = map.wrapT = THREE.RepeatWrapping;
+
+    const bumpMap = new THREE.CanvasTexture(bumpC);
+    bumpMap.wrapS = bumpMap.wrapT = THREE.RepeatWrapping;
+
+    const roughnessMap = new THREE.CanvasTexture(roughC);
+    roughnessMap.wrapS = roughnessMap.wrapT = THREE.RepeatWrapping;
+
+    return { map, bumpMap, roughnessMap };
+  }
+
+  const croissantTex = createCroissantPBRTextures();
   const croissantMat = new THREE.MeshPhysicalMaterial({
-    color: 0xd3883e,
-    bumpMap: pastryBump,
-    bumpScale: 0.022,
-    roughness: 0.54,
-    metalness: 0.02,
-    clearcoat: 0.18,
-    clearcoatRoughness: 0.35
+    map: croissantTex.map,
+    bumpMap: croissantTex.bumpMap,
+    bumpScale: 0.028,
+    roughnessMap: croissantTex.roughnessMap,
+    roughness: 0.62,
+    metalness: 0.01,
+    clearcoat: 0.24,
+    clearcoatRoughness: 0.32
   });
 
+  function ensureGeometryUVs(geo) {
+    if (!geo.attributes.position) return;
+    geo.computeBoundingBox();
+    const bb = geo.boundingBox;
+    const spanX = (bb.max.x - bb.min.x) || 1;
+    const spanZ = (bb.max.z - bb.min.z) || 1;
+    const pos = geo.attributes.position;
+    const uvs = new Float32Array(pos.count * 2);
+    for (let i = 0; i < pos.count; i++) {
+      uvs[i * 2] = ((pos.getX(i) - bb.min.x) / spanX) * 1.4;
+      uvs[i * 2 + 1] = ((pos.getZ(i) - bb.min.z) / spanZ) * 1.4;
+    }
+    geo.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
+  }
+
   const DESSERT_ASSETS = {
+    chocolate_cake: {
+      url: './models/chocolate_cake.glb',
+      size: 1.85,
+      plate: true,
+      yOffset: -0.44,
+      postProcess(wrapper) {
+        wrapper.traverse((o) => {
+          if (o.name === 'Plate') o.visible = false;
+        });
+      }
+    },
+    tiramisu: { url: './models/tiramisu.glb', size: 1.85, plate: true, yOffset: -0.44 },
     croissant: {
       url: './models/croissant.glb',
       size: 1.95,
@@ -770,15 +915,13 @@ export function createCoffee3D({ canvas, labelsContainer, prefersReducedMotion }
       yOffset: -0.44,
       postProcess(wrapper) {
         wrapper.traverse((o) => {
-          if (o.isMesh && (!o.material || !o.material.map)) {
+          if (o.isMesh) {
+            ensureGeometryUVs(o.geometry);
             o.material = croissantMat;
           }
         });
       }
-    },
-    chocolate_cake: { url: './models/chocolate_cake.glb', size: 1.85, plate: true, yOffset: -0.44 },
-    tiramisu: { url: './models/tiramisu.glb', size: 1.85, plate: true, yOffset: -0.44 },
-    cake_slice: { url: './models/cake_slice.glb', size: 2.35, plate: false, yOffset: -0.52 }
+    }
   };
 
   const dessertCache = {};
@@ -787,7 +930,7 @@ export function createCoffee3D({ canvas, labelsContainer, prefersReducedMotion }
       if (onReady) onReady(dessertCache[id]);
       return;
     }
-    const cfg = DESSERT_ASSETS[id] || DESSERT_ASSETS.croissant;
+    const cfg = DESSERT_ASSETS[id] || DESSERT_ASSETS.chocolate_cake;
     gltfLoader.load(
       cfg.url,
       (gltf) => {
@@ -802,7 +945,7 @@ export function createCoffee3D({ canvas, labelsContainer, prefersReducedMotion }
     );
   }
 
-  // Preload all 5 real dessert models in background
+  // Preload all 3 unified dessert models in background
   Object.keys(DESSERT_ASSETS).forEach((id) => loadDessertModel(id));
 
   // ==================== SCENE & SPRING ANIMATION STATE ====================
@@ -830,7 +973,7 @@ export function createCoffee3D({ canvas, labelsContainer, prefersReducedMotion }
     swapScale: new Spring(1, 220, 17)
   };
 
-  let activeDessertId = 'croissant';
+  let activeDessertId = 'chocolate_cake';
   let activeDessertMesh = null;
   let outgoingDessert = null;
 
@@ -864,7 +1007,7 @@ export function createCoffee3D({ canvas, labelsContainer, prefersReducedMotion }
     { kind: 'milk', name: 'Молоко', amount: '150 мл' },
     { kind: 'foam', name: 'Пенка', amount: '60 мл' }
   ]);
-  mountDessertMesh('croissant');
+  mountDessertMesh('chocolate_cake');
 
   // 5-Phase Barista Spoon Stirring Timeline
   let stirActive = false;
@@ -889,25 +1032,25 @@ export function createCoffee3D({ canvas, labelsContainer, prefersReducedMotion }
       dessertSprings.z.set(-6.5);
       dessertSprings.scale.set(0.38);
     } else if (sceneIdx === 1) {
-      cupSprings.x.set(isMobile ? -0.04 : 0.38);
-      cupSprings.y.set(isMobile ? -0.05 : 0.08);
+      cupSprings.x.set(isMobile ? -0.02 : 0.34);
+      cupSprings.y.set(isMobile ? -0.14 : 0.08);
       cupSprings.z.set(0);
-      cupSprings.scale.set(isMobile ? 0.64 : 0.94);
+      cupSprings.scale.set(isMobile ? 0.54 : 0.92);
       explodeTarget = stirActive ? 0 : 1;
       dessertSprings.x.set(0);
       dessertSprings.y.set(0);
       dessertSprings.z.set(-6.5);
       dessertSprings.scale.set(0.38);
     } else if (sceneIdx === 2) {
-      cupSprings.x.set(isMobile ? -1.15 : -2.42);
-      cupSprings.y.set(isMobile ? 1.38 : 0.40);
+      cupSprings.x.set(isMobile ? -0.78 : -2.42);
+      cupSprings.y.set(isMobile ? 0.50 : 0.40);
       cupSprings.z.set(-0.5);
-      cupSprings.scale.set(isMobile ? 0.34 : 0.44);
+      cupSprings.scale.set(isMobile ? 0.28 : 0.44);
       explodeTarget = 0;
-      dessertSprings.x.set(isMobile ? 0 : -0.15);
-      dessertSprings.y.set(isMobile ? -0.16 : 0.10);
+      dessertSprings.x.set(isMobile ? -0.05 : -0.15);
+      dessertSprings.y.set(isMobile ? -0.08 : 0.12);
       dessertSprings.z.set(0.25);
-      dessertSprings.scale.set(isMobile ? 0.85 : 1.08);
+      dessertSprings.scale.set(isMobile ? 0.56 : 1.04);
     } else {
       explodeTarget = 0;
     }
@@ -1110,7 +1253,8 @@ export function createCoffee3D({ canvas, labelsContainer, prefersReducedMotion }
       const pz = THREE.MathUtils.lerp(0, rz, localExp);
 
       ing.mesh.position.set(px, py, pz);
-      ing.mesh.scale.setScalar(THREE.MathUtils.lerp(0.02, 0.86, localExp));
+      const targetIngScale = w < 768 ? 1.32 : 0.86;
+      ing.mesh.scale.setScalar(THREE.MathUtils.lerp(0.02, targetIngScale, localExp));
       ing.mesh.rotation.y += dt * (0.52 + (1 - localExp) * 2.2);
       ing.mesh.rotation.z = Math.sin(t * 1.1 + ing.phase) * 0.07;
 
