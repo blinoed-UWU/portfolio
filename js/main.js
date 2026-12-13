@@ -116,6 +116,13 @@
     });
   });
 
+  document.querySelectorAll('.back-to-work').forEach((link) => {
+    link.addEventListener('click', (e) => {
+      e.preventDefault();
+      document.getElementById('work')?.scrollIntoView({ behavior: scrollBehavior, block: 'start' });
+    });
+  });
+
   const burger = document.getElementById('burger');
   const navMenu = document.getElementById('nav-menu');
 
@@ -183,6 +190,18 @@
     },
     {
       idx: '02 / 03',
+      caseId: 'dom-kofe',
+      status: 'Флагманское демо · 3D',
+      isDemo: true,
+      url: 'dom-kofe / 3d demo',
+      img: 'img/case-hero.jpg',
+      alt: 'Кофейня «Дом Кофе» — главный экран',
+      title: 'Кофейня «Дом Кофе»',
+      detail: '3D-чашка, рулетки меню, реверс-анимация и кейтеринг',
+      href: 'dom-kofe/index.html'
+    },
+    {
+      idx: '03 / 03',
       caseId: 'britva',
       status: 'Демо-концепт',
       isDemo: true,
@@ -190,20 +209,8 @@
       img: 'img/case2-hero.jpg',
       alt: 'Барбершоп «Бритва» — главный экран',
       title: 'Барбершоп «Бритва»',
-      detail: 'Прайс, команда мастеров, галерея и запись в Telegram',
+      detail: 'Прайс, слоты под фото клиента и запись в Telegram',
       href: 'barbershop/index.html'
-    },
-    {
-      idx: '03 / 03',
-      caseId: 'dom-kofe',
-      status: 'Демо-концепт',
-      isDemo: true,
-      url: 'dom-kofe / demo',
-      img: 'img/case-hero.jpg',
-      alt: 'Кофейня «Дом Кофе» — главный экран',
-      title: 'Кофейня «Дом Кофе»',
-      detail: 'Меню с ценами, выездной кейтеринг, отзывы',
-      href: 'dom-kofe/index.html'
     }
   ];
 
@@ -249,30 +256,79 @@
     });
   });
 
-  // 4. Case filters
+  // 4. Case filters + single-project compact switcher
   const filterBtns = Array.from(document.querySelectorAll('.filter-btn'));
   const caseRows = Array.from(document.querySelectorAll('.case-row[data-kind]'));
+  const caseTabs = Array.from(document.querySelectorAll('.case-tab[data-case-tab]'));
+  const casePrevBtn = document.getElementById('case-prev');
+  const caseNextBtn = document.getElementById('case-next');
   const workCount = document.getElementById('work-count');
+
+  let activeFilter = 'all';
+  let activeCaseId = caseRows[0]?.dataset.case || 'charodeyka';
+
+  function getFilteredRows() {
+    return caseRows.filter((row) => activeFilter === 'all' || row.dataset.kind === activeFilter);
+  }
+
+  function renderCompactCases() {
+    const visibleRows = getFilteredRows();
+    if (!visibleRows.some((r) => r.dataset.case === activeCaseId)) {
+      activeCaseId = visibleRows[0]?.dataset.case || '';
+    }
+
+    caseRows.forEach((row) => {
+      row.hidden = row.dataset.case !== activeCaseId;
+    });
+
+    caseTabs.forEach((tab) => {
+      const id = tab.dataset.caseTab;
+      const row = caseRows.find((r) => r.dataset.case === id);
+      const allowed = row ? (activeFilter === 'all' || row.dataset.kind === activeFilter) : false;
+      tab.hidden = !allowed;
+      const isCurrent = id === activeCaseId;
+      tab.classList.toggle('active', isCurrent);
+      tab.setAttribute('aria-pressed', String(isCurrent));
+    });
+
+    const activePos = Math.max(1, visibleRows.findIndex((r) => r.dataset.case === activeCaseId) + 1);
+    const total = visibleRows.length;
+    if (workCount) {
+      workCount.textContent = `${String(activePos).padStart(2, '0')} / ${String(total).padStart(2, '0')} · показан 1 проект`;
+    }
+  }
 
   filterBtns.forEach((btn) => {
     btn.addEventListener('click', () => {
-      const filter = btn.dataset.filter;
+      activeFilter = btn.dataset.filter || 'all';
       filterBtns.forEach((b) => {
         const active = b === btn;
         b.classList.toggle('active', active);
         b.setAttribute('aria-pressed', String(active));
       });
-      let visibleCount = 0;
-      caseRows.forEach((row) => {
-        const match = filter === 'all' || row.dataset.kind === filter;
-        row.hidden = !match;
-        if (match) visibleCount += 1;
-      });
-      if (workCount) {
-        workCount.textContent = `Показано: ${visibleCount} из ${caseRows.length}`;
-      }
+      renderCompactCases();
     });
   });
+
+  caseTabs.forEach((tab) => {
+    tab.addEventListener('click', () => {
+      activeCaseId = tab.dataset.caseTab || activeCaseId;
+      renderCompactCases();
+    });
+  });
+
+  function stepCompactCase(delta) {
+    const visibleRows = getFilteredRows();
+    if (visibleRows.length <= 1) return;
+    const idx = visibleRows.findIndex((r) => r.dataset.case === activeCaseId);
+    const nextIdx = (idx + delta + visibleRows.length) % visibleRows.length;
+    activeCaseId = visibleRows[nextIdx].dataset.case || activeCaseId;
+    renderCompactCases();
+  }
+
+  casePrevBtn?.addEventListener('click', () => stepCompactCase(-1));
+  caseNextBtn?.addEventListener('click', () => stepCompactCase(1));
+  renderCompactCases();
 
   // 5. Device viewers + Lightbox (with scroll lock, focus trap, swipe, timer cleanup)
   const lightbox = document.getElementById('lightbox');

@@ -95,7 +95,7 @@
         <div class="hero-copy">
           <p class="hero-status">
             <span class="hw-dot" aria-hidden="true"></span>
-            <span>Свободен для заказов · 2 из 3 стартовых мест</span>
+            <span>Свободен для заказов · осталось 2 места из 3</span>
           </p>
 
           <h1>Сайты для малого бизнеса за 3 дня</h1>
@@ -162,8 +162,8 @@
 
           <div class="viewer-switch" role="group" aria-label="Переключить проект в окне предпросмотра">
             <button class="switch-btn active" type="button" data-hero-case="0" aria-pressed="true">01 Чародейка</button>
-            <button class="switch-btn" type="button" data-hero-case="1" aria-pressed="false">02 Бритва</button>
-            <button class="switch-btn" type="button" data-hero-case="2" aria-pressed="false">03 Дом Кофе</button>
+            <button class="switch-btn" type="button" data-hero-case="1" aria-pressed="false">02 Дом Кофе</button>
+            <button class="switch-btn" type="button" data-hero-case="2" aria-pressed="false">03 Бритва</button>
           </div>
 
           <div class="viewer-slots">
@@ -172,7 +172,7 @@
               <i></i>
               <i></i>
             </span>
-            <span class="slot-text">1 проект сдан · 2 места по 2 500 ₽</span>
+            <span class="slot-text">Осталось 2 места из 3 по 2 500 ₽</span>
           </div>
         </aside>
       </div>
@@ -183,13 +183,25 @@
       <div class="section-head">
         <div>
           <h2>Проекты</h2>
-          <p class="section-count" id="work-count">Показано: 3 из 3</p>
+          <p class="section-count" id="work-count">01 / 03 · показан 1 проект</p>
         </div>
 
         <div class="filter-group" role="group" aria-label="Фильтр проектов">
           <button class="filter-btn active" type="button" aria-pressed="true" data-filter="all">Все (3)</button>
           <button class="filter-btn" type="button" aria-pressed="false" data-filter="commercial">Коммерческие (1)</button>
           <button class="filter-btn" type="button" aria-pressed="false" data-filter="demo">Демо (2)</button>
+        </div>
+      </div>
+
+      <div class="case-switcher" role="region" aria-label="Быстрое переключение проектов">
+        <div class="case-tabs" role="group" aria-label="Выбрать проект">
+          <button class="case-tab active" type="button" data-case-tab="charodeyka" aria-pressed="true">01 Чародейка</button>
+          <button class="case-tab" type="button" data-case-tab="dom-kofe" aria-pressed="false">02 Дом Кофе</button>
+          <button class="case-tab" type="button" data-case-tab="britva" aria-pressed="false">03 Бритва</button>
+        </div>
+        <div class="case-arrows">
+          <button class="case-arrow" id="case-prev" type="button" aria-label="Предыдущий проект">←</button>
+          <button class="case-arrow" id="case-next" type="button" aria-label="Следующий проект">→</button>
         </div>
       </div>
 
@@ -262,17 +274,85 @@
           </div>
         </article>
 
-        <!-- CASE 02: BRITVA -->
-        <article class="case-row" data-kind="demo" data-case="britva">
+        <!-- CASE 02: DOM KOFE -->
+        <article class="case-row" data-kind="demo" data-case="dom-kofe" hidden>
           <div class="case-info">
             <div class="case-head-meta">
               <span class="mono-idx">02</span>
+              <span class="status-pill status-demo">Флагманское демо · 3D</span>
+            </div>
+            <h3>Кофейня «Дом Кофе»</h3>
+            <p class="case-desc">
+              Интерактивная 3D-витрина кофейни с плавными переходами между экранами и реверс-анимацией:
+              вращающаяся 3D-чашка с рукописным названием, рулетка напитков с разбором на 3D-ингредиенты и ложкой,
+              3D-десерты с БЖУ, летающие кликабельные отзывы и заявка на выездной кофе-брейк.
+            </p>
+
+            <dl class="case-specs">
+              <div>
+                <dt>Формат</dt>
+                <dd>Полноэкранная 3D-витрина кофейни</dd>
+              </div>
+              <div>
+                <dt>Механика</dt>
+                <dd>Three.js, рулетки меню, реверс-переходы</dd>
+              </div>
+              <div>
+                <dt>Связь</dt>
+                <dd>Конфигуратор кофе-брейка с готовым текстом в Telegram</dd>
+              </div>
+            </dl>
+
+            <div class="case-actions">
+              <a class="btn btn-primary" href="dom-kofe/index.html" target="_blank" rel="noopener">
+                <span>Открыть 3D-демо</span>
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M4.5 11.5L11.5 4.5M6 4.5h5.5V10"/>
+                </svg>
+              </a>
+            </div>
+          </div>
+
+          <div class="device-frame" data-case="dom-kofe" data-active-index="0">
+            <div class="device-bar">
+              <span class="device-url">dom-kofe / 3d demo</span>
+              <span class="device-hint">Клик для увеличения</span>
+            </div>
+            <button class="device-stage" type="button" aria-label="Открыть скриншот кофейни Дом Кофе на весь экран">
+              <img src="img/case-hero.jpg" alt="Кофейня Дом Кофе — главный экран" width="1280" height="800" loading="lazy">
+            </button>
+            <div class="device-thumbs" role="group" aria-label="Экраны проекта Дом Кофе">
+              <button class="thumb active" type="button" aria-pressed="true" aria-label="Экран: Главный" data-src="img/case-hero.jpg" data-alt="Кофейня Дом Кофе — главный экран">
+                <img src="img/case-hero.jpg" alt="" width="1280" height="800" loading="lazy">
+                <span>Главный</span>
+              </button>
+              <button class="thumb" type="button" aria-pressed="false" aria-label="Экран: 3D Меню" data-src="img/case-menu.jpg" data-alt="Кофейня Дом Кофе — 3D меню напитков">
+                <img src="img/case-menu.jpg" alt="" width="1280" height="800" loading="lazy">
+                <span>3D Меню</span>
+              </button>
+              <button class="thumb" type="button" aria-pressed="false" aria-label="Экран: Десерты" data-src="img/case-catering.jpg" data-alt="Кофейня Дом Кофе — 3D десерты">
+                <img src="img/case-catering.jpg" alt="" width="1280" height="800" loading="lazy">
+                <span>Десерты</span>
+              </button>
+              <button class="thumb" type="button" aria-pressed="false" aria-label="Экран: Уголки и заявка" data-src="img/case-contacts.jpg" data-alt="Кофейня Дом Кофе — уголки и контакты">
+                <img src="img/case-contacts.jpg" alt="" width="1280" height="800" loading="lazy">
+                <span>Уголки</span>
+              </button>
+            </div>
+          </div>
+        </article>
+
+        <!-- CASE 03: BRITVA -->
+        <article class="case-row" data-kind="demo" data-case="britva" hidden>
+          <div class="case-info">
+            <div class="case-head-meta">
+              <span class="mono-idx">03</span>
               <span class="status-pill status-demo">Демо-концепт</span>
             </div>
             <h3>Барбершоп «Бритва»</h3>
             <p class="case-desc">
-              Контрастный лендинг для мужского барбершопа: прайс-лист с отбивками, команда мастеров,
-              галерея с лайтбоксом, запись в Telegram и автоматический статус «сейчас открыто» по текущему времени.
+              Контрастный лендинг без стоковых лиц — со слотами под реальные фото клиента, фильтром прайса
+              и конструктором записи в Telegram с расчётом времени и суммы.
             </p>
 
             <dl class="case-specs">
@@ -282,11 +362,11 @@
               </div>
               <div>
                 <dt>Функции</dt>
-                <dd>Прайс, мастера, галерея, статус работы</dd>
+                <dd>Интерактивный прайс, слоты под фото, статус работы</dd>
               </div>
               <div>
                 <dt>Связь</dt>
-                <dd>Быстрая запись в Telegram, удобно с телефона и ПК</dd>
+                <dd>Сборка записи с итогом и временем в Telegram</dd>
               </div>
             </dl>
 
@@ -317,80 +397,13 @@
                 <img src="img/case2-services.jpg" alt="" width="1280" height="800" loading="lazy">
                 <span>Прайс</span>
               </button>
-              <button class="thumb" type="button" aria-pressed="false" aria-label="Экран: Мастера" data-src="img/case2-barbers.jpg" data-alt="Барбершоп Бритва — команда мастеров">
+              <button class="thumb" type="button" aria-pressed="false" aria-label="Экран: Мастера" data-src="img/case2-barbers.jpg" data-alt="Барбершоп Бритва — слоты под фото мастеров">
                 <img src="img/case2-barbers.jpg" alt="" width="1280" height="800" loading="lazy">
                 <span>Мастера</span>
               </button>
-              <button class="thumb" type="button" aria-pressed="false" aria-label="Экран: Запись" data-src="img/case2-booking.jpg" data-alt="Барбершоп Бритва — запись в Telegram">
+              <button class="thumb" type="button" aria-pressed="false" aria-label="Экран: Запись" data-src="img/case2-booking.jpg" data-alt="Барбершоп Бритва — конструктор записи">
                 <img src="img/case2-booking.jpg" alt="" width="1280" height="800" loading="lazy">
                 <span>Запись</span>
-              </button>
-            </div>
-          </div>
-        </article>
-
-        <!-- CASE 03: DOM KOFE -->
-        <article class="case-row" data-kind="demo" data-case="dom-kofe">
-          <div class="case-info">
-            <div class="case-head-meta">
-              <span class="mono-idx">03</span>
-              <span class="status-pill status-demo">Демо-концепт</span>
-            </div>
-            <h3>Кофейня «Дом Кофе»</h3>
-            <p class="case-desc">
-              Светлый сайт в тёплой палитре для городской кофейни и выездного кейтеринга:
-              меню с ценами, блок заказа кофе-брейков, фотолента, отзывы и кнопка быстрой связи с готовым текстом.
-            </p>
-
-            <dl class="case-specs">
-              <div>
-                <dt>Формат</dt>
-                <dd>Городская кофейня и выездной кейтеринг</dd>
-              </div>
-              <div>
-                <dt>Функции</dt>
-                <dd>Меню с ценами, заказ кофе-брейков, отзывы</dd>
-              </div>
-              <div>
-                <dt>Связь</dt>
-                <dd>Заявка с готовым текстом в мессенджер</dd>
-              </div>
-            </dl>
-
-            <div class="case-actions">
-              <a class="btn btn-secondary" href="dom-kofe/index.html" target="_blank" rel="noopener">
-                <span>Открыть демо</span>
-                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <path d="M4.5 11.5L11.5 4.5M6 4.5h5.5V10"/>
-                </svg>
-              </a>
-            </div>
-          </div>
-
-          <div class="device-frame" data-case="dom-kofe" data-active-index="0">
-            <div class="device-bar">
-              <span class="device-url">dom-kofe / demo</span>
-              <span class="device-hint">Клик для увеличения</span>
-            </div>
-            <button class="device-stage" type="button" aria-label="Открыть скриншот кофейни Дом Кофе на весь экран">
-              <img src="img/case-hero.jpg" alt="Кофейня Дом Кофе — главный экран" width="1296" height="872" loading="lazy">
-            </button>
-            <div class="device-thumbs" role="group" aria-label="Экраны проекта Дом Кофе">
-              <button class="thumb active" type="button" aria-pressed="true" aria-label="Экран: Главный" data-src="img/case-hero.jpg" data-alt="Кофейня Дом Кофе — главный экран">
-                <img src="img/case-hero.jpg" alt="" width="1296" height="872" loading="lazy">
-                <span>Главный</span>
-              </button>
-              <button class="thumb" type="button" aria-pressed="false" aria-label="Экран: Меню" data-src="img/case-menu.jpg" data-alt="Кофейня Дом Кофе — меню">
-                <img src="img/case-menu.jpg" alt="" width="1296" height="872" loading="lazy">
-                <span>Меню</span>
-              </button>
-              <button class="thumb" type="button" aria-pressed="false" aria-label="Экран: Кейтеринг" data-src="img/case-catering.jpg" data-alt="Кофейня Дом Кофе — выездной кейтеринг">
-                <img src="img/case-catering.jpg" alt="" width="1296" height="872" loading="lazy">
-                <span>Кейтеринг</span>
-              </button>
-              <button class="thumb" type="button" aria-pressed="false" aria-label="Экран: Контакты" data-src="img/case-contacts.jpg" data-alt="Кофейня Дом Кофе — контакты">
-                <img src="img/case-contacts.jpg" alt="" width="1296" height="872" loading="lazy">
-                <span>Контакты</span>
               </button>
             </div>
           </div>
@@ -523,6 +536,41 @@
       </div>
     </section>
 
+    <!-- CONTACT -->
+    <section id="contact" class="section wrap contact" data-reveal>
+      <div class="contact-panel">
+        <h2>Расскажите о бизнесе — соберу черновик за сутки</h2>
+        <p class="contact-sub">
+          Выберите направление, чтобы сразу подставить заготовку сообщения, или просто напишите в Telegram и скиньте ссылку на Карты или DIKIDI.
+        </p>
+
+        <div class="niche-group" role="group" aria-label="Выберите нишу бизнеса">
+          <button class="niche-btn active" type="button" aria-pressed="true" data-niche="beauty">Салон красоты</button>
+          <button class="niche-btn" type="button" aria-pressed="false" data-niche="barber">Барбершоп</button>
+          <button class="niche-btn" type="button" aria-pressed="false" data-niche="coffee">Кофейня</button>
+          <button class="niche-btn" type="button" aria-pressed="false" data-niche="other">Другой бизнес</button>
+        </div>
+
+        <p class="niche-preview" id="niche-preview">
+          «Привет! Нужен сайт для салона красоты по стартовой цене 2 500 ₽. Вот ссылка на наши Карты / DIKIDI: »
+        </p>
+
+        <div class="contact-actions">
+          <a class="btn btn-primary btn-lg" id="tg-direct-link" href="https://t.me/phant0mnight?text=%D0%9F%D1%80%D0%B8%D0%B2%D0%B5%D1%82!%20%D0%9D%D1%83%D0%B6%D0%B5%D0%BD%20%D1%81%D0%B0%D0%B9%D1%82%20%D0%B4%D0%BB%D1%8F%20%D1%81%D0%B0%D0%BB%D0%BE%D0%BD%D0%B0%20%D0%BA%D1%80%D0%B0%D1%81%D0%BE%D1%82%D1%8B%20%D0%BF%D0%BE%20%D1%81%D1%82%D0%B0%D1%80%D1%82%D0%BE%D0%B2%D0%BE%D0%B9%20%D1%86%D0%B5%D0%BD%D0%B5%202%20500%20%E2%82%BD.%20%D0%92%D0%BE%D1%82%20%D1%81%D1%81%D1%8B%D0%BB%D0%BA%D0%B0%20%D0%BD%D0%B0%20%D0%BD%D0%B0%D1%88%D0%B8%20%D0%9A%D0%B0%D1%80%D1%82%D1%8B%20%2F%20DIKIDI%3A%20" target="_blank" rel="noopener">
+            <span>Открыть Telegram (@phant0mnight)</span>
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4.5 11.5L11.5 4.5M6 4.5h5.5V10"/>
+            </svg>
+          </a>
+          <button class="btn btn-secondary btn-lg" id="copy-tg" type="button" data-copy="@phant0mnight">
+            <span>Скопировать @phant0mnight</span>
+          </button>
+        </div>
+
+        <p class="contact-note">Отвечаю в течение дня. Если удобнее переписываться в MAX — просто напишите об этом в Telegram, скину прямой контакт.</p>
+      </div>
+    </section>
+
     <!-- FAQ -->
     <section id="faq" class="section wrap" data-reveal>
       <div class="faq-grid">
@@ -584,50 +632,12 @@
         </div>
       </div>
     </section>
-
-    <!-- CONTACT -->
-    <section id="contact" class="section wrap contact" data-reveal>
-      <div class="contact-panel">
-        <h2>Расскажите о бизнесе — соберу черновик за сутки</h2>
-        <p class="contact-sub">
-          Выберите направление, чтобы сразу подставить заготовку сообщения, или просто напишите в Telegram и скиньте ссылку на Карты или DIKIDI.
-        </p>
-
-        <div class="niche-group" role="group" aria-label="Выберите нишу бизнеса">
-          <button class="niche-btn active" type="button" aria-pressed="true" data-niche="beauty">Салон красоты</button>
-          <button class="niche-btn" type="button" aria-pressed="false" data-niche="barber">Барбершоп</button>
-          <button class="niche-btn" type="button" aria-pressed="false" data-niche="coffee">Кофейня</button>
-          <button class="niche-btn" type="button" aria-pressed="false" data-niche="other">Другой бизнес</button>
-        </div>
-
-        <p class="niche-preview" id="niche-preview">
-          «Привет! Нужен сайт для салона красоты по стартовой цене 2 500 ₽. Вот ссылка на наши Карты / DIKIDI: »
-        </p>
-
-        <div class="contact-actions">
-          <a class="btn btn-primary btn-lg" id="tg-direct-link" href="https://t.me/phant0mnight?text=%D0%9F%D1%80%D0%B8%D0%B2%D0%B5%D1%82!%20%D0%9D%D1%83%D0%B6%D0%B5%D0%BD%20%D1%81%D0%B0%D0%B9%D1%82%20%D0%B4%D0%BB%D1%8F%20%D1%81%D0%B0%D0%BB%D0%BE%D0%BD%D0%B0%20%D0%BA%D1%80%D0%B0%D1%81%D0%BE%D1%82%D1%8B%20%D0%BF%D0%BE%20%D1%81%D1%82%D0%B0%D1%80%D1%82%D0%BE%D0%B2%D0%BE%D0%B9%20%D1%86%D0%B5%D0%BD%D0%B5%202%20500%20%E2%82%BD.%20%D0%92%D0%BE%D1%82%20%D1%81%D1%81%D1%8B%D0%BB%D0%BA%D0%B0%20%D0%BD%D0%B0%20%D0%BD%D0%B0%D1%88%D0%B8%20%D0%9A%D0%B0%D1%80%D1%82%D1%8B%20%2F%20DIKIDI%3A%20" target="_blank" rel="noopener">
-            <span>Открыть Telegram (@phant0mnight)</span>
-            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M4.5 11.5L11.5 4.5M6 4.5h5.5V10"/>
-            </svg>
-          </a>
-          <button class="btn btn-secondary btn-lg" id="copy-tg" type="button" data-copy="@phant0mnight">
-            <span>Скопировать @phant0mnight</span>
-          </button>
-        </div>
-
-        <p class="contact-note">Отвечаю в течение дня. Если удобнее переписываться в MAX — просто напишите об этом в Telegram, скину прямой контакт.</p>
-      </div>
-    </section>
   </main>
 
   <footer class="site-footer wrap">
     <span class="footer-copy">© 2026 Марк · Сайты для малого бизнеса</span>
     <div class="footer-links">
-      <a href="https://blinoed-uwu.github.io/charodeyka/" target="_blank" rel="noopener">Чародейка</a>
-      <a href="barbershop/index.html" target="_blank" rel="noopener">Бритва</a>
-      <a href="dom-kofe/index.html" target="_blank" rel="noopener">Дом Кофе</a>
-      <a href="#top" class="back-to-top">Наверх</a>
+      <a href="#work" class="back-to-work">Проекты</a>
     </div>
   </footer>
 

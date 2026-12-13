@@ -2,118 +2,306 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Барбершоп «Бритва» — стрижки и бороды на Ленина, 34</title>
-  <meta name="description" content="Мужской барбершоп «Бритва»: классические и дерзкие стрижки, борода, королевское бритьё. Запись онлайн за минуту.">
+  <meta name="description" content="Мужской барбершоп «Бритва»: классические и фейд-стрижки, оформление бороды, королевское бритьё. Удобная запись онлайн без очередей.">
+  <meta name="theme-color" content="#0C0B0A">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Барбершоп «Бритва» — стрижки и бороды на Ленина, 34">
   <meta property="og:description" content="Стрижки, бороды и королевское бритьё. Без очередей, по записи в Telegram.">
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Oswald:wght@600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body id="top">
+  <a class="skip-link" href="#main">Перейти к содержимому</a>
 
   <header class="header">
     <div class="container header-inner">
-      <a class="logo" href="#top">БРИТВА<span class="logo-dot">.</span></a>
+      <a class="logo" href="#top" aria-label="Бритва — наверх">БРИТВА<span class="logo-dot">.</span></a>
       <nav class="nav" id="nav" aria-label="Основная навигация">
         <a href="#services">Услуги</a>
-        <a href="#barbers">Барберы</a>
+        <a href="#barbers">Мастера</a>
         <a href="#gallery">Работы</a>
-        <a href="#contacts">Контакты</a>
+        <a href="#booking">Запись</a>
         <a class="btn btn-cta nav-mobile-cta" href="#booking">Записаться</a>
       </nav>
       <a class="btn btn-cta header-cta" href="#booking">Записаться</a>
-      <button class="burger" id="burger" type="button" aria-label="Меню" aria-expanded="false">
+      <button class="burger" id="burger" type="button" aria-label="Открыть меню" aria-expanded="false" aria-controls="nav">
         <span></span><span></span><span></span>
       </button>
     </div>
   </header>
 
-  <main>
+  <main id="main">
     <!-- HERO -->
     <section class="hero">
-      <div class="container hero-inner">
-        <p class="hero-tag">мужской барбершоп · ленина, 34</p>
-        <h1 class="hero-title">Тут не стригут.<br>Тут делают <span class="accent">характер</span></h1>
-        <p class="hero-sub">Стрижки, бороды и королевское бритьё.
-          Без очередей — по записи, минута в минуту.</p>
-        <div class="hero-actions">
-          <a class="btn btn-cta" href="#booking">Записаться онлайн</a>
-          <a class="btn btn-ghost" href="#services">Цены и услуги</a>
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <p class="hero-tag">Мужской барбершоп · Ленина, 34</p>
+          <h1 class="hero-title">Тут не стригут.<br>Тут делают <span class="accent">характер</span></h1>
+          <p class="hero-sub">
+            Стрижки, оформление бороды и королевское бритьё.
+            Без очередей — по записи, минута в минуту.
+          </p>
+          <div class="hero-actions">
+            <a class="btn btn-cta" href="#booking">Собрать запись</a>
+            <a class="btn btn-ghost" href="#services">Прайс и услуги</a>
+          </div>
+          <p class="hero-note" id="open-status">Сегодня работаем до 21:00</p>
         </div>
-        <p class="hero-note" id="open-status">Сегодня работаем до 21:00</p>
+
+        <div class="hero-slot">
+          <button class="photo-slot photo-slot-hero" type="button" data-slot-info="Главное фото зала, кресла или процесса стрижки в вашем барбершопе. Подставляем ваши реальные снимки без стоковых лиц.">
+            <span class="slot-corner tl" aria-hidden="true"></span>
+            <span class="slot-corner tr" aria-hidden="true"></span>
+            <span class="slot-corner bl" aria-hidden="true"></span>
+            <span class="slot-corner br" aria-hidden="true"></span>
+            <svg class="slot-icon" width="36" height="36" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="4" y="7" width="28" height="22" rx="3"/>
+              <circle cx="13" cy="14.5" r="2.5"/>
+              <path d="M4 24l8-7 6 6 5-4 9 7"/>
+            </svg>
+            <strong class="slot-label">Ваше фото будет тут</strong>
+            <span class="slot-hint">Главный кадр зала или кресла · 4:3</span>
+          </button>
+        </div>
       </div>
     </section>
 
-    <!-- SERVICES -->
+    <!-- SERVICES (Interactive Price + Selection) -->
     <section class="section" id="services">
       <div class="container">
-        <p class="section-tag">01 / услуги</p>
-        <h2 class="section-title">Что мы делаем</h2>
-        <ul class="price-list">
-          <li><span class="service">Мужская стрижка</span><span class="dots"></span><span class="cost">1 200 ₽</span></li>
-          <li><span class="service">Стрижка + борода</span><span class="dots"></span><span class="cost">1 800 ₽</span></li>
-          <li><span class="service">Оформление бороды</span><span class="dots"></span><span class="cost">900 ₽</span></li>
-          <li><span class="service">Королевское бритьё</span><span class="dots"></span><span class="cost">1 500 ₽</span></li>
-          <li><span class="service">Камуфляж седины</span><span class="dots"></span><span class="cost">700 ₽</span></li>
-          <li><span class="service">Детская стрижка (до 12 лет)</span><span class="dots"></span><span class="cost">900 ₽</span></li>
+        <div class="section-head">
+          <div>
+            <p class="section-tag">01 / услуги</p>
+            <h2 class="section-title">Что мы делаем</h2>
+          </div>
+          <div class="cat-tabs" role="group" aria-label="Фильтр услуг">
+            <button class="cat-btn active" type="button" data-cat="all" aria-pressed="true">Все</button>
+            <button class="cat-btn" type="button" data-cat="hair" aria-pressed="false">Стрижки</button>
+            <button class="cat-btn" type="button" data-cat="beard" aria-pressed="false">Борода</button>
+            <button class="cat-btn" type="button" data-cat="combo" aria-pressed="false">Комплексы</button>
+          </div>
+        </div>
+
+        <p class="services-lead">Нажмите на нужные услуги, чтобы сразу рассчитать время и сумму записи.</p>
+
+        <ul class="price-list" id="price-list">
+          <li data-cat="hair">
+            <button class="service-row is-selected" type="button" data-service="Мужская стрижка" data-price="1200" data-min="45" aria-pressed="true">
+              <span class="service-check" aria-hidden="true"></span>
+              <span class="service-name">Мужская стрижка</span>
+              <span class="service-dur">45 мин</span>
+              <span class="dots" aria-hidden="true"></span>
+              <span class="cost">1 200 ₽</span>
+            </button>
+          </li>
+          <li data-cat="combo">
+            <button class="service-row" type="button" data-service="Стрижка + борода" data-price="1800" data-min="75" aria-pressed="false">
+              <span class="service-check" aria-hidden="true"></span>
+              <span class="service-name">Стрижка + борода</span>
+              <span class="service-dur">75 мин</span>
+              <span class="dots" aria-hidden="true"></span>
+              <span class="cost">1 800 ₽</span>
+            </button>
+          </li>
+          <li data-cat="beard">
+            <button class="service-row" type="button" data-service="Оформление бороды" data-price="900" data-min="30" aria-pressed="false">
+              <span class="service-check" aria-hidden="true"></span>
+              <span class="service-name">Оформление бороды</span>
+              <span class="service-dur">30 мин</span>
+              <span class="dots" aria-hidden="true"></span>
+              <span class="cost">900 ₽</span>
+            </button>
+          </li>
+          <li data-cat="beard">
+            <button class="service-row" type="button" data-service="Королевское бритьё" data-price="1500" data-min="45" aria-pressed="false">
+              <span class="service-check" aria-hidden="true"></span>
+              <span class="service-name">Королевское бритьё</span>
+              <span class="service-dur">45 мин</span>
+              <span class="dots" aria-hidden="true"></span>
+              <span class="cost">1 500 ₽</span>
+            </button>
+          </li>
+          <li data-cat="beard">
+            <button class="service-row" type="button" data-service="Камуфляж седины" data-price="700" data-min="20" aria-pressed="false">
+              <span class="service-check" aria-hidden="true"></span>
+              <span class="service-name">Камуфляж седины</span>
+              <span class="service-dur">20 мин</span>
+              <span class="dots" aria-hidden="true"></span>
+              <span class="cost">700 ₽</span>
+            </button>
+          </li>
+          <li data-cat="hair">
+            <button class="service-row" type="button" data-service="Детская стрижка" data-price="900" data-min="35" aria-pressed="false">
+              <span class="service-check" aria-hidden="true"></span>
+              <span class="service-name">Детская стрижка (до 12 лет)</span>
+              <span class="service-dur">35 мин</span>
+              <span class="dots" aria-hidden="true"></span>
+              <span class="cost">900 ₽</span>
+            </button>
+          </li>
         </ul>
-        <p class="price-footnote">В любую услугу входит мойка головы и укладка.
-          Стрижка машинкой «под одну» — 600 ₽, на кассе.</p>
+
+        <p class="price-footnote">В любую услугу входит мойка головы и укладка. Стрижка машинкой «под одну» — 600 ₽.</p>
       </div>
     </section>
 
-    <!-- BARBERS -->
+    <!-- BARBERS (Photoless Studio Slots) -->
     <section class="section section-alt" id="barbers">
       <div class="container">
         <p class="section-tag">02 / команда</p>
         <h2 class="section-title">Кто держит ножницы</h2>
+
         <div class="barbers">
-          <figure class="barber">
-            <img src="img/photo-4.jpg" alt="Барбер Артём" loading="lazy">
-            <figcaption>
+          <article class="barber">
+            <button class="photo-slot photo-slot-portrait" type="button" data-slot-info="Портрет мастера за работой или на рабочем месте. Без стоковых лиц — ставим фото вашей команды.">
+              <span class="slot-corner tl" aria-hidden="true"></span>
+              <span class="slot-corner tr" aria-hidden="true"></span>
+              <span class="slot-corner bl" aria-hidden="true"></span>
+              <span class="slot-corner br" aria-hidden="true"></span>
+              <svg class="slot-icon" width="32" height="32" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="18" cy="13" r="5"/>
+                <path d="M8 29c1.8-5.2 5.6-7.5 10-7.5s8.2 2.3 10 7.5"/>
+              </svg>
+              <strong class="slot-label">Ваше фото будет тут</strong>
+              <span class="slot-hint">Портрет мастера · 4:5</span>
+            </button>
+            <div class="barber-info">
               <b>Артём</b>
-              <span>Стрижки и оформление бороды. Опыт 4 года.</span>
-            </figcaption>
-          </figure>
-          <figure class="barber">
-            <img src="img/photo-5.jpg" alt="Барбер Дима" loading="lazy">
-            <figcaption>
+              <span>Стрижки, фейд и оформление бороды · опыт 4 года</span>
+            </div>
+          </article>
+
+          <article class="barber">
+            <button class="photo-slot photo-slot-portrait" type="button" data-slot-info="Портрет старшего барбера. Показывает реальную атмосферу и лицо мастера перед записью.">
+              <span class="slot-corner tl" aria-hidden="true"></span>
+              <span class="slot-corner tr" aria-hidden="true"></span>
+              <span class="slot-corner bl" aria-hidden="true"></span>
+              <span class="slot-corner br" aria-hidden="true"></span>
+              <svg class="slot-icon" width="32" height="32" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="18" cy="13" r="5"/>
+                <path d="M8 29c1.8-5.2 5.6-7.5 10-7.5s8.2 2.3 10 7.5"/>
+              </svg>
+              <strong class="slot-label">Ваше фото будет тут</strong>
+              <span class="slot-hint">Портрет мастера · 4:5</span>
+            </button>
+            <div class="barber-info">
               <b>Дима</b>
-              <span>Бороды, королевское бритьё. Опыт 9 лет.</span>
-            </figcaption>
-          </figure>
+              <span>Бороды, классика и королевское бритьё · опыт 9 лет</span>
+            </div>
+          </article>
+
+          <article class="barber">
+            <button class="photo-slot photo-slot-portrait" type="button" data-slot-info="Слот для третьего барбера или стажёра — легко скрыть или дополнить под ваш штат.">
+              <span class="slot-corner tl" aria-hidden="true"></span>
+              <span class="slot-corner tr" aria-hidden="true"></span>
+              <span class="slot-corner bl" aria-hidden="true"></span>
+              <span class="slot-corner br" aria-hidden="true"></span>
+              <svg class="slot-icon" width="32" height="32" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="18" cy="13" r="5"/>
+                <path d="M8 29c1.8-5.2 5.6-7.5 10-7.5s8.2 2.3 10 7.5"/>
+              </svg>
+              <strong class="slot-label">Ваше фото будет тут</strong>
+              <span class="slot-hint">Портрет мастера · 4:5</span>
+            </button>
+            <div class="barber-info">
+              <b>Илья</b>
+              <span>Текстурные стрижки и укладки · опыт 5 лет</span>
+            </div>
+          </article>
         </div>
       </div>
     </section>
 
-    <!-- GALLERY -->
+    <!-- GALLERY (Photoless Showcase Slots) -->
     <section class="section" id="gallery">
       <div class="container">
-        <p class="section-tag">03 / работы</p>
+        <p class="section-tag">03 / работы и зал</p>
         <h2 class="section-title">Место, где это происходит</h2>
         <div class="gallery">
-          <img src="img/photo-2.jpg" alt="Стрижка ножницами" loading="lazy" tabindex="0">
-          <img src="img/photo-3.jpg" alt="Оформление бороды" loading="lazy" tabindex="0">
-          <img src="img/photo-6.jpg" alt="Инструменты барбера" loading="lazy" tabindex="0">
+          <button class="photo-slot photo-slot-wide" type="button" data-slot-info="Готовая стрижка или фейд крупным планом — реальные работы из вашего Telegram или 2ГИС.">
+            <span class="slot-corner tl" aria-hidden="true"></span>
+            <span class="slot-corner tr" aria-hidden="true"></span>
+            <span class="slot-corner bl" aria-hidden="true"></span>
+            <span class="slot-corner br" aria-hidden="true"></span>
+            <strong class="slot-label">Ваше фото будет тут</strong>
+            <span class="slot-hint">Стрижка и фейд · 3:2</span>
+          </button>
+
+          <button class="photo-slot photo-slot-wide" type="button" data-slot-info="Оформление бороды, чёткие контуры и работа с опасной бритвой.">
+            <span class="slot-corner tl" aria-hidden="true"></span>
+            <span class="slot-corner tr" aria-hidden="true"></span>
+            <span class="slot-corner bl" aria-hidden="true"></span>
+            <span class="slot-corner br" aria-hidden="true"></span>
+            <strong class="slot-label">Ваше фото будет тут</strong>
+            <span class="slot-hint">Оформление бороды · 3:2</span>
+          </button>
+
+          <button class="photo-slot photo-slot-wide" type="button" data-slot-info="Интерьер, кресла, свет и полка с косметикой — чтобы новый гость видел зал заранее.">
+            <span class="slot-corner tl" aria-hidden="true"></span>
+            <span class="slot-corner tr" aria-hidden="true"></span>
+            <span class="slot-corner bl" aria-hidden="true"></span>
+            <span class="slot-corner br" aria-hidden="true"></span>
+            <strong class="slot-label">Ваше фото будет тут</strong>
+            <span class="slot-hint">Интерьер и кресла · 3:2</span>
+          </button>
         </div>
       </div>
     </section>
 
-    <!-- BOOKING -->
+    <!-- BOOKING BUILDER -->
     <section class="section booking" id="booking">
-      <div class="container booking-inner">
+      <div class="container">
         <p class="section-tag">04 / запись</p>
-        <h2 class="section-title">Слот твой, если ты успел первым</h2>
-        <p class="booking-text">Напиши нам в Telegram — ответим в течение 15 минут,
-          предложим ближайшее свободное время. Можно просто прислать фото
-          желаемой стрижки.</p>
-        <a class="btn btn-cta btn-big" href="https://t.me/phant0mnight" target="_blank" rel="noopener">Записаться в Telegram</a>
-        <p class="booking-alt">Или позвони: <a href="tel:+70000000000" class="phone">+7 000 000-00-00</a></p>
+        <h2 class="section-title">Слот твой, если успел первым</h2>
+
+        <div class="booking-panel">
+          <div class="booking-controls">
+            <div class="booking-group">
+              <span class="group-label">Мастер</span>
+              <div class="chip-row" role="group" aria-label="Выбор мастера">
+                <button class="chip active" type="button" data-master="Любой мастер" aria-pressed="true">Любой</button>
+                <button class="chip" type="button" data-master="Артём" aria-pressed="false">Артём</button>
+                <button class="chip" type="button" data-master="Дима" aria-pressed="false">Дима</button>
+                <button class="chip" type="button" data-master="Илья" aria-pressed="false">Илья</button>
+              </div>
+            </div>
+
+            <div class="booking-group">
+              <span class="group-label">Удобное время</span>
+              <div class="chip-row" role="group" aria-label="Предпочтительное время">
+                <button class="chip active" type="button" data-time="сегодня ближе к вечеру" aria-pressed="true">Сегодня вечер</button>
+                <button class="chip" type="button" data-time="завтра утром" aria-pressed="false">Завтра утро</button>
+                <button class="chip" type="button" data-time="в ближайшие выходные" aria-pressed="false">Выходные</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="booking-summary">
+            <div class="summary-stats">
+              <div>
+                <span class="summary-kicker">Выбрано услуг</span>
+                <strong class="summary-val" id="summary-count">1 · 45 мин</strong>
+              </div>
+              <div>
+                <span class="summary-kicker">Итого</span>
+                <strong class="summary-val accent" id="summary-total">1 200 ₽</strong>
+              </div>
+            </div>
+
+            <p class="booking-preview" id="booking-preview"></p>
+
+            <div class="booking-actions">
+              <a class="btn btn-cta btn-big" id="booking-tg" href="https://t.me/phant0mnight" target="_blank" rel="noopener">Отправить в Telegram</a>
+              <button class="btn btn-ghost" id="booking-copy" type="button">Скопировать запись</button>
+            </div>
+            <p class="booking-alt">Демо-режим: формирует готовый текст записи. Телефон зала: <a href="tel:+70000000000" class="phone">+7 000 000-00-00</a></p>
+          </div>
+        </div>
       </div>
     </section>
   </main>
@@ -124,20 +312,28 @@
         <p class="footer-logo">БРИТВА<span class="logo-dot">.</span></p>
         <p class="footer-addr">ул. Ленина, 34 · ежедневно 10:00–21:00</p>
       </div>
-      <nav class="footer-nav">
+      <nav class="footer-nav" aria-label="Навигация в подвале">
         <a href="#services">Услуги</a>
-        <a href="#barbers">Барберы</a>
+        <a href="#barbers">Мастера</a>
         <a href="#gallery">Работы</a>
         <a href="#booking">Запись</a>
+        <a href="../index.html">Портфолио</a>
       </nav>
     </div>
   </footer>
 
-  <!-- LIGHTBOX -->
-  <div class="lightbox" id="lightbox" hidden role="dialog" aria-modal="true" aria-label="Просмотр фотографии">
-    <button class="lightbox-close" id="lightbox-close" type="button" aria-label="Закрыть">×</button>
-    <img class="lightbox-img" id="lightbox-img" src="" alt="">
+  <!-- SLOT INFO MODAL -->
+  <div class="slot-modal" id="slot-modal" hidden role="dialog" aria-modal="true" aria-labelledby="slot-modal-title">
+    <div class="slot-modal-card">
+      <button class="slot-modal-close" id="slot-modal-close" type="button" aria-label="Закрыть окно">×</button>
+      <p class="slot-modal-tag">место под ваш контент</p>
+      <h3 class="slot-modal-title" id="slot-modal-title">Ваше фото будет тут</h3>
+      <p class="slot-modal-desc" id="slot-modal-desc"></p>
+    </div>
   </div>
+
+  <!-- TOAST -->
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
   <script src="js/main.js"></script>
 </body>

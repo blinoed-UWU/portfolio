@@ -28,6 +28,7 @@
 }
 
 html {
+  color-scheme: dark;
   scroll-behavior: smooth;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -440,8 +441,10 @@ h1 {
   transition: transform 240ms var(--ease-out);
 }
 
-.viewer-stage:hover img {
-  transform: scale(1.015);
+@media (hover: hover) and (pointer: fine) {
+  .viewer-stage:hover img {
+    transform: scale(1.015);
+  }
 }
 
 .viewer-meta {
@@ -619,6 +622,84 @@ h2 {
 }
 
 /* ---------- cases ---------- */
+.case-switcher {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 24px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--line);
+}
+
+.case-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.case-tab {
+  min-height: 40px;
+  padding: 8px 14px;
+  border-radius: var(--radius-ctrl);
+  border: 1px solid var(--line);
+  background: var(--surface-1);
+  color: var(--text-2);
+  font-family: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: border-color 160ms var(--ease-out), background-color 160ms var(--ease-out), color 160ms var(--ease-out), transform 140ms var(--ease-out);
+}
+
+.case-tab:active {
+  transform: scale(0.97);
+}
+
+.case-tab:hover {
+  color: var(--text);
+  border-color: var(--line-strong);
+}
+
+.case-tab.active {
+  background: var(--surface-3);
+  border-color: var(--text);
+  color: var(--text);
+}
+
+.case-tab[hidden] {
+  display: none;
+}
+
+.case-arrows {
+  display: flex;
+  gap: 8px;
+}
+
+.case-arrow {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-ctrl);
+  border: 1px solid var(--line);
+  background: var(--surface-1);
+  color: var(--text);
+  font-size: 16px;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: border-color 160ms var(--ease-out), background-color 160ms var(--ease-out), transform 140ms var(--ease-out);
+}
+
+.case-arrow:hover {
+  border-color: var(--line-strong);
+  background: var(--surface-2);
+}
+
+.case-arrow:active {
+  transform: scale(0.95);
+}
+
 .cases-stack {
   display: flex;
   flex-direction: column;
@@ -628,13 +709,7 @@ h2 {
   display: grid;
   grid-template-columns: 1fr;
   gap: 28px;
-  padding: 40px 0;
-  border-top: 1px solid var(--line);
-}
-
-.case-row:first-child {
-  padding-top: 0;
-  border-top: none;
+  padding: 8px 0 32px;
 }
 
 .case-row[hidden] {
@@ -779,8 +854,10 @@ h2 {
   transition: transform 240ms var(--ease-out);
 }
 
-.device-stage:hover img {
-  transform: scale(1.015);
+@media (hover: hover) and (pointer: fine) {
+  .device-stage:hover img {
+    transform: scale(1.015);
+  }
 }
 
 .device-thumbs {

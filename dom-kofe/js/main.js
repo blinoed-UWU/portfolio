@@ -1,258 +1,824 @@
-/* Дом Кофе — интерактив. Без зависимостей. */
+import { createCoffee3D } from './coffee3d.js';
+import { createSymbolsBg } from './symbols-bg.js';
 
-(function () {
-  'use strict';
+const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  var reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  /* ---------- шапка: тень при прокрутке ---------- */
-
-  var header = document.querySelector('[data-header]');
-
-  function onScrollHeader() {
-    header.classList.toggle('is-scrolled', window.scrollY > 8);
+// ==================== DATA ====================
+const DRINKS = [
+  {
+    id: 'cappuccino',
+    name: 'Капучино',
+    badge: 'Классика',
+    price: 250,
+    volume: '250 мл',
+    desc: 'Эспрессо на свежеобжаренной арабике, тёплое молоко и плотная бархатная пенка.',
+    liquidStyle: 'rosetta',
+    ingredients: [
+      { kind: 'bean', name: 'Зерно', amount: '18 г' },
+      { kind: 'milk', name: 'Молоко', amount: '150 мл' },
+      { kind: 'foam', name: 'Пенка', amount: '60 мл' }
+    ]
+  },
+  {
+    id: 'espresso',
+    name: 'Эспрессо',
+    badge: 'Плотный',
+    price: 150,
+    volume: '40 мл',
+    desc: 'Чистый шот собственной обжарки с орехово-шоколадным послевкусием и стаканом воды.',
+    liquidStyle: 'espresso',
+    ingredients: [
+      { kind: 'beans2', name: 'Двойное зерно', amount: '19 г' },
+      { kind: 'water', name: 'Вода', amount: '40 мл' }
+    ]
+  },
+  {
+    id: 'americano',
+    name: 'Американо',
+    badge: 'Лёгкий',
+    price: 170,
+    volume: '220 мл',
+    desc: 'Двойной эспрессо, смягчённый горячей фильтрованной водой. Можно со льдом.',
+    liquidStyle: 'americano',
+    ingredients: [
+      { kind: 'bean', name: 'Зерно', amount: '18 г' },
+      { kind: 'water', name: 'Горячая вода', amount: '180 мл' }
+    ]
+  },
+  {
+    id: 'flatwhite',
+    name: 'Флэт уайт',
+    badge: 'Баланс',
+    price: 290,
+    volume: '200 мл',
+    desc: 'Двойная порция эспрессо и тонкое шёлковое молоко без лишней пены.',
+    liquidStyle: 'rosetta',
+    ingredients: [
+      { kind: 'beans2', name: 'Двойной эспрессо', amount: '36 мл' },
+      { kind: 'milk', name: 'Молоко', amount: '140 мл' },
+      { kind: 'foam', name: 'Микропена', amount: '24 мл' }
+    ]
+  },
+  {
+    id: 'latte',
+    name: 'Латте',
+    badge: 'Мягкий',
+    price: 280,
+    volume: '320 мл',
+    desc: 'Большой сливочный напиток для неспешных разговоров и мягкой карамельной ноты.',
+    liquidStyle: 'rosetta',
+    ingredients: [
+      { kind: 'bean', name: 'Эспрессо', amount: '18 г' },
+      { kind: 'milkTall', name: 'Тёплое молоко', amount: '240 мл' },
+      { kind: 'caramel', name: 'Карамель', amount: '10 г' }
+    ]
+  },
+  {
+    id: 'lavender-raf',
+    name: 'Раф с лавандой',
+    badge: 'Фирменный',
+    price: 350,
+    volume: '280 мл',
+    desc: 'Взбитые сливки, эспрессо и домашний сироп, который мы варим из настоящих цветов лаванды.',
+    liquidStyle: 'lavender',
+    ingredients: [
+      { kind: 'bean', name: 'Эспрессо', amount: '18 г' },
+      { kind: 'cream', name: 'Сливки 10%', amount: '180 мл' },
+      { kind: 'lavender', name: 'Лаванда', amount: 'сироп' }
+    ]
+  },
+  {
+    id: 'cocoa',
+    name: 'Какао',
+    badge: 'Без кофеина',
+    price: 240,
+    volume: '260 мл',
+    desc: 'Густой тёмный какао на цельном молоке с мягким маршмеллоу сверху.',
+    liquidStyle: 'cocoa',
+    ingredients: [
+      { kind: 'cocoa', name: 'Какао-бобы', amount: '25 г' },
+      { kind: 'milk', name: 'Молоко', amount: '210 мл' },
+      { kind: 'marshmallow', name: 'Маршмеллоу', amount: '20 г' }
+    ]
   }
-  window.addEventListener('scroll', onScrollHeader, { passive: true });
-  onScrollHeader();
+];
 
-  /* ---------- статус «открыто / закрыто» ---------- */
-  /* Часы работы: ежедневно 8:00–22:00 */
+const DESSERTS = [
+  {
+    id: 'medovik',
+    name: 'Медовик',
+    price: 180,
+    sugar: '16 г',
+    weight: '130 г',
+    kcal: '340 ккал',
+    desc: 'Восемь тонких медовых коржей, сметанный крем и крошка обжаренного грецкого ореха.'
+  },
+  {
+    id: 'cheesecake',
+    name: 'Чизкейк лавандовый',
+    price: 220,
+    sugar: '14 г',
+    weight: '125 г',
+    kcal: '310 ккал',
+    desc: 'Нежный творожный сыр на песочной основе с лёгкой цветочной глазурью.'
+  },
+  {
+    id: 'cinnabon',
+    name: 'Синнабон',
+    price: 170,
+    sugar: '22 г',
+    weight: '140 г',
+    kcal: '380 ккал',
+    desc: 'Тёплая сдобная улитка с цейлонской корицей и сливочной помадкой.'
+  },
+  {
+    id: 'tiramisu',
+    name: 'Тирамису',
+    price: 230,
+    sugar: '15 г',
+    weight: '135 г',
+    kcal: '295 ккал',
+    desc: 'Савоярди, пропитанные нашим утренним эспрессо, крем маскарпоне и какао.'
+  },
+  {
+    id: 'napoleon',
+    name: 'Наполеон',
+    price: 190,
+    sugar: '13 г',
+    weight: '120 г',
+    kcal: '330 ккал',
+    desc: 'Хрустящие слоёные коржи и густой заварной крем на натуральной ванили.'
+  },
+  {
+    id: 'cookie',
+    name: 'Печенье с шоколадом',
+    price: 120,
+    sugar: '11 г',
+    weight: '75 г',
+    kcal: '240 ккал',
+    desc: 'Тёплое печенье с крупными кусками тёмного шоколада и щепоткой морской соли.'
+  }
+];
 
-  var OPEN_H = 8;
-  var CLOSE_H = 22;
+const CORNERS = [
+  {
+    img: 'img/photo-window.jpg',
+    alt: 'Чашка на подоконнике в утреннем свете',
+    caption: 'Утренний свет на подоконнике — сюда приходят до начала рабочего дня.'
+  },
+  {
+    img: 'img/photo-armchair.jpg',
+    alt: 'Деревянные кресла у окна в зале кофейни',
+    caption: 'Кресло у окна с пледом — здесь можно сидеть с книгой сколько угодно.'
+  },
+  {
+    img: 'img/photo-roaster.jpg',
+    alt: 'Свежеобжаренное зерно сыплется из ростера',
+    caption: 'Наш ростер: обжариваем зерно небольшими партиями прямо в зале.'
+  },
+  {
+    img: 'img/photo-facade.jpg',
+    alt: 'Тёплые окна кофейни вечером',
+    caption: 'Вечером — тёплые окна на Пушкина, 12 до самого закрытия в 22:00.'
+  }
+];
 
-  function isOpenNow() {
-    var h = new Date().getHours();
-    return h >= OPEN_H && h < CLOSE_H;
+const REVIEWS = [
+  {
+    author: 'Анна К.',
+    tag: 'постоянный гость',
+    order: 'Капучино + Медовик',
+    quote: 'Пришла за капучино, осталась на два часа. Книги, плед, тишина — домой с неохотой собиралась.'
+  },
+  {
+    author: 'Дмитрий',
+    tag: 'ценитель обжарки',
+    order: 'Раф с лавандой',
+    quote: 'Лучший раф с лавандой в городе. Спорить не буду — просто приходите и пробуйте.'
+  },
+  {
+    author: 'Марина и Олег',
+    tag: 'кофе-брейк на свадьбу',
+    order: 'Выездной бар на 45 гостей',
+    quote: 'Заказывали кофе-брейк на праздник. Гости до сих пор спрашивают, кто варил кофе — торт почти не ели.'
+  },
+  {
+    author: 'Ольга П.',
+    tag: 'пишет в тетрадь второй раз',
+    order: 'Эспрессо + Тирамису',
+    quote: 'Живая кофейня — слышно, как зерно обжаривается, и этот звук стоит дороже любой вывески.'
+  },
+  {
+    author: 'Кирилл С.',
+    tag: 'утренний гость',
+    order: 'Флэт уайт',
+    quote: 'Работаю рядом, захожу к восьми. У них уже пахнет свежей обжаркой — так и начинается мой день.'
+  },
+  {
+    author: 'Наташа',
+    tag: 'приходит с мамой',
+    order: 'Латте + Синнабон',
+    quote: 'Медовик как у моей бабушки, только здесь ещё и тёплый синнабон по утрам пекут.'
+  }
+];
+
+// ==================== INITIALIZE 3D & SYMBOLS ====================
+const coffee3D = createCoffee3D({
+  canvas: document.getElementById('coffee-canvas'),
+  labelsContainer: document.getElementById('ingredient-labels'),
+  prefersReducedMotion
+});
+
+const symbolsBg3 = createSymbolsBg(document.getElementById('symbols-canvas-3'), prefersReducedMotion);
+const symbolsBg4 = createSymbolsBg(document.getElementById('symbols-canvas-4'), prefersReducedMotion);
+
+// ==================== SCENE CONTROLLER ====================
+const TOTAL_SCENES = 5;
+let currentScene = 0;
+let isTransitioning = false;
+let activeDrinkIdx = 0;
+let activeDessertIdx = 0;
+
+const backdropEl = document.getElementById('backdrop-layer');
+const sheetStackEl = document.getElementById('sheet-stack');
+const sceneEls = Array.from({ length: TOTAL_SCENES }, (_, i) => document.getElementById(`scene-${i}`));
+const dotEls = Array.from(document.querySelectorAll('.scene-dot'));
+const heroTitleWrap = document.getElementById('hero-title-wrap');
+
+// Trigger initial handwritten SVG draw
+requestAnimationFrame(() => {
+  heroTitleWrap?.classList.add('is-drawn');
+});
+
+function updateSceneUI(next, prev) {
+  // Backdrop state
+  backdropEl?.classList.toggle('is-warm', next === 1 || next === 2);
+  backdropEl?.classList.toggle('is-sweet', next === 2);
+
+  // Sheet stack pointer-events
+  if (sheetStackEl) {
+    sheetStackEl.setAttribute('aria-hidden', String(next < 3));
   }
 
-  var chip = document.querySelector('.status-chip');
-  if (chip) {
-    var chipText = chip.querySelector('[data-open-text]');
-    chip.classList.toggle('is-closed', !isOpenNow());
-    if (chipText) {
-      chipText.textContent = isOpenNow()
-        ? 'Открыто — до ' + CLOSE_H + ':00'
-        : 'Закрыто — откроемся в ' + OPEN_H + ':00';
+  sceneEls.forEach((el, idx) => {
+    if (!el) return;
+    if (idx < 3) {
+      if (idx === next) {
+        el.hidden = false;
+        requestAnimationFrame(() => el.classList.add('is-active'));
+      } else {
+        el.classList.remove('is-active');
+        setTimeout(() => {
+          if (currentScene !== idx) el.hidden = true;
+        }, 480);
+      }
+    } else {
+      // Overlapping sheets (Scenes 3 & 4)
+      if (next >= idx) {
+        el.hidden = false;
+        requestAnimationFrame(() => {
+          el.classList.add('is-active');
+          el.classList.toggle('is-under', next > idx);
+        });
+      } else {
+        el.classList.remove('is-active', 'is-under');
+        setTimeout(() => {
+          if (currentScene < idx) el.hidden = true;
+        }, 680);
+      }
     }
+  });
+
+  dotEls.forEach((dot, idx) => {
+    const active = idx === next;
+    dot.classList.toggle('active', active);
+    if (active) dot.setAttribute('aria-current', 'step');
+    else dot.removeAttribute('aria-current');
+  });
+
+  // Update theme-color meta
+  const themeMeta = document.querySelector('meta[name="theme-color"]');
+  if (themeMeta) {
+    themeMeta.setAttribute('content', next === 1 || next === 2 ? '#2B1E16' : '#FFFFFF');
   }
 
-  var contactStatus = document.querySelector('.contact-card [data-open-status]');
-  if (contactStatus) {
-    contactStatus.textContent = isOpenNow()
-      ? 'сейчас открыто — заходите'
-      : 'сейчас закрыто — увидимся завтра';
+  // Activate symbol canvases only when visible
+  symbolsBg3.setActive(next === 3);
+  symbolsBg4.setActive(next === 4);
+  if (next === 3) symbolsBg3.resize();
+  if (next === 4) symbolsBg4.resize();
+
+  // Re-trigger handwritten animation cleanly on reverse to Scene 0
+  if (next === 0 && prev > 0 && heroTitleWrap && !prefersReducedMotion) {
+    heroTitleWrap.classList.remove('is-drawn');
+    void heroTitleWrap.offsetWidth;
+    heroTitleWrap.classList.add('is-drawn');
+  }
+}
+
+function goToScene(targetIdx) {
+  const clamped = Math.max(0, Math.min(TOTAL_SCENES - 1, targetIdx));
+  if (clamped === currentScene || isTransitioning) return;
+
+  const prev = currentScene;
+  currentScene = clamped;
+  isTransitioning = true;
+
+  coffee3D.setScene(clamped, prev);
+  updateSceneUI(clamped, prev);
+
+  setTimeout(() => {
+    isTransitioning = false;
+  }, prefersReducedMotion ? 160 : 620);
+}
+
+// Dots & Scroll Cue
+dotEls.forEach((dot) => {
+  dot.addEventListener('click', () => {
+    goToScene(Number(dot.dataset.goto || '0'));
+  });
+});
+
+document.getElementById('scroll-cue')?.addEventListener('click', () => goToScene(1));
+document.getElementById('back-to-start')?.addEventListener('click', () => goToScene(0));
+
+// Wheel / Touch / Keyboard Navigation
+let wheelLockUntil = 0;
+window.addEventListener('wheel', (e) => {
+  // Ignore wheel if inside modal or over roulette
+  if (!reviewModal.hidden) return;
+  if (e.target.closest('.roulette-dock')) return;
+
+  // In Scene 4, allow internal scroll if overflowing on tiny screens
+  const scene4 = sceneEls[4];
+  if (currentScene === 4 && scene4 && scene4.scrollHeight > scene4.clientHeight + 4) {
+    if (e.deltaY > 0 && scene4.scrollTop + scene4.clientHeight < scene4.scrollHeight - 4) return;
+    if (e.deltaY < 0 && scene4.scrollTop > 4) return;
   }
 
-  /* ---------- бургер и мобильное меню ---------- */
+  const now = performance.now();
+  if (now < wheelLockUntil || Math.abs(e.deltaY) < 18) return;
+  wheelLockUntil = now + 720;
 
-  var burger = document.querySelector('[data-burger]');
-  var mobileMenu = document.querySelector('[data-mobile-menu]');
-  var menuCloseTimer = null;
+  if (e.deltaY > 0) goToScene(currentScene + 1);
+  else goToScene(currentScene - 1);
+}, { passive: true });
 
-  function openMenu() {
-    clearTimeout(menuCloseTimer);
-    mobileMenu.hidden = false;
-    void mobileMenu.offsetHeight; /* принудительный reflow, чтобы transition сработал */
-    mobileMenu.classList.add('is-open');
-    burger.classList.add('is-open');
-    burger.setAttribute('aria-expanded', 'true');
-    burger.setAttribute('aria-label', 'Закрыть меню');
-    document.body.style.overflow = 'hidden';
+let touchStartY = 0;
+let touchStartX = 0;
+window.addEventListener('touchstart', (e) => {
+  if (e.target.closest('.roulette-dock') || e.target.closest('.guests-range')) return;
+  touchStartY = e.changedTouches[0]?.clientY || 0;
+  touchStartX = e.changedTouches[0]?.clientX || 0;
+}, { passive: true });
+
+window.addEventListener('touchend', (e) => {
+  if (!reviewModal.hidden) return;
+  if (e.target.closest('.roulette-dock') || e.target.closest('.guests-range')) return;
+  const dy = (e.changedTouches[0]?.clientY || 0) - touchStartY;
+  const dx = (e.changedTouches[0]?.clientX || 0) - touchStartX;
+  if (Math.abs(dy) < 48 || Math.abs(dy) < Math.abs(dx)) return;
+
+  const scene4 = sceneEls[4];
+  if (currentScene === 4 && scene4 && scene4.scrollHeight > scene4.clientHeight + 4) {
+    if (dy < 0 && scene4.scrollTop + scene4.clientHeight < scene4.scrollHeight - 4) return;
+    if (dy > 0 && scene4.scrollTop > 4) return;
   }
 
-  function closeMenu() {
-    mobileMenu.classList.remove('is-open');
-    burger.classList.remove('is-open');
-    burger.setAttribute('aria-expanded', 'false');
-    burger.setAttribute('aria-label', 'Открыть меню');
-    document.body.style.overflow = '';
-    menuCloseTimer = setTimeout(function () {
-      mobileMenu.hidden = true;
-    }, 320);
+  if (dy < 0) goToScene(currentScene + 1);
+  else goToScene(currentScene - 1);
+}, { passive: true });
+
+window.addEventListener('keydown', (e) => {
+  if (!reviewModal.hidden) return;
+  if (e.key === 'ArrowDown' || e.key === 'PageDown') {
+    e.preventDefault();
+    goToScene(currentScene + 1);
+  } else if (e.key === 'ArrowUp' || e.key === 'PageUp') {
+    e.preventDefault();
+    goToScene(currentScene - 1);
   }
+});
 
-  if (burger && mobileMenu) {
-    burger.addEventListener('click', function () {
-      if (mobileMenu.classList.contains('is-open')) closeMenu();
-      else openMenu();
-    });
+// ==================== INTERACTIVE RADIAL ROULETTES ====================
+function createRoulette({ container, itemsEl, items, side, onSelect }) {
+  let virtualIndex = 0;
+  let targetIndex = 0;
+  let selectedIndex = 0;
+  let isDragging = false;
+  let dragStartPos = 0;
+  let dragStartIndex = 0;
 
-    mobileMenu.querySelectorAll('a').forEach(function (link) {
-      link.addEventListener('click', closeMenu);
-    });
-
-    document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape' && mobileMenu.classList.contains('is-open')) {
-        closeMenu();
-        burger.focus();
+  const buttons = items.map((item, idx) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'roulette-item';
+    btn.setAttribute('role', 'option');
+    btn.innerHTML = `<span>${item.name}</span><span class="roulette-item-price">${item.price} ₽</span>`;
+    btn.addEventListener('click', () => {
+      if (Math.abs(virtualIndex - targetIndex) < 0.2) {
+        select(idx);
       }
     });
-  }
+    itemsEl.appendChild(btn);
+    return btn;
+  });
 
-  /* ---------- появление блоков при прокрутке ---------- */
-
-  var revealTargets = document.querySelectorAll(
-    '.section-kicker, .section-title, .about-intro, .fact, .menu-group, .menu-note,' +
-    '.catering-grid, .catering-steps .step, .catering-cta, .gallery-intro, .gallery-card,' +
-    '.review, .contact-card, .contacts-line, .hero-inner > *, .hero-scene'
-  );
-
-  if (!reducedMotion && 'IntersectionObserver' in window) {
-    var seen = new WeakMap();
-
-    revealTargets.forEach(function (el) {
-      el.classList.add('reveal');
-
-      /* лёгкая задержка для соседей — элементы входят по очереди */
-      var parent = el.parentElement;
-      var idx = seen.get(parent) || 0;
-      seen.set(parent, idx + 1);
-      el.style.transitionDelay = Math.min(idx, 5) * 70 + 'ms';
-    });
-
-    var revealObserver = new IntersectionObserver(function (entries) {
-      entries.forEach(function (entry) {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('in-view');
-          revealObserver.unobserve(entry.target);
-        }
-      });
-    }, { threshold: 0.12, rootMargin: '0px 0px -6% 0px' });
-
-    revealTargets.forEach(function (el) { revealObserver.observe(el); });
-  }
-
-  /* ---------- активный пункт меню ---------- */
-
-  var navLinks = document.querySelectorAll('.nav-desktop a');
-
-  if ('IntersectionObserver' in window && navLinks.length) {
-    var sectionObserver = new IntersectionObserver(function (entries) {
-      entries.forEach(function (entry) {
-        if (!entry.isIntersecting) return;
-        navLinks.forEach(function (link) {
-          link.classList.toggle(
-            'is-active',
-            link.getAttribute('href') === '#' + entry.target.id
-          );
-        });
-      });
-    }, { rootMargin: '-40% 0px -55% 0px' });
-
-    ['about', 'menu', 'catering', 'gallery', 'reviews', 'contacts'].forEach(function (id) {
-      var el = document.getElementById(id);
-      if (el) sectionObserver.observe(el);
-    });
-  }
-
-  /* ---------- мобильная панель действий ---------- */
-
-  var ctaBar = document.querySelector('[data-cta-bar]');
-  var hero = document.querySelector('.hero');
-
-  if (ctaBar && hero) {
-    var ticking = false;
-    window.addEventListener('scroll', function () {
-      if (ticking) return;
-      ticking = true;
-      requestAnimationFrame(function () {
-        var past = window.scrollY > hero.offsetHeight * 0.55;
-        var menuOpen = mobileMenu && mobileMenu.classList.contains('is-open');
-        ctaBar.classList.toggle('is-visible', past && !menuOpen);
-        ticking = false;
-      });
-    }, { passive: true });
-  }
-
-  /* ---------- карусели: перетаскивание мышью ---------- */
-  /* одно поведение и для ленты, и для отзывов */
-
-  function enableDrag(el) {
-    var isDown = false;
-    var startX = 0;
-    var startScroll = 0;
-    var moved = false;
-
-    el.addEventListener('mousedown', function (e) {
-      isDown = true;
-      moved = false;
-      startX = e.pageX;
-      startScroll = el.scrollLeft;
-      el.classList.add('is-dragging');
-    });
-
-    window.addEventListener('mousemove', function (e) {
-      if (!isDown) return;
-      var dx = e.pageX - startX;
-      if (Math.abs(dx) > 4) moved = true;
-      el.scrollLeft = startScroll - dx;
-    });
-
-    window.addEventListener('mouseup', function () {
-      if (!isDown) return;
-      isDown = false;
-      el.classList.remove('is-dragging');
-    });
-
-    /* чтобы перетаскивание не срабатывало как клик по ссылке */
-    el.addEventListener('click', function (e) {
-      if (moved) e.preventDefault();
-    });
-  }
-
-  var gallery = document.querySelector('[data-gallery]');
-  if (gallery) enableDrag(gallery);
-
-  var reviewsTrack = document.querySelector('[data-reviews]');
-  if (reviewsTrack) enableDrag(reviewsTrack);
-
-  /* ---------- отзывы: точки-навигация ---------- */
-
-  var track = document.querySelector('[data-reviews]');
-  var dotsBox = document.querySelector('[data-reviews-dots]');
-
-  if (track && dotsBox) {
-    var cards = Array.prototype.slice.call(track.children);
-
-    cards.forEach(function (_, i) {
-      var dot = document.createElement('button');
-      dot.type = 'button';
-      dot.setAttribute('aria-label', 'Отзыв ' + (i + 1));
-      if (i === 0) dot.classList.add('is-active');
-      dot.addEventListener('click', function () {
-        cards[i].scrollIntoView({
-          behavior: reducedMotion ? 'auto' : 'smooth',
-          inline: 'start',
-          block: 'nearest'
-        });
-      });
-      dotsBox.appendChild(dot);
-    });
-
-    var dots = Array.prototype.slice.call(dotsBox.children);
-
-    function markActive() {
-      var x = track.scrollLeft;
-      var best = 0;
-      var bestDist = Infinity;
-      cards.forEach(function (card, i) {
-        var d = Math.abs(card.offsetLeft - x - 20);
-        if (d < bestDist) { bestDist = d; best = i; }
-      });
-      dots.forEach(function (dot, i) {
-        dot.classList.toggle('is-active', i === best);
-      });
+  function select(idx) {
+    const wrapped = ((idx % items.length) + items.length) % items.length;
+    targetIndex = wrapped;
+    if (wrapped !== selectedIndex) {
+      selectedIndex = wrapped;
+      onSelect(items[wrapped], wrapped);
     }
-
-    var raf = null;
-    track.addEventListener('scroll', function () {
-      if (raf) return;
-      raf = requestAnimationFrame(function () {
-        markActive();
-        raf = null;
-      });
-    }, { passive: true });
-    markActive();
+    updateSelectionClasses();
   }
-})();
+
+  function updateSelectionClasses() {
+    buttons.forEach((b, i) => {
+      const active = i === selectedIndex;
+      b.classList.toggle('is-selected', active);
+      b.setAttribute('aria-selected', String(active));
+    });
+  }
+
+  function render() {
+    virtualIndex += (targetIndex - virtualIndex) * 0.18;
+    const isMobile = window.innerWidth < 768;
+    const n = items.length;
+
+    buttons.forEach((btn, i) => {
+      // Shortest circular offset
+      let diff = i - virtualIndex;
+      while (diff > n / 2) diff -= n;
+      while (diff < -n / 2) diff += n;
+
+      if (Math.abs(diff) > 2.6) {
+        btn.style.opacity = '0';
+        btn.style.pointerEvents = 'none';
+        return;
+      }
+
+      btn.style.pointerEvents = 'auto';
+      const fade = Math.max(0, 1 - Math.abs(diff) * 0.34);
+      btn.style.opacity = fade.toFixed(3);
+
+      if (isMobile) {
+        // Horizontal curved thumb-arc on mobile bottom with clear pill separation
+        const x = diff * 148;
+        const y = Math.pow(Math.abs(diff), 1.5) * 14;
+        const scale = 1 - Math.abs(diff) * 0.14;
+        btn.style.zIndex = Math.abs(diff) < 0.35 ? '3' : '1';
+        btn.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) translate(-50%, -50%) scale(${scale.toFixed(3)})`;
+      } else {
+        // Vertical semi-circular edge roulette on desktop
+        const ang = diff * 0.44;
+        const r = 190;
+        const xOffset = (Math.cos(ang) * r) - 120;
+        const y = Math.sin(ang) * r;
+        const scale = 1 - Math.abs(diff) * 0.09;
+        const x = side === 'left' ? Math.max(16, xOffset) : -Math.max(16, xOffset);
+        btn.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) translateY(-50%) scale(${scale.toFixed(3)})`;
+      }
+    });
+
+    requestAnimationFrame(render);
+  }
+
+  // Pointer drag on roulette
+  container.addEventListener('pointerdown', (e) => {
+    if (e.target.closest('.roulette-item')) return;
+    isDragging = true;
+    container.setPointerCapture(e.pointerId);
+    const isMobile = window.innerWidth < 768;
+    dragStartPos = isMobile ? e.clientX : e.clientY;
+    dragStartIndex = targetIndex;
+  });
+
+  container.addEventListener('pointermove', (e) => {
+    if (!isDragging) return;
+    const isMobile = window.innerWidth < 768;
+    const delta = (isMobile ? e.clientX : e.clientY) - dragStartPos;
+    targetIndex = dragStartIndex - delta / 64;
+  });
+
+  container.addEventListener('pointerup', () => {
+    if (!isDragging) return;
+    isDragging = false;
+    select(Math.round(targetIndex));
+  });
+
+  // Wheel directly over roulette spins the wheel
+  container.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    select(selectedIndex + (e.deltaY > 0 ? 1 : -1));
+  }, { passive: false });
+
+  updateSelectionClasses();
+  requestAnimationFrame(render);
+
+  return {
+    step(delta) {
+      select(selectedIndex + delta);
+    }
+  };
+}
+
+// Coffee Roulette
+const coffeeNameEl = document.getElementById('coffee-name');
+const coffeeBadgeEl = document.getElementById('coffee-badge');
+const coffeeVolumeEl = document.getElementById('coffee-volume');
+const coffeePriceEl = document.getElementById('coffee-price');
+const coffeeDescEl = document.getElementById('coffee-desc');
+const dessertPairingEl = document.getElementById('dessert-pairing');
+
+const coffeeRoulette = createRoulette({
+  container: document.getElementById('coffee-roulette'),
+  itemsEl: document.getElementById('coffee-roulette-items'),
+  items: DRINKS,
+  side: 'left',
+  onSelect(drink, idx) {
+    activeDrinkIdx = idx;
+    if (coffeeNameEl) coffeeNameEl.textContent = drink.name;
+    if (coffeeBadgeEl) coffeeBadgeEl.textContent = drink.badge;
+    if (coffeeVolumeEl) coffeeVolumeEl.textContent = drink.volume;
+    if (coffeePriceEl) coffeePriceEl.textContent = `${drink.price} ₽`;
+    if (coffeeDescEl) coffeeDescEl.textContent = drink.desc;
+    if (dessertPairingEl) dessertPairingEl.textContent = `Пара к: ${drink.name}`;
+    coffee3D.triggerDrinkSwitch(drink);
+    updateCateringPreview();
+  }
+});
+
+// Dessert Roulette
+const dessertNameEl = document.getElementById('dessert-name');
+const dessertPriceEl = document.getElementById('dessert-price');
+const dessertDescEl = document.getElementById('dessert-desc');
+const dessertSugarEl = document.getElementById('dessert-sugar');
+const dessertWeightEl = document.getElementById('dessert-weight');
+const dessertKcalEl = document.getElementById('dessert-kcal');
+
+const dessertRoulette = createRoulette({
+  container: document.getElementById('dessert-roulette'),
+  itemsEl: document.getElementById('dessert-roulette-items'),
+  items: DESSERTS,
+  side: 'right',
+  onSelect(dessert, idx) {
+    activeDessertIdx = idx;
+    if (dessertNameEl) dessertNameEl.textContent = dessert.name;
+    if (dessertPriceEl) dessertPriceEl.textContent = `${dessert.price} ₽`;
+    if (dessertDescEl) dessertDescEl.textContent = dessert.desc;
+    if (dessertSugarEl) dessertSugarEl.textContent = dessert.sugar;
+    if (dessertWeightEl) dessertWeightEl.textContent = dessert.weight;
+    if (dessertKcalEl) dessertKcalEl.textContent = dessert.kcal;
+    coffee3D.setDessert(dessert.id);
+    updateCateringPreview();
+  }
+});
+
+document.querySelector('[data-roulette-prev="coffee"]')?.addEventListener('click', () => coffeeRoulette.step(-1));
+document.querySelector('[data-roulette-next="coffee"]')?.addEventListener('click', () => coffeeRoulette.step(1));
+document.querySelector('[data-roulette-prev="dessert"]')?.addEventListener('click', () => dessertRoulette.step(-1));
+document.querySelector('[data-roulette-next="dessert"]')?.addEventListener('click', () => dessertRoulette.step(1));
+
+// ==================== SCENE 3: CORNERS & FLOATING REVIEWS ====================
+const cornerImgEl = document.getElementById('corner-img');
+const cornerCaptionEl = document.getElementById('corner-caption');
+const cornerTabs = Array.from(document.querySelectorAll('.corner-tab'));
+
+cornerTabs.forEach((tab) => {
+  tab.addEventListener('click', () => {
+    const idx = Number(tab.dataset.corner || '0');
+    const item = CORNERS[idx];
+    if (!item) return;
+
+    cornerTabs.forEach((t, i) => {
+      const active = i === idx;
+      t.classList.toggle('active', active);
+      t.setAttribute('aria-pressed', String(active));
+    });
+
+    if (cornerImgEl) {
+      cornerImgEl.classList.add('is-swapping');
+      setTimeout(() => {
+        cornerImgEl.src = item.img;
+        cornerImgEl.alt = item.alt;
+        cornerImgEl.classList.remove('is-swapping');
+      }, 150);
+    }
+    if (cornerCaptionEl) cornerCaptionEl.textContent = item.caption;
+  });
+});
+
+// Floating Reviews in Background of Scene 3
+const floatingContainer = document.getElementById('floating-reviews');
+const reviewCards = [];
+const anchors = [
+  { rx: 0.02, ry: 0.14 },
+  { rx: 0.96, ry: 0.14 },
+  { rx: 0.02, ry: 0.44 },
+  { rx: 0.96, ry: 0.44 },
+  { rx: 0.03, ry: 0.74 },
+  { rx: 0.95, ry: 0.74 }
+];
+
+REVIEWS.forEach((rev, idx) => {
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'review-float';
+  btn.setAttribute('aria-label', `Отзыв от ${rev.author}. Нажмите, чтобы прочитать полностью`);
+  btn.innerHTML = `
+    <p class="review-float-text">«${rev.quote}»</p>
+    <div class="review-float-meta">
+      <span class="review-float-author">${rev.author}</span>
+      <span>${rev.order}</span>
+    </div>
+  `;
+  btn.addEventListener('click', () => openReviewModal(idx));
+  floatingContainer?.appendChild(btn);
+
+  reviewCards.push({
+    el: btn,
+    anchor: anchors[idx % anchors.length],
+    phase: idx * 1.15,
+    paused: false
+  });
+
+  btn.addEventListener('pointerenter', () => { reviewCards[idx].paused = true; });
+  btn.addEventListener('pointerleave', () => { reviewCards[idx].paused = false; });
+});
+
+function animateFloatingReviews(now) {
+  requestAnimationFrame(animateFloatingReviews);
+  if (currentScene !== 3 || !floatingContainer) return;
+
+  const w = window.innerWidth;
+  const h = window.innerHeight;
+  const t = now * 0.00055;
+
+  reviewCards.forEach((c, idx) => {
+    const baseX = c.anchor.rx * Math.max(300, w - 260);
+    const baseY = c.anchor.ry * Math.max(300, h - 140);
+    const dx = prefersReducedMotion || c.paused ? 0 : Math.sin(t + c.phase) * 18;
+    const dy = prefersReducedMotion || c.paused ? 0 : Math.cos(t * 0.85 + c.phase) * 14;
+    const tilt = prefersReducedMotion || c.paused ? 0 : Math.sin(t * 0.6 + idx) * 1.6;
+    c.el.style.transform = `translate3d(${Math.round(baseX + dx)}px, ${Math.round(baseY + dy)}px, 0) rotate(${tilt.toFixed(2)}deg)`;
+  });
+}
+requestAnimationFrame(animateFloatingReviews);
+
+// Review Modal (Focus trap, Escape, Prev/Next)
+const reviewModal = document.getElementById('review-modal');
+const modalClose = document.getElementById('modal-close');
+const modalOrder = document.getElementById('modal-order');
+const modalQuote = document.getElementById('modal-quote');
+const modalAuthor = document.getElementById('modal-author');
+const modalTag = document.getElementById('modal-tag');
+const modalPrev = document.getElementById('modal-prev');
+const modalNext = document.getElementById('modal-next');
+
+let activeReviewIdx = 0;
+let lastFocusBeforeModal = null;
+
+function renderModalReview() {
+  const rev = REVIEWS[activeReviewIdx];
+  if (!rev) return;
+  if (modalOrder) modalOrder.textContent = rev.order;
+  if (modalQuote) modalQuote.textContent = `«${rev.quote}»`;
+  if (modalAuthor) modalAuthor.textContent = rev.author;
+  if (modalTag) modalTag.textContent = rev.tag;
+}
+
+function openReviewModal(idx) {
+  activeReviewIdx = idx;
+  lastFocusBeforeModal = document.activeElement;
+  renderModalReview();
+  reviewModal.hidden = false;
+  requestAnimationFrame(() => {
+    reviewModal.classList.add('is-open');
+    modalClose?.focus();
+  });
+}
+
+function closeReviewModal() {
+  if (reviewModal.hidden) return;
+  reviewModal.classList.remove('is-open');
+  setTimeout(() => {
+    reviewModal.hidden = true;
+    lastFocusBeforeModal?.focus?.();
+  }, 200);
+}
+
+modalClose?.addEventListener('click', closeReviewModal);
+modalPrev?.addEventListener('click', () => {
+  activeReviewIdx = (activeReviewIdx - 1 + REVIEWS.length) % REVIEWS.length;
+  renderModalReview();
+});
+modalNext?.addEventListener('click', () => {
+  activeReviewIdx = (activeReviewIdx + 1) % REVIEWS.length;
+  renderModalReview();
+});
+reviewModal?.addEventListener('click', (e) => {
+  if (e.target === reviewModal) closeReviewModal();
+});
+document.addEventListener('keydown', (e) => {
+  if (reviewModal.hidden) return;
+  if (e.key === 'Escape') closeReviewModal();
+  if (e.key === 'ArrowLeft') modalPrev?.click();
+  if (e.key === 'ArrowRight') modalNext?.click();
+});
+
+// ==================== SCENE 4: LIVE STATUS + CATERING BUILDER ====================
+function updateOpenStatus() {
+  const dot = document.getElementById('open-dot');
+  const txt = document.getElementById('open-status-text');
+  if (!dot || !txt) return;
+  const now = new Date();
+  const h = now.getHours() + now.getMinutes() / 60;
+  const isOpen = h >= 8 && h < 22;
+  dot.classList.toggle('is-closed', !isOpen);
+  txt.textContent = isOpen
+    ? 'Сейчас открыто · 8:00 — 22:00'
+    : 'Закрыто · откроемся в 8:00';
+}
+updateOpenStatus();
+
+const eventBtns = Array.from(document.querySelectorAll('.chip-btn[data-event]'));
+const guestsRange = document.getElementById('guests-range');
+const guestsValEl = document.getElementById('guests-val');
+const cateringPairEl = document.getElementById('catering-pair');
+const cateringPreviewEl = document.getElementById('catering-preview');
+const cateringTgBtn = document.getElementById('catering-tg-btn');
+const cateringCopyBtn = document.getElementById('catering-copy-btn');
+const toastEl = document.getElementById('toast');
+
+let selectedEvent = 'Офис';
+let guestCount = 25;
+
+function buildCateringMessage() {
+  const drink = DRINKS[activeDrinkIdx].name;
+  const dessert = DESSERTS[activeDessertIdx].name;
+  return `Здравствуйте! Хотим заказать выездной кофе-брейк («${selectedEvent}») примерно на ${guestCount} гостей. В набор просим добавить: ${drink} и ${dessert}. Подскажите по свободным датам и расчёту?`;
+}
+
+function updateCateringPreview() {
+  const drink = DRINKS[activeDrinkIdx].name;
+  const dessert = DESSERTS[activeDessertIdx].name;
+  const msg = buildCateringMessage();
+  if (cateringPairEl) cateringPairEl.textContent = `${drink} + ${dessert}`;
+  if (guestsValEl) guestsValEl.textContent = `${guestCount} человек`;
+  if (cateringPreviewEl) cateringPreviewEl.textContent = `«${msg}»`;
+  if (cateringTgBtn) {
+    cateringTgBtn.href = `https://t.me/phant0mnight?text=${encodeURIComponent(msg)}`;
+  }
+}
+
+eventBtns.forEach((btn) => {
+  btn.addEventListener('click', () => {
+    selectedEvent = btn.dataset.event || 'Офис';
+    eventBtns.forEach((b) => {
+      const active = b === btn;
+      b.classList.toggle('active', active);
+      b.setAttribute('aria-pressed', String(active));
+    });
+    updateCateringPreview();
+  });
+});
+
+guestsRange?.addEventListener('input', () => {
+  guestCount = Number(guestsRange.value || '25');
+  updateCateringPreview();
+});
+
+let toastTimer = null;
+function showToast(text) {
+  if (!toastEl) return;
+  clearTimeout(toastTimer);
+  toastEl.textContent = text;
+  toastEl.hidden = false;
+  requestAnimationFrame(() => toastEl.classList.add('is-show'));
+  toastTimer = setTimeout(() => {
+    toastEl.classList.remove('is-show');
+    setTimeout(() => { toastEl.hidden = true; }, 200);
+  }, 2200);
+}
+
+cateringCopyBtn?.addEventListener('click', async () => {
+  const msg = buildCateringMessage();
+  try {
+    await navigator.clipboard.writeText(msg);
+    showToast('Текст заявки скопирован');
+  } catch {
+    showToast('Скопируйте текст заявки из поля выше');
+  }
+});
+
+updateCateringPreview();
+
+// Support ?scene=N for direct linking / QA verification
+const params = new URLSearchParams(window.location.search);
+const initialSceneParam = Number(params.get('scene'));
+if (!Number.isNaN(initialSceneParam) && initialSceneParam >= 1 && initialSceneParam < TOTAL_SCENES) {
+  setTimeout(() => goToScene(initialSceneParam), 80);
+}
