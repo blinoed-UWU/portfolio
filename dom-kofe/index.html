@@ -98,6 +98,10 @@
         <span class="card-price" id="coffee-price">250 ₽</span>
       </div>
       <p class="card-desc" id="coffee-desc">Эспрессо на свежеобжаренной арабике, тёплое молоко и плотная бархатная пенка.</p>
+      <div class="milk-picker" id="milk-picker">
+        <span class="milk-label">Молоко</span>
+        <div class="milk-chips" id="milk-chips" role="radiogroup" aria-label="Выбор молока"></div>
+      </div>
       <div class="card-hint">Крутите колесо слева, чтобы собрать другой напиток</div>
     </div>
   </section>
@@ -219,6 +223,7 @@
             </div>
 
             <div class="location-actions">
+              <button class="btn btn-solid" id="open-order-modal" type="button">Заказать онлайн</button>
               <a class="btn btn-outline" href="tel:+70000000000">+7 000 000-00-00</a>
               <a class="btn btn-outline" href="https://t.me/phant0mnight" target="_blank" rel="noopener">Telegram</a>
             </div>
@@ -305,6 +310,88 @@
           <button class="modal-nav-btn" id="modal-next" type="button" aria-label="Следующий отзыв">→</button>
         </div>
       </div>
+    </div>
+  </div>
+
+  <!-- Online Order Modal -->
+  <div class="review-modal order-modal" id="order-modal" role="dialog" aria-modal="true" aria-labelledby="order-modal-title" hidden>
+    <div class="review-modal-card order-modal-card">
+      <button class="modal-close" id="order-modal-close" type="button" aria-label="Закрыть окно заказа">
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M4.5 4.5l9 9M13.5 4.5l-9 9"/></svg>
+      </button>
+      <h2 class="order-modal-title" id="order-modal-title">Заказать онлайн</h2>
+      <p class="order-modal-sub">Соберём заказ к вашему приходу или привезём горячим.</p>
+
+      <div class="order-field">
+        <span class="field-label">Получение</span>
+        <div class="chip-row" role="group" aria-label="Способ получения">
+          <button class="chip-btn active" type="button" data-delivery="pickup" aria-pressed="true">Самовывоз · Пушкина, 12</button>
+          <button class="chip-btn" type="button" data-delivery="delivery" aria-pressed="false">Доставка</button>
+        </div>
+      </div>
+
+      <div class="order-grid">
+        <label class="gift-field">
+          <span class="gift-sub">Напиток</span>
+          <select class="gift-select" id="order-drink-select" aria-label="Выбор напитка"></select>
+        </label>
+        <div class="qty-field">
+          <span class="gift-sub">Кол-во</span>
+          <div class="qty-stepper">
+            <button class="qty-btn" type="button" id="order-drink-minus" aria-label="Уменьшить количество напитков">−</button>
+            <span class="qty-val" id="order-drink-qty">1</span>
+            <button class="qty-btn" type="button" id="order-drink-plus" aria-label="Увеличить количество напитков">+</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="order-field" id="order-milk-wrap">
+        <label class="gift-field">
+          <span class="gift-sub">Молоко</span>
+          <select class="gift-select" id="order-milk-select" aria-label="Выбор молока"></select>
+        </label>
+      </div>
+
+      <div class="order-grid">
+        <label class="gift-field">
+          <span class="gift-sub">Десерт</span>
+          <select class="gift-select" id="order-dessert-select" aria-label="Выбор десерта"></select>
+        </label>
+        <div class="qty-field">
+          <span class="gift-sub">Кол-во</span>
+          <div class="qty-stepper">
+            <button class="qty-btn" type="button" id="order-dessert-minus" aria-label="Уменьшить количество десертов">−</button>
+            <span class="qty-val" id="order-dessert-qty">1</span>
+            <button class="qty-btn" type="button" id="order-dessert-plus" aria-label="Увеличить количество десертов">+</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="order-field" id="order-address-wrap" hidden>
+        <label class="gift-field">
+          <span class="gift-sub">Адрес доставки</span>
+          <input class="order-input" id="order-address" type="text" placeholder="Улица, дом, квартира или офис">
+        </label>
+      </div>
+
+      <div class="order-field">
+        <label class="gift-field">
+          <span class="gift-sub">Комментарий или время</span>
+          <input class="order-input" id="order-comment" type="text" placeholder="Например: к 15:20, без сахара">
+        </label>
+      </div>
+
+      <div class="order-summary-row">
+        <span class="order-summary-label">Итого</span>
+        <strong class="order-total" id="order-total">250 ₽</strong>
+      </div>
+      <p class="catering-preview order-preview" id="order-preview"></p>
+
+      <div class="catering-actions">
+        <a class="btn btn-solid" id="order-tg-btn" href="https://t.me/phant0mnight" target="_blank" rel="noopener">Оформить в Telegram</a>
+        <button class="btn btn-outline" id="order-copy-btn" type="button">Скопировать заказ</button>
+      </div>
+      <p class="demo-honest-note">Демо-режим: сформирует готовый заказ для отправки в Telegram.</p>
     </div>
   </div>
 

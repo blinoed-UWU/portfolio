@@ -58,7 +58,7 @@ const DRINKS = [
     liquidStyle: 'tulip',
     cupScale: { xz: 0.90, y: 0.84 },
     ingredients: [
-      { kind: 'beans2', name: 'Двойной эспрессо', amount: '36 мл' },
+      { kind: 'beans2', name: 'Двойной шот эспрессо', amount: '36 мл' },
       { kind: 'milk', name: 'Молоко', amount: '140 мл' },
       { kind: 'foam', name: 'Молочная пенка', amount: '24 мл' }
     ]
@@ -73,7 +73,7 @@ const DRINKS = [
     liquidStyle: 'heart',
     cupScale: { xz: 1.06, y: 1.26 },
     ingredients: [
-      { kind: 'bean', name: 'Эспрессо', amount: '18 г' },
+      { kind: 'bean', name: 'Шот эспрессо', amount: '18 г' },
       { kind: 'milkTall', name: 'Тёплое молоко', amount: '240 мл' },
       { kind: 'caramel', name: 'Карамель', amount: '10 г' }
     ]
@@ -88,8 +88,8 @@ const DRINKS = [
     liquidStyle: 'lavender',
     cupScale: { xz: 1.10, y: 1.14 },
     ingredients: [
-      { kind: 'bean', name: 'Эспрессо', amount: '18 г' },
-      { kind: 'cream', name: 'Сливки 10%', amount: '180 мл' },
+      { kind: 'bean', name: 'Шот эспрессо', amount: '18 г' },
+      { kind: 'cream', name: 'Сливки', amount: '180 мл' },
       { kind: 'lavender', name: 'Лаванда', amount: 'сироп' }
     ]
   },
@@ -108,6 +108,14 @@ const DRINKS = [
       { kind: 'marshmallow', name: 'Маршмеллоу', amount: '20 г' }
     ]
   }
+];
+
+const MILK_OPTIONS = [
+  { id: 'regular', label: 'Обычное', pill: 'Молоко', extra: 0 },
+  { id: 'lactose-free', label: 'Безлактозное', pill: 'Безлактозное молоко', extra: 40 },
+  { id: 'oat', label: 'Овсяное', pill: 'Овсяное молоко', extra: 50 },
+  { id: 'almond', label: 'Миндальное', pill: 'Миндальное молоко', extra: 60 },
+  { id: 'coconut', label: 'Кокосовое', pill: 'Кокосовое молоко', extra: 60 }
 ];
 
 const DESSERTS = [
@@ -326,7 +334,7 @@ document.getElementById('back-to-start')?.addEventListener('click', () => goToSc
 let wheelLockUntil = 0;
 window.addEventListener('wheel', (e) => {
   // Ignore wheel if inside modal or over roulette
-  if (!reviewModal.hidden) return;
+  if (!reviewModal.hidden || !orderModal.hidden) return;
   if (e.target.closest('.roulette-dock')) return;
 
   // In Scene 4, allow internal scroll if overflowing on tiny screens
@@ -353,7 +361,7 @@ window.addEventListener('touchstart', (e) => {
 }, { passive: true });
 
 window.addEventListener('touchend', (e) => {
-  if (!reviewModal.hidden) return;
+  if (!reviewModal.hidden || !orderModal.hidden) return;
   if (e.target.closest('.roulette-dock') || e.target.closest('.guests-range')) return;
   const dy = (e.changedTouches[0]?.clientY || 0) - touchStartY;
   const dx = (e.changedTouches[0]?.clientX || 0) - touchStartX;
@@ -370,7 +378,7 @@ window.addEventListener('touchend', (e) => {
 }, { passive: true });
 
 window.addEventListener('keydown', (e) => {
-  if (!reviewModal.hidden) return;
+  if (!reviewModal.hidden || !orderModal.hidden) return;
   if (e.key === 'ArrowDown' || e.key === 'PageDown') {
     e.preventDefault();
     goToScene(currentScene + 1);
@@ -551,7 +559,7 @@ function createRoulette({ container, itemsEl, items, side, onSelect }) {
   };
 }
 
-// Coffee Roulette
+// Coffee Roulette & Milk Picker
 const coffeeCardEl = document.getElementById('coffee-card');
 const coffeeNameEl = document.getElementById('coffee-name');
 const coffeeBadgeEl = document.getElementById('coffee-badge');
@@ -559,6 +567,62 @@ const coffeeVolumeEl = document.getElementById('coffee-volume');
 const coffeePriceEl = document.getElementById('coffee-price');
 const coffeeDescEl = document.getElementById('coffee-desc');
 const dessertPairingEl = document.getElementById('dessert-pairing');
+const milkPickerEl = document.getElementById('milk-picker');
+const milkChipsEl = document.getElementById('milk-chips');
+
+let activeMilkIdx = 0;
+
+function drinkUsesMilk(drink) {
+  return Boolean(drink?.ingredients?.some((i) => i.kind === 'milk' || i.kind === 'milkTall'));
+}
+
+function getDrinkWithMilk(drink) {
+  const milk = MILK_OPTIONS[activeMilkIdx] || MILK_OPTIONS[0];
+  if (!drinkUsesMilk(drink)) return drink;
+  return {
+    ...drink,
+    ingredients: drink.ingredients.map((ing) => (
+      ing.kind === 'milk' || ing.kind === 'milkTall'
+        ? { ...ing, name: milk.pill }
+        : ing
+    ))
+  };
+}
+
+function getEffectiveDrinkPrice(drink) {
+  const milk = MILK_OPTIONS[activeMilkIdx] || MILK_OPTIONS[0];
+  return drink.price + (drinkUsesMilk(drink) ? milk.extra : 0);
+}
+
+function syncMilkPickerUI(drink) {
+  const usesMilk = drinkUsesMilk(drink);
+  if (milkPickerEl) milkPickerEl.hidden = !usesMilk;
+  if (!milkChipsEl) return;
+  Array.from(milkChipsEl.children).forEach((btn, idx) => {
+    const active = idx === activeMilkIdx;
+    btn.classList.toggle('is-active', active);
+    btn.setAttribute('aria-checked', String(active));
+  });
+}
+
+if (milkChipsEl) {
+  MILK_OPTIONS.forEach((opt, idx) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'milk-chip';
+    btn.setAttribute('role', 'radio');
+    btn.textContent = opt.extra > 0 ? `${opt.label} +${opt.extra}₽` : opt.label;
+    btn.addEventListener('click', () => {
+      activeMilkIdx = idx;
+      const drink = DRINKS[activeDrinkIdx];
+      syncMilkPickerUI(drink);
+      if (coffeePriceEl) coffeePriceEl.textContent = `${getEffectiveDrinkPrice(drink)} ₽`;
+      coffee3D.updateIngredientName(['milk', 'milkTall'], opt.pill);
+    });
+    milkChipsEl.appendChild(btn);
+  });
+  syncMilkPickerUI(DRINKS[activeDrinkIdx]);
+}
 
 function swapCardText(cardEl, applyFn) {
   if (!cardEl || prefersReducedMotion) {
@@ -584,11 +648,12 @@ const coffeeRoulette = createRoulette({
       if (coffeeNameEl) coffeeNameEl.textContent = drink.name;
       if (coffeeBadgeEl) coffeeBadgeEl.textContent = drink.badge;
       if (coffeeVolumeEl) coffeeVolumeEl.textContent = drink.volume;
-      if (coffeePriceEl) coffeePriceEl.textContent = `${drink.price} ₽`;
+      if (coffeePriceEl) coffeePriceEl.textContent = `${getEffectiveDrinkPrice(drink)} ₽`;
       if (coffeeDescEl) coffeeDescEl.textContent = drink.desc;
       if (dessertPairingEl) dessertPairingEl.textContent = `Пара к: ${drink.name}`;
+      syncMilkPickerUI(drink);
     });
-    coffee3D.triggerDrinkSwitch(drink);
+    coffee3D.triggerDrinkSwitch(getDrinkWithMilk(drink));
     updateCateringPreview();
   }
 });
@@ -896,6 +961,197 @@ cateringCopyBtn?.addEventListener('click', async () => {
 });
 
 updateCateringPreview();
+
+// ==================== SCENE 4: ONLINE ORDER MODAL ====================
+const orderModal = document.getElementById('order-modal');
+const openOrderModalBtn = document.getElementById('open-order-modal');
+const orderModalCloseBtn = document.getElementById('order-modal-close');
+const orderDeliveryBtns = Array.from(document.querySelectorAll('.chip-btn[data-delivery]'));
+const orderDrinkSelect = document.getElementById('order-drink-select');
+const orderMilkWrap = document.getElementById('order-milk-wrap');
+const orderMilkSelect = document.getElementById('order-milk-select');
+const orderDrinkMinus = document.getElementById('order-drink-minus');
+const orderDrinkPlus = document.getElementById('order-drink-plus');
+const orderDrinkQtyEl = document.getElementById('order-drink-qty');
+const orderDessertSelect = document.getElementById('order-dessert-select');
+const orderDessertMinus = document.getElementById('order-dessert-minus');
+const orderDessertPlus = document.getElementById('order-dessert-plus');
+const orderDessertQtyEl = document.getElementById('order-dessert-qty');
+const orderAddressWrap = document.getElementById('order-address-wrap');
+const orderAddressInput = document.getElementById('order-address');
+const orderCommentInput = document.getElementById('order-comment');
+const orderTotalEl = document.getElementById('order-total');
+const orderPreviewEl = document.getElementById('order-preview');
+const orderTgBtn = document.getElementById('order-tg-btn');
+const orderCopyBtn = document.getElementById('order-copy-btn');
+
+let orderDeliveryMode = 'pickup';
+let orderDrinkQty = 1;
+let orderDessertQty = 1;
+let lastFocusBeforeOrderModal = null;
+
+if (orderDrinkSelect) {
+  DRINKS.forEach((d) => {
+    const opt = document.createElement('option');
+    opt.value = d.id;
+    opt.textContent = `${d.name} (${d.price} ₽)`;
+    orderDrinkSelect.appendChild(opt);
+  });
+}
+
+if (orderMilkSelect) {
+  MILK_OPTIONS.forEach((m) => {
+    const opt = document.createElement('option');
+    opt.value = m.id;
+    opt.textContent = m.extra > 0 ? `${m.label} (+${m.extra} ₽)` : m.label;
+    orderMilkSelect.appendChild(opt);
+  });
+}
+
+if (orderDessertSelect) {
+  const noneOpt = document.createElement('option');
+  noneOpt.value = 'none';
+  noneOpt.textContent = 'Без десерта';
+  orderDessertSelect.appendChild(noneOpt);
+  DESSERTS.forEach((d) => {
+    const opt = document.createElement('option');
+    opt.value = d.id;
+    opt.textContent = `${d.name} (${d.price} ₽)`;
+    orderDessertSelect.appendChild(opt);
+  });
+}
+
+function getOrderState() {
+  const drink = DRINKS.find((d) => d.id === orderDrinkSelect?.value) || DRINKS[0];
+  const usesMilk = drinkUsesMilk(drink);
+  const milk = usesMilk
+    ? (MILK_OPTIONS.find((m) => m.id === orderMilkSelect?.value) || MILK_OPTIONS[0])
+    : MILK_OPTIONS[0];
+  const dessert = orderDessertSelect?.value === 'none'
+    ? null
+    : (DESSERTS.find((d) => d.id === orderDessertSelect?.value) || DESSERTS[0]);
+  const drinkUnit = drink.price + (usesMilk ? milk.extra : 0);
+  const dessertUnit = dessert ? dessert.price : 0;
+  const total = drinkUnit * orderDrinkQty + dessertUnit * (dessert ? orderDessertQty : 0);
+  return { drink, usesMilk, milk, dessert, total };
+}
+
+function buildOrderMessage() {
+  const { drink, usesMilk, milk, dessert, total } = getOrderState();
+  const modeStr = orderDeliveryMode === 'pickup'
+    ? 'Самовывоз (Пушкина, 12)'
+    : `Доставка (${orderAddressInput?.value.trim() || 'уточнить адрес'})`;
+  const drinkStr = `${drink.name}${usesMilk ? ` (${milk.label.toLowerCase()} молоко)` : ''} × ${orderDrinkQty}`;
+  const dessertStr = dessert ? `, ${dessert.name} × ${orderDessertQty}` : '';
+  const comment = orderCommentInput?.value.trim();
+  const commentStr = comment ? ` Комментарий: ${comment}.` : '';
+  return `Здравствуйте! Онлайн-заказ: ${drinkStr}${dessertStr}. ${modeStr}. Итого: ${total} ₽.${commentStr}`;
+}
+
+function updateOrderPreview() {
+  const { usesMilk, dessert, total } = getOrderState();
+  if (orderMilkWrap) orderMilkWrap.hidden = !usesMilk;
+  if (orderAddressWrap) orderAddressWrap.hidden = orderDeliveryMode !== 'delivery';
+  if (orderDrinkQtyEl) orderDrinkQtyEl.textContent = String(orderDrinkQty);
+  if (orderDessertQtyEl) orderDessertQtyEl.textContent = dessert ? String(orderDessertQty) : '0';
+  if (orderDessertMinus) orderDessertMinus.disabled = !dessert || orderDessertQty <= 1;
+  if (orderDessertPlus) orderDessertPlus.disabled = !dessert;
+  if (orderDrinkMinus) orderDrinkMinus.disabled = orderDrinkQty <= 1;
+  if (orderTotalEl) orderTotalEl.textContent = `${total} ₽`;
+
+  const msg = buildOrderMessage();
+  if (orderPreviewEl) orderPreviewEl.textContent = `«${msg}»`;
+  if (orderTgBtn) {
+    orderTgBtn.href = `https://t.me/phant0mnight?text=${encodeURIComponent(msg)}`;
+  }
+}
+
+function openOrderModal() {
+  if (!orderModal) return;
+  lastFocusBeforeOrderModal = document.activeElement;
+  if (orderDrinkSelect) orderDrinkSelect.value = DRINKS[activeDrinkIdx].id;
+  if (orderMilkSelect) orderMilkSelect.value = (MILK_OPTIONS[activeMilkIdx] || MILK_OPTIONS[0]).id;
+  if (orderDessertSelect) orderDessertSelect.value = DESSERTS[activeDessertIdx].id;
+  orderDrinkQty = 1;
+  orderDessertQty = 1;
+  updateOrderPreview();
+  orderModal.hidden = false;
+  requestAnimationFrame(() => {
+    orderModal.classList.add('is-open');
+    orderModalCloseBtn?.focus();
+  });
+}
+
+function closeOrderModal() {
+  if (!orderModal || orderModal.hidden) return;
+  orderModal.classList.remove('is-open');
+  setTimeout(() => {
+    orderModal.hidden = true;
+    lastFocusBeforeOrderModal?.focus?.();
+  }, 200);
+}
+
+openOrderModalBtn?.addEventListener('click', openOrderModal);
+orderModalCloseBtn?.addEventListener('click', closeOrderModal);
+orderModal?.addEventListener('click', (e) => {
+  if (e.target === orderModal) closeOrderModal();
+});
+document.addEventListener('keydown', (e) => {
+  if (orderModal && !orderModal.hidden && e.key === 'Escape') closeOrderModal();
+});
+
+orderDeliveryBtns.forEach((btn) => {
+  btn.addEventListener('click', () => {
+    orderDeliveryMode = btn.dataset.delivery || 'pickup';
+    orderDeliveryBtns.forEach((b) => {
+      const active = b === btn;
+      b.classList.toggle('active', active);
+      b.setAttribute('aria-pressed', String(active));
+    });
+    updateOrderPreview();
+  });
+});
+
+orderDrinkSelect?.addEventListener('change', updateOrderPreview);
+orderMilkSelect?.addEventListener('change', updateOrderPreview);
+orderDessertSelect?.addEventListener('change', updateOrderPreview);
+orderAddressInput?.addEventListener('input', updateOrderPreview);
+orderCommentInput?.addEventListener('input', updateOrderPreview);
+
+orderDrinkMinus?.addEventListener('click', () => {
+  if (orderDrinkQty > 1) {
+    orderDrinkQty -= 1;
+    updateOrderPreview();
+  }
+});
+orderDrinkPlus?.addEventListener('click', () => {
+  if (orderDrinkQty < 12) {
+    orderDrinkQty += 1;
+    updateOrderPreview();
+  }
+});
+orderDessertMinus?.addEventListener('click', () => {
+  if (orderDessertQty > 1) {
+    orderDessertQty -= 1;
+    updateOrderPreview();
+  }
+});
+orderDessertPlus?.addEventListener('click', () => {
+  if (orderDessertQty < 12) {
+    orderDessertQty += 1;
+    updateOrderPreview();
+  }
+});
+
+orderCopyBtn?.addEventListener('click', async () => {
+  const msg = buildOrderMessage();
+  try {
+    await navigator.clipboard.writeText(msg);
+    showToast('Заказ скопирован');
+  } catch {
+    showToast('Скопируйте текст заказа из поля выше');
+  }
+});
 
 // Support ?scene=N for direct linking / QA verification
 const params = new URLSearchParams(window.location.search);
