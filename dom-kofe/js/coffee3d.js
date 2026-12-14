@@ -220,16 +220,24 @@ export function createCoffee3D({ canvas, labelsContainer, prefersReducedMotion }
       g.ellipse(502, 238, 34, 22, -0.3, 0, Math.PI * 2);
       g.fill();
     } else if (style === 'espresso') {
-      // Pure Black Espresso Shot (no tiger stripes or brown crema ring)
+      // Freshly pulled rich dark-roast espresso with subtle warm rim against white porcelain
       const grad = g.createRadialGradient(512, 512, 30, 512, 512, 512);
-      grad.addColorStop(0, '#0c0806');
-      grad.addColorStop(0.65, '#080504');
-      grad.addColorStop(1, '#050302');
+      grad.addColorStop(0, '#1b0b04');
+      grad.addColorStop(0.62, '#281106');
+      grad.addColorStop(0.88, '#3c1b0a');
+      grad.addColorStop(0.97, '#4c240f');
+      grad.addColorStop(1, '#2b1207');
       g.fillStyle = grad;
       g.fillRect(0, 0, 1024, 1024);
     } else if (style === 'americano') {
-      // Uniform Solid Dark Americano (single tone, no amber rim ring)
-      g.fillStyle = '#241107';
+      // Freshly brewed deep black Americano with warm amber-brown meniscus at porcelain edge
+      const grad = g.createRadialGradient(512, 512, 30, 512, 512, 512);
+      grad.addColorStop(0, '#1c0b04');
+      grad.addColorStop(0.72, '#291207');
+      grad.addColorStop(0.90, '#3d1c0b');
+      grad.addColorStop(0.97, '#5c2d13');
+      grad.addColorStop(1, '#381809');
+      g.fillStyle = grad;
       g.fillRect(0, 0, 1024, 1024);
     } else if (style === 'tulip') {
       // Flat White: Tight 3-Tier Stacked Tulip on Rich Dark Velvety Espresso
@@ -479,9 +487,9 @@ export function createCoffee3D({ canvas, labelsContainer, prefersReducedMotion }
 
   const liquidMat = new THREE.MeshPhysicalMaterial({
     map: getLiquidTexture('hero'),
-    roughness: 0.30,
-    clearcoat: 0.18,
-    clearcoatRoughness: 0.25,
+    roughness: 0.22,
+    clearcoat: 0.34,
+    clearcoatRoughness: 0.18,
     envMapIntensity: 0.16,
     transparent: true,
     opacity: 1
@@ -492,9 +500,9 @@ export function createCoffee3D({ canvas, labelsContainer, prefersReducedMotion }
 
   const liquidNextMat = new THREE.MeshPhysicalMaterial({
     map: getLiquidTexture('rosetta'),
-    roughness: 0.30,
-    clearcoat: 0.18,
-    clearcoatRoughness: 0.25,
+    roughness: 0.22,
+    clearcoat: 0.34,
+    clearcoatRoughness: 0.18,
     envMapIntensity: 0.16,
     transparent: true,
     opacity: 0,
@@ -1452,9 +1460,9 @@ export function createCoffee3D({ canvas, labelsContainer, prefersReducedMotion }
     return g;
   }
 
-  // Dessert 3: Realistic Laminated Butter Croissant (smooth baked golden crust, NO wood stripes!)
-  function createCroissantBakedTexture() {
-    const size = 1024;
+  // Dessert 3: Realistic Laminated Butter Croissant (soft baked pastry dough, ZERO wood grain!)
+  function createCroissantDoughTexture() {
+    const size = 512;
     const colC = document.createElement('canvas');
     colC.width = colC.height = size;
     const cg = colC.getContext('2d');
@@ -1463,82 +1471,126 @@ export function createCoffee3D({ canvas, labelsContainer, prefersReducedMotion }
     bumpC.width = bumpC.height = size;
     const bg = bumpC.getContext('2d');
 
-    // Warm smooth golden-honey baked crust base
-    const grad = cg.createRadialGradient(size * 0.5, size * 0.45, 60, size * 0.5, size * 0.5, size * 0.65);
-    grad.addColorStop(0, '#cf7d2e');
-    grad.addColorStop(0.55, '#bd6a20');
-    grad.addColorStop(1, '#8c4514');
-    cg.fillStyle = grad;
+    // Light warm buttery golden-dough base (vertex colors provide oven-browning gradient)
+    cg.fillStyle = '#f5dca6';
     cg.fillRect(0, 0, size, size);
 
     bg.fillStyle = '#808080';
     bg.fillRect(0, 0, size, size);
 
-    // Soft mottled artisanal oven-blister patches & butter highlights (non-linear -> NOT wooden!)
-    for (let i = 0; i < 650; i++) {
+    // Fine isotropic floury/doughy mottling (NO dark brown ellipses, NO stripes!)
+    for (let i = 0; i < 420; i++) {
       const x = Math.random() * size;
       const y = Math.random() * size;
-      const rx = 8 + Math.random() * 28;
-      const ry = 5 + Math.random() * 18;
-      const ang = Math.random() * Math.PI;
-      const isDark = Math.random() > 0.45;
-      cg.fillStyle = isDark
-        ? `rgba(112, 48, 12, ${(0.06 + Math.random() * 0.14).toFixed(2)})`
-        : `rgba(244, 188, 102, ${(0.07 + Math.random() * 0.16).toFixed(2)})`;
-      cg.beginPath();
-      cg.ellipse(x, y, rx, ry, ang, 0, Math.PI * 2);
-      cg.fill();
-
-      bg.fillStyle = isDark ? 'rgba(60,60,60,0.22)' : 'rgba(220,220,220,0.22)';
-      bg.beginPath();
-      bg.ellipse(x, y, rx, ry, ang, 0, Math.PI * 2);
-      bg.fill();
-    }
-
-    // Crisp micro-crumb blisters
-    for (let i = 0; i < 2200; i++) {
-      const x = Math.random() * size;
-      const y = Math.random() * size;
-      const r = 1 + Math.random() * 2.2;
-      cg.fillStyle = Math.random() > 0.4
-        ? `rgba(128, 56, 15, ${(0.08 + Math.random() * 0.16).toFixed(2)})`
-        : `rgba(255, 212, 138, ${(0.08 + Math.random() * 0.14).toFixed(2)})`;
+      const r = 4 + Math.random() * 14;
+      const isWarm = Math.random() > 0.45;
+      cg.fillStyle = isWarm
+        ? `rgba(224, 174, 96, ${(0.05 + Math.random() * 0.05).toFixed(3)})`
+        : `rgba(255, 240, 204, ${(0.06 + Math.random() * 0.06).toFixed(3)})`;
       cg.beginPath();
       cg.arc(x, y, r, 0, Math.PI * 2);
       cg.fill();
+
+      bg.fillStyle = isWarm ? 'rgba(95,95,95,0.14)' : 'rgba(165,165,165,0.14)';
+      bg.beginPath();
+      bg.arc(x, y, r * 0.8, 0, Math.PI * 2);
+      bg.fill();
+    }
+
+    // Tiny flaky pastry micro-pores & crumbs
+    for (let i = 0; i < 1800; i++) {
+      const x = Math.random() * size;
+      const y = Math.random() * size;
+      const r = 0.8 + Math.random() * 1.2;
+      cg.fillStyle = Math.random() > 0.5
+        ? `rgba(212, 152, 74, ${(0.07 + Math.random() * 0.08).toFixed(3)})`
+        : `rgba(255, 246, 222, ${(0.08 + Math.random() * 0.08).toFixed(3)})`;
+      cg.beginPath();
+      cg.arc(x, y, r, 0, Math.PI * 2);
+      cg.fill();
+
+      bg.fillStyle = Math.random() > 0.5 ? 'rgba(75,75,75,0.16)' : 'rgba(185,185,185,0.16)';
+      bg.beginPath();
+      bg.arc(x, y, r, 0, Math.PI * 2);
+      bg.fill();
     }
 
     const map = new THREE.CanvasTexture(colC);
     map.colorSpace = THREE.SRGBColorSpace;
+    map.wrapS = map.wrapT = THREE.RepeatWrapping;
+
     const bumpMap = new THREE.CanvasTexture(bumpC);
+    bumpMap.wrapS = bumpMap.wrapT = THREE.RepeatWrapping;
     return { map, bumpMap };
   }
 
-  const croissantTex = createCroissantBakedTexture();
+  const croissantTex = createCroissantDoughTexture();
   const croissantCrustMat = new THREE.MeshPhysicalMaterial({
+    vertexColors: true,
     map: croissantTex.map,
     bumpMap: croissantTex.bumpMap,
-    bumpScale: 0.018,
-    roughness: 0.48,
-    metalness: 0.01,
-    clearcoat: 0.28,
-    clearcoatRoughness: 0.34,
-    envMapIntensity: 0.9
+    bumpScale: 0.007,
+    roughness: 0.66,
+    metalness: 0.0,
+    clearcoat: 0.08,
+    clearcoatRoughness: 0.52,
+    envMapIntensity: 0.55
   });
 
-  function ensurePlanarUVs(geo) {
+  function applyCroissantDoughMapping(geo) {
     if (!geo.attributes.position) return;
+    if (!geo.attributes.normal) geo.computeVertexNormals();
     geo.computeBoundingBox();
     const bb = geo.boundingBox;
     const spanX = (bb.max.x - bb.min.x) || 1;
+    const spanY = (bb.max.y - bb.min.y) || 1;
     const spanZ = (bb.max.z - bb.min.z) || 1;
+    const maxSpan = Math.max(spanX, spanY, spanZ) || 1;
+    const uvScale = 1.6 / maxSpan;
+
     const pos = geo.attributes.position;
+    const norm = geo.attributes.normal;
     const uvs = new Float32Array(pos.count * 2);
+    const colors = new Float32Array(pos.count * 3);
+    const cPaleDough = new THREE.Color(0xf6d696);
+    const cGoldenCrust = new THREE.Color(0xd17d2c);
+    const cTmp = new THREE.Color();
+
     for (let i = 0; i < pos.count; i++) {
-      uvs[i * 2] = ((pos.getX(i) - bb.min.x) / spanX) * 1.25;
-      uvs[i * 2 + 1] = ((pos.getZ(i) - bb.min.z) / spanZ) * 1.25;
+      const vx = pos.getX(i);
+      const vy = pos.getY(i);
+      const vz = pos.getZ(i);
+      const nx = norm.getX(i);
+      const ny = norm.getY(i);
+      const nz = norm.getZ(i);
+      const ax = Math.abs(nx);
+      const ay = Math.abs(ny);
+      const az = Math.abs(nz);
+
+      // Zero-stretch triplanar/box UV projection
+      if (ay >= ax && ay >= az) {
+        uvs[i * 2] = (vx - bb.min.x) * uvScale;
+        uvs[i * 2 + 1] = (vz - bb.min.z) * uvScale;
+      } else if (ax >= ay && ax >= az) {
+        uvs[i * 2] = (vz - bb.min.z) * uvScale;
+        uvs[i * 2 + 1] = (vy - bb.min.y) * uvScale;
+      } else {
+        uvs[i * 2] = (vx - bb.min.x) * uvScale;
+        uvs[i * 2 + 1] = (vy - bb.min.y) * uvScale;
+      }
+
+      // Natural 3D oven-browning gradient (pale buttery folds -> golden-honey baked ridges)
+      const yNorm = (vy - bb.min.y) / spanY;
+      const up = Math.max(0, ny);
+      const wave = Math.sin(vx * 12) * Math.cos(vz * 12) * 0.06;
+      const toast = Math.max(0, Math.min(1, yNorm * 0.65 + up * 0.45 + wave));
+      cTmp.copy(cPaleDough).lerp(cGoldenCrust, toast);
+      colors[i * 3] = cTmp.r;
+      colors[i * 3 + 1] = cTmp.g;
+      colors[i * 3 + 2] = cTmp.b;
     }
     geo.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
+    geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
   }
 
   function createRealisticCroissant() {
@@ -1569,6 +1621,7 @@ export function createCoffee3D({ canvas, labelsContainer, prefersReducedMotion }
         pos.setXYZ(v, vx, vy, vz);
       }
       geo.computeVertexNormals();
+      applyCroissantDoughMapping(geo);
 
       const segMesh = new THREE.Mesh(geo, crustMat);
       // Position along curved crescent arc & tilt slightly outward
@@ -1581,9 +1634,9 @@ export function createCoffee3D({ canvas, labelsContainer, prefersReducedMotion }
       g.add(segMesh);
     }
 
-    // Center slightly & scale up generously on plate as immediate placeholder
-    g.scale.setScalar(1.22);
-    g.position.set(0, -0.440 * (1 - 1.22), -0.02);
+    // Scale down cleanly to fit comfortably inside porcelain plate rim
+    g.scale.setScalar(0.90);
+    g.position.set(0, -0.440 * (1 - 0.90), -0.02);
     return g;
   }
 
@@ -1593,7 +1646,7 @@ export function createCoffee3D({ canvas, labelsContainer, prefersReducedMotion }
     croissant: createRealisticCroissant()
   };
 
-  // Load restored sculptural croissant.glb shape + apply new realistic baked-crust texture & larger scale
+  // Load restored sculptural croissant.glb shape + apply realistic baked pastry dough & smaller scale
   const gltfLoader = new GLTFLoader();
   gltfLoader.load(
     './models/croissant.glb',
@@ -1601,7 +1654,7 @@ export function createCoffee3D({ canvas, labelsContainer, prefersReducedMotion }
       const root = gltf.scene;
       root.traverse((o) => {
         if (o.isMesh) {
-          ensurePlanarUVs(o.geometry);
+          applyCroissantDoughMapping(o.geometry);
           o.material = croissantCrustMat;
         }
       });
@@ -1611,7 +1664,7 @@ export function createCoffee3D({ canvas, labelsContainer, prefersReducedMotion }
       box.getSize(sizeVec);
       box.getCenter(centerVec);
       const maxDim = Math.max(sizeVec.x, sizeVec.y, sizeVec.z) || 1;
-      const targetSize = 2.38; // larger presence inside plate rim (r=1.55)
+      const targetSize = 1.62; // comfortable, well-proportioned size inside plate rim (r=1.55)
       const s = targetSize / maxDim;
 
       const wrapper = new THREE.Group();
