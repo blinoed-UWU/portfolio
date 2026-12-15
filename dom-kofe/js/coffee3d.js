@@ -1919,6 +1919,8 @@ export function createCoffee3D({ canvas, labelsContainer, prefersReducedMotion }
     let spoonInCup = false;
     let spoonTipX = 0;
     let spoonTipZ = 0;
+    let spoonVelX = 0;
+    let spoonVelZ = 0;
 
     if (stirActive) {
       stirElapsed += dt;
@@ -1944,6 +1946,9 @@ export function createCoffee3D({ canvas, labelsContainer, prefersReducedMotion }
         spoonInCup = true;
         spoonTipX = sx;
         spoonTipZ = sz;
+        const spoonLen = Math.hypot(sx, sz) || 1;
+        spoonVelX = -sz / spoonLen;
+        spoonVelZ = sx / spoonLen;
 
         spoonGroup.visible = true;
         spoonMat.opacity = 1;
@@ -2015,23 +2020,28 @@ export function createCoffee3D({ canvas, labelsContainer, prefersReducedMotion }
         m.vx += Math.sin(t * 0.72 + m.phase) * 0.065 * dt;
         m.vz += Math.cos(t * 0.64 + m.phase * 1.3) * 0.065 * dt;
 
-        // Tangential vortex swirl when liquid is being stirred
+        // Tangential vortex swirl matching the spoon's (-z, +x) clockwise orbit
         if (liquidVortexSpeed > 0.04) {
           const dist = Math.hypot(m.x, m.z) + 0.04;
-          const swirlFactor = liquidVortexSpeed * 0.68;
-          m.vx += (m.z / dist) * swirlFactor * dt;
-          m.vz += (-m.x / dist) * swirlFactor * dt;
+          const swirlFactor = liquidVortexSpeed * 1.15;
+          m.vx += (-m.z / dist) * swirlFactor * dt;
+          m.vz += (m.x / dist) * swirlFactor * dt;
         }
 
-        // Direct radial push from moving teaspoon tip
+        // Direct radial separation + forward wake drag from moving teaspoon tip
         if (spoonInCup) {
           const dxS = m.x - spoonTipX;
           const dzS = m.z - spoonTipZ;
           const dS = Math.hypot(dxS, dzS);
-          if (dS < 0.24 && dS > 0.001) {
-            const push = ((0.24 - dS) / 0.24) * 3.8 * dt;
-            m.vx += (dxS / dS) * push;
-            m.vz += (dzS / dS) * push;
+          if (dS < 0.32) {
+            const wake = ((0.32 - dS) / 0.32) * 3.4 * dt;
+            m.vx += spoonVelX * wake;
+            m.vz += spoonVelZ * wake;
+            if (dS < 0.22 && dS > 0.001) {
+              const push = ((0.22 - dS) / 0.22) * 3.2 * dt;
+              m.vx += (dxS / dS) * push;
+              m.vz += (dzS / dS) * push;
+            }
           }
         }
 
@@ -2086,7 +2096,7 @@ export function createCoffee3D({ canvas, labelsContainer, prefersReducedMotion }
           m.baseY + Math.sin(t * 1.65 + m.phase) * (0.007 + stirLift),
           m.z
         );
-        m.spinY += (0.16 + liquidVortexSpeed * 0.55) * dt;
+        m.spinY -= (0.16 + liquidVortexSpeed * 0.65) * dt;
         m.mesh.rotation.set(
           m.tiltX + Math.sin(t * 1.4 + m.phase) * (0.08 + stirLift * 5),
           m.spinY,
