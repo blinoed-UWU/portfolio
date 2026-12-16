@@ -1,5 +1,5 @@
-import { createCoffee3D } from './coffee3d.js';
-import { createSymbolsBg } from './symbols-bg.js';
+import { createCoffee3D } from './coffee3d.js?v=20261216b';
+import { createSymbolsBg } from './symbols-bg.js?v=20261216b';
 
 const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -229,6 +229,7 @@ let activeDessertIdx = 0;
 
 const backdropEl = document.getElementById('backdrop-layer');
 const sheetStackEl = document.getElementById('sheet-stack');
+const sceneDotsNavEl = document.getElementById('scene-dots');
 const sceneEls = Array.from({ length: TOTAL_SCENES }, (_, i) => document.getElementById(`scene-${i}`));
 const dotEls = Array.from(document.querySelectorAll('.scene-dot'));
 const heroTitleWrap = document.getElementById('hero-title-wrap');
@@ -239,9 +240,11 @@ requestAnimationFrame(() => {
 });
 
 function updateSceneUI(next, prev) {
-  // Backdrop state
-  backdropEl?.classList.toggle('is-warm', next === 1 || next === 2);
+  // Backdrop & adaptive top nav state
+  const isWarmScene = next === 1 || next === 2;
+  backdropEl?.classList.toggle('is-warm', isWarmScene);
   backdropEl?.classList.toggle('is-sweet', next === 2);
+  sceneDotsNavEl?.classList.toggle('is-warm', isWarmScene);
 
   // Sheet stack pointer-events
   if (sheetStackEl) {
@@ -312,7 +315,7 @@ function goToScene(targetIdx) {
   currentScene = clamped;
   isTransitioning = true;
 
-  coffee3D.setScene(clamped, prev, DRINKS[activeDrinkIdx]);
+  coffee3D.setScene(clamped, prev, getDrinkWithMilk(DRINKS[activeDrinkIdx]));
   updateSceneUI(clamped, prev);
 
   setTimeout(() => {
@@ -332,6 +335,7 @@ document.getElementById('back-to-start')?.addEventListener('click', () => goToSc
 
 // Wheel / Touch / Keyboard Navigation
 let wheelLockUntil = 0;
+let lastWheelPacketAt = 0;
 window.addEventListener('wheel', (e) => {
   // Ignore wheel if inside modal or over roulette
   if (!reviewModal.hidden || !orderModal.hidden) return;
@@ -345,8 +349,13 @@ window.addEventListener('wheel', (e) => {
   }
 
   const now = performance.now();
-  if (now < wheelLockUntil || Math.abs(e.deltaY) < 18) return;
-  wheelLockUntil = now + 720;
+  const gapSincePacket = now - lastWheelPacketAt;
+  lastWheelPacketAt = now;
+
+  if (isTransitioning || now < wheelLockUntil || Math.abs(e.deltaY) < 18) return;
+  // Prevent a continuous trackpad inertia tail from firing a second transition right after lock expires
+  if (gapSincePacket < 140 && now < wheelLockUntil + 320) return;
+  wheelLockUntil = now + 860;
 
   if (e.deltaY > 0) goToScene(currentScene + 1);
   else goToScene(currentScene - 1);
@@ -355,14 +364,14 @@ window.addEventListener('wheel', (e) => {
 let touchStartY = 0;
 let touchStartX = 0;
 window.addEventListener('touchstart', (e) => {
-  if (e.target.closest('.roulette-dock') || e.target.closest('.guests-range')) return;
+  if (e.target.closest('.roulette-dock, .guests-range, .milk-chips, .mobile-reviews-rail')) return;
   touchStartY = e.changedTouches[0]?.clientY || 0;
   touchStartX = e.changedTouches[0]?.clientX || 0;
 }, { passive: true });
 
 window.addEventListener('touchend', (e) => {
   if (!reviewModal.hidden || !orderModal.hidden) return;
-  if (e.target.closest('.roulette-dock') || e.target.closest('.guests-range')) return;
+  if (e.target.closest('.roulette-dock, .guests-range, .milk-chips, .mobile-reviews-rail')) return;
   const dy = (e.changedTouches[0]?.clientY || 0) - touchStartY;
   const dx = (e.changedTouches[0]?.clientX || 0) - touchStartX;
   if (Math.abs(dy) < 48 || Math.abs(dy) < Math.abs(dx)) return;
@@ -605,19 +614,29 @@ function syncMilkPickerUI(drink) {
   });
 }
 
+const dessertPairTotalEl = document.getElementById('dessert-pair-total');
+
+function updatePairTotalDisplay() {
+  if (!dessertPairTotalEl) return;
+  const drinkPrice = getEffectiveDrinkPrice(DRINKS[activeDrinkIdx]);
+  const dessertPrice = DESSERTS[activeDessertIdx]?.price || 0;
+  dessertPairTotalEl.textContent = `Пара: ${drinkPrice + dessertPrice} ₽`;
+}
+
 if (milkChipsEl) {
   MILK_OPTIONS.forEach((opt, idx) => {
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'milk-chip';
     btn.setAttribute('role', 'radio');
-    btn.textContent = opt.extra > 0 ? `${opt.label} +${opt.extra}₽` : opt.label;
+    btn.textContent = opt.extra > 0 ? `${opt.label} +${opt.extra} ₽` : opt.label;
     btn.addEventListener('click', () => {
       activeMilkIdx = idx;
       const drink = DRINKS[activeDrinkIdx];
       syncMilkPickerUI(drink);
       if (coffeePriceEl) coffeePriceEl.textContent = `${getEffectiveDrinkPrice(drink)} ₽`;
       coffee3D.updateIngredientName(['milk', 'milkTall'], opt.pill);
+      updatePairTotalDisplay();
     });
     milkChipsEl.appendChild(btn);
   });
@@ -652,6 +671,7 @@ const coffeeRoulette = createRoulette({
       if (coffeeDescEl) coffeeDescEl.textContent = drink.desc;
       if (dessertPairingEl) dessertPairingEl.textContent = `Пара к: ${drink.name}`;
       syncMilkPickerUI(drink);
+      updatePairTotalDisplay();
     });
     coffee3D.triggerDrinkSwitch(getDrinkWithMilk(drink));
     updateCateringPreview();
@@ -681,11 +701,13 @@ const dessertRoulette = createRoulette({
       if (dessertSugarEl) dessertSugarEl.textContent = dessert.sugar;
       if (dessertWeightEl) dessertWeightEl.textContent = dessert.weight;
       if (dessertKcalEl) dessertKcalEl.textContent = dessert.kcal;
+      updatePairTotalDisplay();
     });
     coffee3D.setDessert(dessert.id);
     updateCateringPreview();
   }
 });
+updatePairTotalDisplay();
 
 document.querySelector('[data-roulette-prev="coffee"]')?.addEventListener('click', () => coffeeRoulette.step(-1));
 document.querySelector('[data-roulette-next="coffee"]')?.addEventListener('click', () => coffeeRoulette.step(1));
@@ -721,32 +743,43 @@ cornerTabs.forEach((tab) => {
   });
 });
 
-// Floating Reviews in Background of Scene 3
+// Floating Reviews in Background of Scene 3 (Desktop >= 1120px) + Mobile/Tablet Snap Rail
 const floatingContainer = document.getElementById('floating-reviews');
+const mobileReviewsRail = document.getElementById('mobile-reviews-rail');
 const reviewCards = [];
 const anchors = [
-  { rx: 0.02, ry: 0.14 },
-  { rx: 0.96, ry: 0.14 },
-  { rx: 0.02, ry: 0.44 },
-  { rx: 0.96, ry: 0.44 },
-  { rx: 0.03, ry: 0.74 },
-  { rx: 0.95, ry: 0.74 }
+  { side: 'left', ry: 0.14 },
+  { side: 'right', ry: 0.14 },
+  { side: 'left', ry: 0.46 },
+  { side: 'right', ry: 0.46 },
+  { side: 'left', ry: 0.77 },
+  { side: 'right', ry: 0.77 }
 ];
 
 REVIEWS.forEach((rev, idx) => {
-  const btn = document.createElement('button');
-  btn.type = 'button';
-  btn.className = 'review-float';
-  btn.setAttribute('aria-label', `Отзыв от ${rev.author}. Нажмите, чтобы прочитать полностью`);
-  btn.innerHTML = `
+  const cardMarkup = `
     <p class="review-float-text">«${rev.quote}»</p>
     <div class="review-float-meta">
       <span class="review-float-author">${rev.author}</span>
       <span>${rev.order}</span>
     </div>
   `;
+
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'review-float';
+  btn.setAttribute('aria-label', `Отзыв от ${rev.author}. Нажмите, чтобы прочитать полностью`);
+  btn.innerHTML = cardMarkup;
   btn.addEventListener('click', () => openReviewModal(idx));
   floatingContainer?.appendChild(btn);
+
+  const mBtn = document.createElement('button');
+  mBtn.type = 'button';
+  mBtn.className = 'mobile-review-card';
+  mBtn.setAttribute('aria-label', `Отзыв от ${rev.author}. Нажмите, чтобы прочитать полностью`);
+  mBtn.innerHTML = cardMarkup;
+  mBtn.addEventListener('click', () => openReviewModal(idx));
+  mobileReviewsRail?.appendChild(mBtn);
 
   reviewCards.push({
     el: btn,
@@ -761,19 +794,29 @@ REVIEWS.forEach((rev, idx) => {
 
 function animateFloatingReviews(now) {
   requestAnimationFrame(animateFloatingReviews);
-  if (currentScene !== 3 || !floatingContainer) return;
+  if (currentScene !== 3 || !floatingContainer || window.innerWidth < 1120) return;
 
   const w = window.innerWidth;
   const h = window.innerHeight;
   const t = now * 0.00055;
+  const cardW = 248;
+  const centerHalf = 316; // half of 600px .corners-stage + 16px safety buffer
+  const leftZoneMax = Math.max(20, (w * 0.5) - centerHalf - cardW);
+  const rightZoneMin = Math.min(w - cardW - 20, (w * 0.5) + centerHalf);
 
   reviewCards.forEach((c, idx) => {
-    const baseX = c.anchor.rx * Math.max(300, w - 260);
-    const baseY = c.anchor.ry * Math.max(300, h - 140);
-    const dx = prefersReducedMotion || c.paused ? 0 : Math.sin(t + c.phase) * 18;
-    const dy = prefersReducedMotion || c.paused ? 0 : Math.cos(t * 0.85 + c.phase) * 14;
-    const tilt = prefersReducedMotion || c.paused ? 0 : Math.sin(t * 0.6 + idx) * 1.6;
-    c.el.style.transform = `translate3d(${Math.round(baseX + dx)}px, ${Math.round(baseY + dy)}px, 0) rotate(${tilt.toFixed(2)}deg)`;
+    const baseX = c.anchor.side === 'left'
+      ? Math.min(leftZoneMax, 24 + (idx % 3) * 10)
+      : Math.max(rightZoneMin, w - cardW - 24 - (idx % 3) * 10);
+    const baseY = Math.max(58, Math.min(h - 132, c.anchor.ry * (h - 110)));
+    const dx = prefersReducedMotion || c.paused ? 0 : Math.sin(t + c.phase) * 12;
+    const dy = prefersReducedMotion || c.paused ? 0 : Math.cos(t * 0.85 + c.phase) * 11;
+    const clampedX = c.anchor.side === 'left'
+      ? Math.max(14, Math.min(leftZoneMax, baseX + dx))
+      : Math.max(rightZoneMin, Math.min(w - cardW - 14, baseX + dx));
+    const clampedY = Math.max(54, Math.min(h - 124, baseY + dy));
+    const tilt = prefersReducedMotion || c.paused ? 0 : Math.sin(t * 0.6 + idx) * 1.4;
+    c.el.style.transform = `translate3d(${Math.round(clampedX)}px, ${Math.round(clampedY)}px, 0) rotate(${tilt.toFixed(2)}deg)`;
   });
 }
 requestAnimationFrame(animateFloatingReviews);
@@ -1066,12 +1109,14 @@ function updateOrderPreview() {
   }
 }
 
-function openOrderModal() {
+function openOrderModal(mode = 'pair') {
   if (!orderModal) return;
   lastFocusBeforeOrderModal = document.activeElement;
   if (orderDrinkSelect) orderDrinkSelect.value = DRINKS[activeDrinkIdx].id;
   if (orderMilkSelect) orderMilkSelect.value = (MILK_OPTIONS[activeMilkIdx] || MILK_OPTIONS[0]).id;
-  if (orderDessertSelect) orderDessertSelect.value = DESSERTS[activeDessertIdx].id;
+  if (orderDessertSelect) {
+    orderDessertSelect.value = mode === 'drink' ? 'none' : DESSERTS[activeDessertIdx].id;
+  }
   orderDrinkQty = 1;
   orderDessertQty = 1;
   updateOrderPreview();
@@ -1091,7 +1136,12 @@ function closeOrderModal() {
   }, 200);
 }
 
-openOrderModalBtn?.addEventListener('click', openOrderModal);
+openOrderModalBtn?.addEventListener('click', () => openOrderModal('pair'));
+document.querySelectorAll('[data-quick-order]').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    openOrderModal(btn.dataset.quickOrder === 'drink' ? 'drink' : 'pair');
+  });
+});
 orderModalCloseBtn?.addEventListener('click', closeOrderModal);
 orderModal?.addEventListener('click', (e) => {
   if (e.target === orderModal) closeOrderModal();
