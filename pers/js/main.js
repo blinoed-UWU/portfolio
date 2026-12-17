@@ -107,7 +107,7 @@
   const heroSlotChips = Array.from(document.querySelectorAll("[data-slot]"));
   const modalSlotChips = Array.from(document.querySelectorAll("[data-modal-slot]"));
   const quickPickBtns = Array.from(document.querySelectorAll("[data-quick-service]"));
-  const hallSlots = Array.from(document.querySelectorAll(".hall-slot"));
+  const galleryItems = Array.from(document.querySelectorAll(".gallery-item"));
 
   const liveStatusEl = document.getElementById("live-status");
   const visitTray = document.getElementById("visit-tray");
@@ -120,8 +120,14 @@
   const bookFlagshipBtn = document.getElementById("book-flagship-btn");
   const toggleFlagshipBtn = document.getElementById("toggle-flagship-calc");
 
-  const hallPreviewTitle = document.getElementById("hall-preview-title");
-  const hallPreviewText = document.getElementById("hall-preview-text");
+  const lightbox = document.getElementById("photo-lightbox");
+  const lightboxStage = document.getElementById("lightbox-stage");
+  const lightboxImg = document.getElementById("lightbox-img");
+  const lightboxCaption = document.getElementById("lightbox-caption");
+  const lightboxCounter = document.getElementById("lightbox-counter");
+  const lightboxCloseBtn = document.getElementById("lightbox-close-btn");
+  const lightboxPrevBtn = document.getElementById("lightbox-prev");
+  const lightboxNextBtn = document.getElementById("lightbox-next");
   const copyAddrBtn = document.getElementById("copy-addr-btn");
 
   const modal = document.getElementById("yclients-modal");
@@ -367,18 +373,74 @@
     });
   });
 
-  /* ---------- 5. Hall Photo Slots ---------- */
-  hallSlots.forEach((slot) => {
-    slot.addEventListener("click", () => {
-      hallSlots.forEach((s) => {
-        const active = s === slot;
-        s.classList.toggle("is-active", active);
-        s.setAttribute("aria-pressed", String(active));
-      });
-      if (hallPreviewTitle) hallPreviewTitle.textContent = slot.dataset.slotTitle || "";
-      if (hallPreviewText) hallPreviewText.textContent = slot.dataset.slotDetail || "";
+  /* ---------- 5. Real Photo Gallery & Fullscreen Lightbox ---------- */
+  let lightboxIndex = 0;
+  let lastLightboxTrigger = null;
+  let touchStartX = null;
+
+  function renderLightboxPhoto() {
+    const item = galleryItems[lightboxIndex];
+    if (!item || !lightboxImg) return;
+    lightboxImg.src = item.dataset.full || "";
+    const thumbImg = item.querySelector("img");
+    lightboxImg.alt = thumbImg ? thumbImg.alt : "";
+    if (lightboxCaption) lightboxCaption.textContent = item.dataset.caption || "";
+    if (lightboxCounter) lightboxCounter.textContent = `${lightboxIndex + 1} / ${galleryItems.length}`;
+  }
+
+  function openLightbox(index, triggerEl) {
+    if (!lightbox || galleryItems.length === 0) return;
+    closeMobileNav();
+    lightboxIndex = (index + galleryItems.length) % galleryItems.length;
+    lastLightboxTrigger = triggerEl || document.activeElement;
+    renderLightboxPhoto();
+    lightbox.hidden = false;
+    document.body.classList.add("modal-open");
+    if (lightboxCloseBtn) lightboxCloseBtn.focus();
+  }
+
+  function closeLightbox() {
+    if (!lightbox || lightbox.hidden) return;
+    lightbox.hidden = true;
+    document.body.classList.remove("modal-open");
+    if (lastLightboxTrigger && typeof lastLightboxTrigger.focus === "function") {
+      lastLightboxTrigger.focus();
+    }
+  }
+
+  function stepLightbox(delta) {
+    if (galleryItems.length === 0) return;
+    lightboxIndex = (lightboxIndex + delta + galleryItems.length) % galleryItems.length;
+    renderLightboxPhoto();
+  }
+
+  galleryItems.forEach((item, idx) => {
+    item.addEventListener("click", (e) => {
+      openLightbox(idx, e.currentTarget);
     });
   });
+
+  if (lightboxPrevBtn) lightboxPrevBtn.addEventListener("click", () => stepLightbox(-1));
+  if (lightboxNextBtn) lightboxNextBtn.addEventListener("click", () => stepLightbox(1));
+  document.querySelectorAll("[data-close-lightbox]").forEach((el) => {
+    el.addEventListener("click", closeLightbox);
+  });
+
+  if (lightboxStage) {
+    lightboxStage.addEventListener("touchstart", (e) => {
+      if (e.touches && e.touches.length === 1) {
+        touchStartX = e.touches[0].clientX;
+      }
+    }, { passive: true });
+    lightboxStage.addEventListener("touchend", (e) => {
+      if (touchStartX === null || !e.changedTouches || e.changedTouches.length === 0) return;
+      const dx = e.changedTouches[0].clientX - touchStartX;
+      touchStartX = null;
+      if (Math.abs(dx) > 40) {
+        stepLightbox(dx < 0 ? 1 : -1);
+      }
+    }, { passive: true });
+  }
 
   /* ---------- 6. Copy Address ---------- */
   if (copyAddrBtn) {
@@ -472,6 +534,16 @@
   }
 
   document.addEventListener("keydown", (e) => {
+    if (lightbox && !lightbox.hidden) {
+      if (e.key === "Escape") {
+        closeLightbox();
+      } else if (e.key === "ArrowRight") {
+        stepLightbox(1);
+      } else if (e.key === "ArrowLeft") {
+        stepLightbox(-1);
+      }
+      return;
+    }
     if (e.key === "Escape") {
       if (modal && !modal.hidden) {
         closeBookingModal();
