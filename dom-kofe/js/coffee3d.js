@@ -54,12 +54,13 @@ export function createCoffee3D({ canvas, labelsContainer, prefersReducedMotion }
   const pmrem = new THREE.PMREMGenerator(renderer);
   function buildNeutralWarmEnv() {
     const envScene = new THREE.Scene();
-    envScene.background = new THREE.Color(0x3a2619);
+    envScene.background = new THREE.Color(0x352317);
 
     const panels = [
       { pos: [5, 7, 4], size: [10, 6], color: 0xfffaf2 },
       { pos: [-6, 5, 3], size: [9, 5], color: 0xffeccf },
       { pos: [0, 9, -4], size: [10, 6], color: 0xffffff },
+      { pos: [7.5, 2.8, 2.2], size: [1.8, 7.5], color: 0xfffdf7 }, // crisp window-mullion specular reflection on ceramic & glass
       { pos: [0, -5, 5], size: [11, 5], color: 0xf7e6d2 }
     ];
     for (const p of panels) {
@@ -71,7 +72,7 @@ export function createCoffee3D({ canvas, labelsContainer, prefersReducedMotion }
       m.lookAt(0, 0, 0);
       envScene.add(m);
     }
-    const rt = pmrem.fromScene(envScene, 0.045);
+    const rt = pmrem.fromScene(envScene, 0.036);
     scene.environment = rt.texture;
     pmrem.dispose();
   }
@@ -79,17 +80,30 @@ export function createCoffee3D({ canvas, labelsContainer, prefersReducedMotion }
 
   scene.add(new THREE.HemisphereLight(0xfffdf9, 0x5c3e2a, 1.05));
 
-  const keyLight = new THREE.DirectionalLight(0xfff5e6, 2.25);
+  const keyLight = new THREE.DirectionalLight(0xfff5e6, 2.30);
   keyLight.position.set(4.5, 6.8, 5.2);
   scene.add(keyLight);
 
-  const rimLight = new THREE.DirectionalLight(0xffdcb2, 1.15);
+  const rimLight = new THREE.DirectionalLight(0xffdcb2, 1.18);
   rimLight.position.set(-5.2, 4.0, -4.4);
   scene.add(rimLight);
 
-  const fillLight = new THREE.PointLight(0xfff0dc, 1.05, 16);
+  const fillLight = new THREE.PointLight(0xfff0dc, 1.06, 16);
   fillLight.position.set(-2.4, -1.0, 4.4);
   scene.add(fillLight);
+
+  // Subtle drink-keyed studio lighting color-temperature moods (preserves true coffee & cocoa tones)
+  const DRINK_LIGHT_MOODS = {
+    hero:      { rim: new THREE.Color(0xffdfb6), fill: new THREE.Color(0xfff1de), rimI: 1.18, fillI: 1.06 },
+    rosetta:   { rim: new THREE.Color(0xffe3bc), fill: new THREE.Color(0xfff3e2), rimI: 1.18, fillI: 1.08 },
+    espresso:  { rim: new THREE.Color(0xffcf94), fill: new THREE.Color(0xffe4c2), rimI: 1.32, fillI: 0.98 },
+    americano: { rim: new THREE.Color(0xffd7a4), fill: new THREE.Color(0xffebd0), rimI: 1.24, fillI: 1.02 },
+    tulip:     { rim: new THREE.Color(0xffdcb0), fill: new THREE.Color(0xffefd8), rimI: 1.20, fillI: 1.06 },
+    heart:     { rim: new THREE.Color(0xffe6c4), fill: new THREE.Color(0xfff6e8), rimI: 1.16, fillI: 1.12 },
+    lavender:  { rim: new THREE.Color(0xf0dcff), fill: new THREE.Color(0xfff2fa), rimI: 1.18, fillI: 1.08 },
+    cocoa:     { rim: new THREE.Color(0xffca86), fill: new THREE.Color(0xffe1bc), rimI: 1.26, fillI: 1.04 }
+  };
+  let targetLightMood = DRINK_LIGHT_MOODS.hero;
 
   // ==================== PROCEDURAL PBR & LIQUID TEXTURES ====================
   function createNoiseBump(size, contrast = 28, scale = 2) {
@@ -146,8 +160,45 @@ export function createCoffee3D({ canvas, labelsContainer, prefersReducedMotion }
     metalness: 0.02,
     clearcoat: 0.92,
     clearcoatRoughness: 0.08,
-    envMapIntensity: 0.55
+    envMapIntensity: 0.58
   });
+
+  // Hand-thrown stoneware material with subtle baked vertex AO inside recesses & foot creases
+  const porcelainAOMat = new THREE.MeshPhysicalMaterial({
+    map: ceramicTex,
+    bumpMap: ceramicBump,
+    bumpScale: 0.0045,
+    vertexColors: true,
+    roughness: 0.16,
+    metalness: 0.02,
+    clearcoat: 0.92,
+    clearcoatRoughness: 0.08,
+    envMapIntensity: 0.60
+  });
+
+  function applyStonewareAO(geo, aoFn) {
+    if (!geo.attributes.normal) geo.computeVertexNormals();
+    const pos = geo.attributes.position;
+    const norm = geo.attributes.normal;
+    const colors = new Float32Array(pos.count * 3);
+    const cLight = new THREE.Color(0xffffff);
+    const cWarmAO = new THREE.Color(0xdccbbc);
+    const cTmp = new THREE.Color();
+    for (let i = 0; i < pos.count; i++) {
+      const vx = pos.getX(i);
+      const vy = pos.getY(i);
+      const vz = pos.getZ(i);
+      const r = Math.hypot(vx, vz);
+      const ny = norm.getY(i);
+      const shade = Math.max(0, Math.min(1, aoFn(r, vy, ny)));
+      cTmp.copy(cLight).lerp(cWarmAO, shade);
+      colors[i * 3] = cTmp.r;
+      colors[i * 3 + 1] = cTmp.g;
+      colors[i * 3 + 2] = cTmp.b;
+    }
+    geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+    return geo;
+  }
 
   const goldRimMat = new THREE.MeshStandardMaterial({
     color: 0xe6b566,
@@ -497,7 +548,13 @@ export function createCoffee3D({ canvas, labelsContainer, prefersReducedMotion }
     new THREE.Vector2(0.60, -0.68),
     new THREE.Vector2(0.0, -0.68)
   ];
-  saucerGroup.add(new THREE.Mesh(new THREE.LatheGeometry(saucerPts, 72), porcelainMat));
+  const saucerGeo = applyStonewareAO(new THREE.LatheGeometry(saucerPts, 72), (r, y, ny) => {
+    // Warm recessed AO in central cup-well & underside foot
+    const wellAO = (ny > 0.2 && r < 0.72) ? (1 - r / 0.72) * 0.42 : 0;
+    const underAO = ny < -0.2 ? 0.45 : 0;
+    return Math.min(0.65, wellAO + underAO);
+  });
+  saucerGroup.add(new THREE.Mesh(saucerGeo, porcelainAOMat));
   const saucerGoldRim = new THREE.Mesh(new THREE.TorusGeometry(1.285, 0.011, 14, 72), goldRimMat);
   saucerGoldRim.rotation.x = Math.PI / 2;
   saucerGoldRim.position.y = -0.538;
@@ -535,7 +592,14 @@ export function createCoffee3D({ canvas, labelsContainer, prefersReducedMotion }
     new THREE.Vector2(0.44, 0.14),
     new THREE.Vector2(0.0, 0.12)
   ];
-  cupBodyGroup.add(new THREE.Mesh(new THREE.LatheGeometry(cupPts, 72), porcelainMat));
+  const cupBodyGeo = applyStonewareAO(new THREE.LatheGeometry(cupPts, 72), (r, y, ny) => {
+    // Subtle hand-thrown stoneware AO around foot base & inner rim above coffee meniscus
+    const footAO = y < 0.22 ? (1 - y / 0.22) * 0.48 : 0;
+    const innerRimAO = (y > 1.06 && y < 1.23 && r < 0.80) ? 0.34 : 0;
+    const underFoot = ny < -0.5 ? 0.45 : 0;
+    return Math.min(0.62, footAO + innerRimAO + underFoot);
+  });
+  cupBodyGroup.add(new THREE.Mesh(cupBodyGeo, porcelainAOMat));
 
   // Brushed Gold Rim around Cup Lip
   const cupGoldRim = new THREE.Mesh(new THREE.TorusGeometry(0.835, 0.014, 16, 72), goldRimMat);
@@ -545,7 +609,7 @@ export function createCoffee3D({ canvas, labelsContainer, prefersReducedMotion }
 
   // Smooth Oval Teacup Handle anchored cleanly inside cup wall thickness (never floating)
   const handlePts = [
-    new THREE.Vector3(0.76, 1.03, 0),  // top anchor embedded inside upper wall
+    new THREE.Vector3(0.795, 1.03, 0), // top anchor centered inside upper ceramic wall thickness
     new THREE.Vector3(0.98, 1.04, 0),
     new THREE.Vector3(1.18, 0.90, 0),
     new THREE.Vector3(1.20, 0.72, 0),
@@ -560,7 +624,7 @@ export function createCoffee3D({ canvas, labelsContainer, prefersReducedMotion }
   cupHandleMesh.scale.z = 0.68; // softly flattened ergonomic porcelain ribbon handle
   cupBodyGroup.add(cupHandleMesh);
 
-  // ==================== FLUSH LIQUID SURFACE + COCOA MARSHMALLOWS ====================
+  // ==================== FLUSH LIQUID SURFACE + MICRO-GLOSS MENISCUS + COCOA MARSHMALLOWS ====================
   const cupRimLocalY = 1.11;
   const liquidRadius = 0.758; // strictly inside inner wall r=0.768 so coffee NEVER leaks outside!
 
@@ -571,9 +635,9 @@ export function createCoffee3D({ canvas, labelsContainer, prefersReducedMotion }
   const liquidMat = new THREE.MeshPhysicalMaterial({
     map: getLiquidTexture('hero'),
     roughness: 0.22,
-    clearcoat: 0.34,
-    clearcoatRoughness: 0.18,
-    envMapIntensity: 0.16,
+    clearcoat: 0.36,
+    clearcoatRoughness: 0.16,
+    envMapIntensity: 0.18,
     transparent: true,
     opacity: 1
   });
@@ -584,9 +648,9 @@ export function createCoffee3D({ canvas, labelsContainer, prefersReducedMotion }
   const liquidNextMat = new THREE.MeshPhysicalMaterial({
     map: getLiquidTexture('rosetta'),
     roughness: 0.22,
-    clearcoat: 0.34,
-    clearcoatRoughness: 0.18,
-    envMapIntensity: 0.16,
+    clearcoat: 0.36,
+    clearcoatRoughness: 0.16,
+    envMapIntensity: 0.18,
     transparent: true,
     opacity: 0,
     depthWrite: false
@@ -595,6 +659,47 @@ export function createCoffee3D({ canvas, labelsContainer, prefersReducedMotion }
   liquidNextMesh.rotation.x = -Math.PI / 2;
   liquidNextMesh.position.y = 0.004;
   liquidGroup.add(liquidNextMesh);
+
+  // Delicate capillary liquid meniscus catching light right where coffee meets stoneware inner wall
+  const meniscusMat = new THREE.MeshPhysicalMaterial({
+    color: 0xdcb486,
+    roughness: 0.08,
+    metalness: 0.0,
+    clearcoat: 1.0,
+    clearcoatRoughness: 0.05,
+    transparent: true,
+    opacity: 0.16,
+    depthWrite: false
+  });
+  const meniscusMesh = new THREE.Mesh(new THREE.TorusGeometry(liquidRadius - 0.006, 0.011, 10, 72), meniscusMat);
+  meniscusMesh.rotation.x = Math.PI / 2;
+  meniscusMesh.position.y = 0.005;
+  liquidGroup.add(meniscusMesh);
+
+  function applyLiquidSurfaceFinish(mat, style) {
+    if (style === 'espresso' || style === 'americano') {
+      mat.roughness = 0.09;
+      mat.clearcoat = 0.86;
+      mat.clearcoatRoughness = 0.07;
+      mat.envMapIntensity = 0.40;
+      meniscusMat.color.setHex(0xc88246);
+      meniscusMat.opacity = 0.26;
+    } else if (style === 'cocoa') {
+      mat.roughness = 0.30;
+      mat.clearcoat = 0.24;
+      mat.clearcoatRoughness = 0.22;
+      mat.envMapIntensity = 0.14;
+      meniscusMat.color.setHex(0x8e5636);
+      meniscusMat.opacity = 0.14;
+    } else {
+      mat.roughness = 0.22;
+      mat.clearcoat = 0.36;
+      mat.clearcoatRoughness = 0.16;
+      mat.envMapIntensity = 0.18;
+      meniscusMat.color.setHex(0xf3dfd0);
+      meniscusMat.opacity = 0.14;
+    }
+  }
 
   // Cylindrical Marshmallow Geometry (flat top/bottom with soft 12% chamfer, NOT pill/capsule)
   function createMarshmallowGeometry(radius, height) {
@@ -758,12 +863,14 @@ export function createCoffee3D({ canvas, labelsContainer, prefersReducedMotion }
 
     const mesh = new THREE.Mesh(
       geo,
-      new THREE.MeshStandardMaterial({
+      new THREE.MeshPhysicalMaterial({
         vertexColors: true,
         bumpMap: roastBump,
         bumpScale: 0.010,
-        roughness: 0.44,
-        metalness: 0.04
+        roughness: 0.40,
+        metalness: 0.03,
+        clearcoat: 0.16,
+        clearcoatRoughness: 0.38
       })
     );
     mesh.scale.setScalar(scale);
@@ -893,7 +1000,20 @@ export function createCoffee3D({ canvas, labelsContainer, prefersReducedMotion }
     });
     const waterBody = new THREE.Mesh(new THREE.CylinderGeometry(0.232, 0.196, 0.40, 40), waterMat);
     waterBody.position.y = -0.025;
-    g.add(waterBody);
+    const waterMeniscus = new THREE.Mesh(
+      new THREE.TorusGeometry(0.228, 0.009, 10, 40),
+      new THREE.MeshPhysicalMaterial({
+        color: 0xeaf8ff,
+        roughness: 0.04,
+        clearcoat: 1.0,
+        transparent: true,
+        opacity: 0.52,
+        depthWrite: false
+      })
+    );
+    waterMeniscus.rotation.x = Math.PI / 2;
+    waterMeniscus.position.y = 0.174;
+    g.add(waterBody, waterMeniscus);
     return g;
   }
 
@@ -924,12 +1044,14 @@ export function createCoffee3D({ canvas, labelsContainer, prefersReducedMotion }
 
     const carMat = new THREE.MeshPhysicalMaterial({
       color: 0xd9842b,
+      emissive: 0x381503,
+      emissiveIntensity: 0.16,
       roughness: 0.08,
       metalness: 0.0,
       clearcoat: 1.0,
       clearcoatRoughness: 0.06,
       transparent: true,
-      opacity: 0.94,
+      opacity: 0.95,
       ior: 1.48
     });
     const mesh = new THREE.Mesh(geo, carMat);
@@ -1114,17 +1236,35 @@ export function createCoffee3D({ canvas, labelsContainer, prefersReducedMotion }
     } else if (kind === 'caramel') {
       g.add(createRoundedCaramel());
     } else if (kind === 'lavender') {
-      const stem = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.018, 0.024, 0.66, 8),
-        new THREE.MeshStandardMaterial({ color: 0x627c50, roughness: 0.7 })
-      );
-      g.add(stem);
-      const budMat = new THREE.MeshStandardMaterial({ color: 0x9973c4, roughness: 0.45 });
-      for (let i = 0; i < 10; i++) {
-        const bud = new THREE.Mesh(new THREE.SphereGeometry(0.065, 12, 10), budMat);
-        const a = i * 1.4;
-        bud.position.set(Math.cos(a) * 0.055, -0.02 + i * 0.038, Math.sin(a) * 0.055);
-        bud.scale.set(0.85, 1.25, 0.85);
+      const stemCurve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(0, -0.34, 0),
+        new THREE.Vector3(0.012, -0.04, 0.008),
+        new THREE.Vector3(-0.010, 0.22, 0.012),
+        new THREE.Vector3(0.004, 0.36, 0.004)
+      ]);
+      const stemMat = new THREE.MeshStandardMaterial({ color: 0x617b50, roughness: 0.68 });
+      g.add(new THREE.Mesh(new THREE.TubeGeometry(stemCurve, 18, 0.015, 8, false), stemMat));
+
+      // Two delicate sage-green botanical calyx leaves at stem base
+      const lavLeafMat = new THREE.MeshStandardMaterial({ color: 0x6f8c5b, roughness: 0.62 });
+      for (const dir of [-1, 1]) {
+        const lGeo = new THREE.SphereGeometry(0.042, 10, 8);
+        lGeo.scale(0.32, 1.85, 0.16);
+        const leaf = new THREE.Mesh(lGeo, lavLeafMat);
+        leaf.position.set(dir * 0.042, -0.14, 0.008);
+        leaf.rotation.z = -dir * 0.56;
+        g.add(leaf);
+      }
+
+      const budMatA = new THREE.MeshStandardMaterial({ color: 0x9973c4, roughness: 0.44 });
+      const budMatB = new THREE.MeshStandardMaterial({ color: 0xb493dc, roughness: 0.42 });
+      for (let i = 0; i < 12; i++) {
+        const bud = new THREE.Mesh(new THREE.SphereGeometry(0.058, 12, 10), i % 2 === 0 ? budMatA : budMatB);
+        const a = i * 1.48;
+        const rOff = 0.050 * (1 - i * 0.045);
+        bud.position.set(Math.cos(a) * rOff, -0.04 + i * 0.036, Math.sin(a) * rOff);
+        bud.scale.set(0.76, 1.32, 0.76);
+        bud.rotation.z = -Math.cos(a) * 0.25;
         g.add(bud);
       }
       g.rotation.z = -0.32;
@@ -1145,11 +1285,35 @@ export function createCoffee3D({ canvas, labelsContainer, prefersReducedMotion }
     return g;
   }
 
+  // Cache ingredient meshes per kind so spinning roulette causes ZERO WebGL geometry/material leaks
+  const ingredientMeshCache = new Map();
+  function getIngredientMesh(kind) {
+    if (!ingredientMeshCache.has(kind)) {
+      ingredientMeshCache.set(kind, buildIngredientMesh(kind));
+    }
+    const mesh = ingredientMeshCache.get(kind);
+    mesh.position.set(0, 0, 0);
+    mesh.rotation.set(0, 0, 0);
+    if (kind === 'lavender') mesh.rotation.z = -0.32;
+    if (kind === 'cocoa') mesh.rotation.set(0.35, 0.2, 0.42);
+    mesh.scale.setScalar(0.01);
+    return mesh;
+  }
+
   const ingredientGroup = new THREE.Group();
   cupRoot.add(ingredientGroup);
   let activeIngredients = [];
   let explodeAmount = 0;
   let explodeTarget = 0;
+
+  // Delicate SVG tether layer linking floating 3D ingredients to their glass pills in Scene 1
+  const svgNS = 'http://www.w3.org/2000/svg';
+  let tetherSvg = null;
+  if (labelsContainer) {
+    tetherSvg = document.createElementNS(svgNS, 'svg');
+    tetherSvg.setAttribute('class', 'ingredient-tethers');
+    tetherSvg.setAttribute('aria-hidden', 'true');
+  }
 
   function getIngredientSlots(count) {
     const vw = canvas.clientWidth || window.innerWidth;
@@ -1158,13 +1322,13 @@ export function createCoffee3D({ canvas, labelsContainer, prefersReducedMotion }
     const isShortMobile = isMobile && vh < 740;
     return count === 2
       ? [
-          new THREE.Vector3(isMobile ? -1.00 : -1.85, isShortMobile ? 1.30 : (isMobile ? 1.48 : 1.24), 0.15),
-          new THREE.Vector3(isMobile ? 0.96 : 1.85, isShortMobile ? 1.28 : (isMobile ? 1.45 : 1.18), -0.10)
+          new THREE.Vector3(isMobile ? -1.04 : -1.85, isShortMobile ? 1.24 : (isMobile ? 1.38 : 1.24), 0.15),
+          new THREE.Vector3(isMobile ? 1.00 : 1.85, isShortMobile ? 1.22 : (isMobile ? 1.36 : 1.18), -0.10)
         ]
       : [
-          new THREE.Vector3(isMobile ? -1.04 : -1.92, isShortMobile ? 1.26 : (isMobile ? 1.44 : 1.26), 0.12),
-          new THREE.Vector3(0.02, isShortMobile ? 1.48 : (isMobile ? 1.72 : 1.76), -0.18),
-          new THREE.Vector3(isMobile ? 0.98 : 1.92, isShortMobile ? 1.24 : (isMobile ? 1.42 : 1.18), 0.16)
+          new THREE.Vector3(isMobile ? -1.10 : -1.92, isShortMobile ? 1.12 : (isMobile ? 1.24 : 1.26), 0.12),
+          new THREE.Vector3(0.02, isShortMobile ? 1.56 : (isMobile ? 1.86 : 1.76), -0.18),
+          new THREE.Vector3(isMobile ? 1.06 : 1.92, isShortMobile ? 1.10 : (isMobile ? 1.22 : 1.18), 0.16)
         ];
   }
 
@@ -1172,23 +1336,42 @@ export function createCoffee3D({ canvas, labelsContainer, prefersReducedMotion }
     for (const item of activeIngredients) {
       ingredientGroup.remove(item.mesh);
       if (item.pill && item.pill.parentNode) item.pill.parentNode.removeChild(item.pill);
+      if (item.tetherLine && item.tetherLine.parentNode) item.tetherLine.parentNode.removeChild(item.tetherLine);
+      if (item.tetherDot && item.tetherDot.parentNode) item.tetherDot.parentNode.removeChild(item.tetherDot);
     }
     activeIngredients = [];
-    if (labelsContainer) labelsContainer.innerHTML = '';
+    if (labelsContainer) {
+      labelsContainer.innerHTML = '';
+      if (tetherSvg) {
+        tetherSvg.innerHTML = '';
+        labelsContainer.appendChild(tetherSvg);
+      }
+    }
 
     const slots = getIngredientSlots(list.length);
 
     list.forEach((ing, idx) => {
-      const mesh = buildIngredientMesh(ing.kind);
-      mesh.scale.setScalar(0.01);
+      const mesh = getIngredientMesh(ing.kind);
       ingredientGroup.add(mesh);
 
       let pill = null;
+      let tetherLine = null;
+      let tetherDot = null;
       if (labelsContainer) {
         pill = document.createElement('div');
         pill.className = 'ing-pill';
-        pill.innerHTML = `<strong>${ing.name}</strong> · ${ing.amount}`;
+        pill.innerHTML = `<b>${ing.name}</b><span>${ing.amount}</span>`;
         labelsContainer.appendChild(pill);
+
+        if (tetherSvg) {
+          tetherLine = document.createElementNS(svgNS, 'line');
+          tetherLine.setAttribute('class', 'ing-tether-line');
+          tetherDot = document.createElementNS(svgNS, 'circle');
+          tetherDot.setAttribute('class', 'ing-tether-dot');
+          tetherDot.setAttribute('r', '2.5');
+          tetherSvg.appendChild(tetherLine);
+          tetherSvg.appendChild(tetherDot);
+        }
       }
 
       activeIngredients.push({
@@ -1196,6 +1379,8 @@ export function createCoffee3D({ canvas, labelsContainer, prefersReducedMotion }
         amount: ing.amount,
         mesh,
         pill,
+        tetherLine,
+        tetherDot,
         targetPos: slots[idx] || new THREE.Vector3(0, 1.35, 0),
         phase: idx * 2.15,
         stagger: idx * 0.14
@@ -1207,7 +1392,7 @@ export function createCoffee3D({ canvas, labelsContainer, prefersReducedMotion }
     const kindList = Array.isArray(kinds) ? kinds : [kinds];
     for (const item of activeIngredients) {
       if (kindList.includes(item.kind) && item.pill) {
-        item.pill.innerHTML = `<strong>${newName}</strong> · ${item.amount}`;
+        item.pill.innerHTML = `<b>${newName}</b><span>${item.amount}</span>`;
       }
     }
   }
@@ -1238,7 +1423,12 @@ export function createCoffee3D({ canvas, labelsContainer, prefersReducedMotion }
     new THREE.Vector2(0.80, -0.44),
     new THREE.Vector2(0.0, -0.44)
   ];
-  const dessertPlate = new THREE.Mesh(new THREE.LatheGeometry(platePts, 72), porcelainMat);
+  const plateGeo = applyStonewareAO(new THREE.LatheGeometry(platePts, 72), (r, y, ny) => {
+    const wellAO = (ny > 0.2 && r < 0.92) ? (1 - r / 0.92) * 0.34 : 0;
+    const underAO = ny < -0.2 ? 0.44 : 0;
+    return Math.min(0.60, wellAO + underAO);
+  });
+  const dessertPlate = new THREE.Mesh(plateGeo, porcelainAOMat);
   const plateGoldRim = new THREE.Mesh(new THREE.TorusGeometry(1.55, 0.011, 14, 72), goldRimMat);
   plateGoldRim.rotation.x = Math.PI / 2;
   plateGoldRim.position.y = -0.305;
@@ -1440,13 +1630,30 @@ export function createCoffee3D({ canvas, labelsContainer, prefersReducedMotion }
     shard.rotation.set(-0.34, 0.28, 0.18);
     g.add(shard);
 
-    // Sculpted fresh mint leaf
-    const leafGeo = new THREE.SphereGeometry(0.085, 14, 10);
-    leafGeo.scale(0.55, 0.12, 1.25);
-    const leafMat = new THREE.MeshStandardMaterial({ color: 0x2d6a3b, roughness: 0.48 });
+    // Sculpted botanical fresh mint leaf with arched midrib
+    const leafShape = new THREE.Shape();
+    leafShape.moveTo(0, 0);
+    leafShape.bezierCurveTo(0.048, 0.032, 0.056, 0.108, 0, 0.175);
+    leafShape.bezierCurveTo(-0.056, 0.108, -0.048, 0.032, 0, 0);
+    const leafGeo = new THREE.ShapeGeometry(leafShape, 12);
+    const lp = leafGeo.attributes.position;
+    for (let i = 0; i < lp.count; i++) {
+      const lx = lp.getX(i);
+      const ly = lp.getY(i);
+      const arch = Math.sin((ly / 0.175) * Math.PI) * 0.022 - Math.abs(lx) * 0.24;
+      lp.setZ(i, arch);
+    }
+    leafGeo.rotateX(-Math.PI / 2);
+    leafGeo.computeVertexNormals();
+    const leafMat = new THREE.MeshPhysicalMaterial({
+      color: 0x2c6b3a,
+      roughness: 0.42,
+      clearcoat: 0.18,
+      side: THREE.DoubleSide
+    });
     const leaf = new THREE.Mesh(leafGeo, leafMat);
-    leaf.position.set(-0.14, baseY + 0.525, -0.04);
-    leaf.rotation.set(0.32, -0.5, 0.28);
+    leaf.position.set(-0.11, baseY + 0.506, -0.02);
+    leaf.rotation.set(0.24, -0.62, 0.22);
     g.add(leaf);
 
     // Subtle edible gold-leaf specks
@@ -1848,53 +2055,65 @@ export function createCoffee3D({ canvas, labelsContainer, prefersReducedMotion }
     croissant: createRealisticCroissant()
   };
 
-  // Load restored sculptural croissant.glb shape + apply realistic baked pastry dough & smaller scale
+  // Load sculptural croissant.glb lazily after hero draw (or immediately on Scene 1/2) + smooth silent swap
   const gltfLoader = new GLTFLoader();
-  gltfLoader.load(
-    './models/croissant.glb',
-    (gltf) => {
-      const root = gltf.scene;
-      root.traverse((o) => {
-        if (o.isMesh) {
-          applyCroissantDoughMapping(o.geometry);
-          o.material = croissantCrustMat;
+  let croissantLoadStarted = false;
+  function loadCroissantGLB() {
+    if (croissantLoadStarted) return;
+    croissantLoadStarted = true;
+    gltfLoader.load(
+      './models/croissant.glb',
+      (gltf) => {
+        const root = gltf.scene;
+        root.traverse((o) => {
+          if (o.isMesh) {
+            applyCroissantDoughMapping(o.geometry);
+            o.material = croissantCrustMat;
+          }
+        });
+        const box = new THREE.Box3().setFromObject(root);
+        const sizeVec = new THREE.Vector3();
+        const centerVec = new THREE.Vector3();
+        box.getSize(sizeVec);
+        box.getCenter(centerVec);
+        const maxDim = Math.max(sizeVec.x, sizeVec.y, sizeVec.z) || 1;
+        const targetSize = 1.62; // comfortable, well-proportioned size inside plate rim (r=1.55)
+        const s = targetSize / maxDim;
+
+        const wrapper = new THREE.Group();
+        root.scale.setScalar(s);
+        root.position.set(-centerVec.x * s, -box.min.y * s - 0.440, -centerVec.z * s);
+        wrapper.add(root);
+
+        // Scatter 5 tiny golden flaky pastry crumbs naturally on the porcelain plate around croissant
+        const crumbMat = new THREE.MeshStandardMaterial({ color: 0xd98a39, roughness: 0.75 });
+        for (const [cx, cz, cs] of [[0.52, 0.34, 0.018], [-0.46, 0.38, 0.015], [0.38, -0.42, 0.014], [-0.54, -0.24, 0.016], [0.12, 0.48, 0.012]]) {
+          const crumb = new THREE.Mesh(new THREE.DodecahedronGeometry(cs, 0), crumbMat);
+          crumb.scale.set(1.2, 0.45, 0.9);
+          crumb.position.set(cx, -0.434, cz);
+          crumb.rotation.y = cx * 5;
+          wrapper.add(crumb);
         }
-      });
-      const box = new THREE.Box3().setFromObject(root);
-      const sizeVec = new THREE.Vector3();
-      const centerVec = new THREE.Vector3();
-      box.getSize(sizeVec);
-      box.getCenter(centerVec);
-      const maxDim = Math.max(sizeVec.x, sizeVec.y, sizeVec.z) || 1;
-      const targetSize = 1.62; // comfortable, well-proportioned size inside plate rim (r=1.55)
-      const s = targetSize / maxDim;
 
-      const wrapper = new THREE.Group();
-      root.scale.setScalar(s);
-      root.position.set(-centerVec.x * s, -box.min.y * s - 0.440, -centerVec.z * s);
-      wrapper.add(root);
-
-      // Scatter 5 tiny golden flaky pastry crumbs naturally on the porcelain plate around croissant
-      const crumbMat = new THREE.MeshStandardMaterial({ color: 0xd98a39, roughness: 0.75 });
-      for (const [cx, cz, cs] of [[0.52, 0.34, 0.018], [-0.46, 0.38, 0.015], [0.38, -0.42, 0.014], [-0.54, -0.24, 0.016], [0.12, 0.48, 0.012]]) {
-        const crumb = new THREE.Mesh(new THREE.DodecahedronGeometry(cs, 0), crumbMat);
-        crumb.scale.set(1.2, 0.45, 0.9);
-        crumb.position.set(cx, -0.434, cz);
-        crumb.rotation.y = cx * 5;
-        wrapper.add(crumb);
-      }
-
-      DESSERT_MODELS.croissant = wrapper;
-      if (activeDessertId === 'croissant' && !outgoingDessert) {
-        mountDessertMesh('croissant');
-      }
-    },
-    undefined,
-    () => {}
-  );
+        DESSERT_MODELS.croissant = wrapper;
+        if (activeDessertId === 'croissant' && !outgoingDessert) {
+          mountDessertMesh('croissant', true);
+        }
+      },
+      undefined,
+      () => {}
+    );
+  }
+  if (typeof window.requestIdleCallback === 'function') {
+    window.requestIdleCallback(loadCroissantGLB, { timeout: 1200 });
+  } else {
+    setTimeout(loadCroissantGLB, 900);
+  }
 
   // ==================== SCENE & SPRING ANIMATION STATE ====================
   let currentScene = 0;
+  let rafId = null;
+  let hideAfterScene3At = 0;
   const cupSpinVelocity = 0.22;
   let spinBurst = 0;
   let pointerX = 0;
@@ -1924,19 +2143,31 @@ export function createCoffee3D({ canvas, labelsContainer, prefersReducedMotion }
   let activeDessertMesh = null;
   let outgoingDessert = null;
 
-  function mountDessertMesh(id) {
+  function mountDessertMesh(id, silent = false) {
     const mesh = DESSERT_MODELS[id] || DESSERT_MODELS.chocolate_cake;
     if (activeDessertMesh) dessertSlot.remove(activeDessertMesh);
     activeDessertMesh = mesh;
     dessertSlot.add(activeDessertMesh);
-    dessertSprings.swapY.snap(-0.18);
-    dessertSprings.swapY.set(0);
-    dessertSprings.swapScale.snap(0.84);
-    dessertSprings.swapScale.set(1);
+    if (silent) {
+      dessertSprings.swapY.snap(0);
+      dessertSprings.swapScale.snap(1);
+    } else {
+      dessertSprings.swapY.snap(-0.16);
+      dessertSprings.swapY.set(0);
+      dessertSprings.swapScale.snap(0.86);
+      dessertSprings.swapScale.set(1);
+    }
   }
 
   function setDessert(id) {
     activeDessertId = id;
+    loadCroissantGLB();
+    ensureAnimating();
+    if (outgoingDessert) {
+      // Already exiting a previous dessert — let it finish cleanly and mount latest activeDessertId
+      spinBurst = 2.6;
+      return;
+    }
     if (activeDessertMesh && !prefersReducedMotion) {
       outgoingDessert = { mesh: activeDessertMesh, elapsed: 0 };
       activeDessertMesh = null;
@@ -1951,7 +2182,8 @@ export function createCoffee3D({ canvas, labelsContainer, prefersReducedMotion }
     { kind: 'milk', name: 'Молоко', amount: '150 мл' },
     { kind: 'foam', name: 'Молочная пенка', amount: '60 мл' }
   ]);
-  mountDessertMesh('chocolate_cake');
+  mountDessertMesh('chocolate_cake', true);
+  applyLiquidSurfaceFinish(liquidMat, 'hero');
 
   // 5-Phase Barista Teaspoon Stirring Timeline
   let stirActive = false;
@@ -1964,6 +2196,38 @@ export function createCoffee3D({ canvas, labelsContainer, prefersReducedMotion }
   function easeOutCubic(t) { return 1 - Math.pow(1 - t, 3); }
   function easeInOutCubic(t) { return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
 
+  function hideAllIngredientOverlays() {
+    for (const ing of activeIngredients) {
+      if (ing.pill) ing.pill.classList.remove('is-visible');
+      if (ing.tetherLine) ing.tetherLine.classList.remove('is-visible');
+      if (ing.tetherDot) ing.tetherDot.classList.remove('is-visible');
+    }
+  }
+
+  function cancelActiveStir(finalizeStyle) {
+    if (!stirActive) return;
+    stirActive = false;
+    stirElapsed = 0;
+    stirSwapped = false;
+    spoonGroup.visible = false;
+    spoonMat.opacity = 1;
+    for (const rp of ripples) rp.mat.opacity = 0;
+    if (pendingDrink) {
+      if (pendingDrink.cupScale) {
+        cupSprings.volXZ.set(pendingDrink.cupScale.xz);
+        cupSprings.volY.set(pendingDrink.cupScale.y);
+      }
+      setIngredients(pendingDrink.ingredients);
+      pendingDrink = null;
+    }
+    if (finalizeStyle) {
+      liquidMat.map = getLiquidTexture(finalizeStyle);
+      liquidMat.needsUpdate = true;
+      applyLiquidSurfaceFinish(liquidMat, finalizeStyle);
+      liquidNextMat.opacity = 0;
+    }
+  }
+
   function updateLayoutTargets(sceneIdx, activeDrink) {
     const vw = canvas.clientWidth || window.innerWidth;
     const vh = canvas.clientHeight || window.innerHeight;
@@ -1972,7 +2236,7 @@ export function createCoffee3D({ canvas, labelsContainer, prefersReducedMotion }
 
     if (sceneIdx === 0) {
       cupSprings.x.set(0);
-      cupSprings.y.set(isMobile ? 0.01 : -0.09);
+      cupSprings.y.set(isMobile ? -0.04 : -0.10);
       cupSprings.z.set(0);
       cupSprings.scale.set(isMobile ? 0.72 : 0.94);
       cupSprings.volXZ.set(1.0);
@@ -1983,10 +2247,10 @@ export function createCoffee3D({ canvas, labelsContainer, prefersReducedMotion }
       dessertSprings.z.set(-6.5);
       dessertSprings.scale.set(0.38);
     } else if (sceneIdx === 1) {
-      cupSprings.x.set(isMobile ? -0.04 : 0.34);
-      cupSprings.y.set(isShortMobile ? -0.34 : (isMobile ? -0.26 : 0.02));
+      cupSprings.x.set(isMobile ? -0.02 : 0.34);
+      cupSprings.y.set(isShortMobile ? -0.26 : (isMobile ? -0.18 : 0.02));
       cupSprings.z.set(0);
-      cupSprings.scale.set(isShortMobile ? 0.43 : (isMobile ? 0.47 : 0.90));
+      cupSprings.scale.set(isShortMobile ? 0.44 : (isMobile ? 0.49 : 0.90));
       if (activeDrink?.cupScale) {
         cupSprings.volXZ.set(activeDrink.cupScale.xz);
         cupSprings.volY.set(activeDrink.cupScale.y);
@@ -1997,19 +2261,19 @@ export function createCoffee3D({ canvas, labelsContainer, prefersReducedMotion }
       dessertSprings.z.set(-6.5);
       dessertSprings.scale.set(0.38);
     } else if (sceneIdx === 2) {
-      cupSprings.x.set(isMobile ? -0.88 : -2.28);
-      cupSprings.y.set(isShortMobile ? 0.14 : (isMobile ? 0.28 : 0.40));
+      cupSprings.x.set(isMobile ? -0.84 : -2.28);
+      cupSprings.y.set(isShortMobile ? 0.16 : (isMobile ? 0.30 : 0.40));
       cupSprings.z.set(-0.5);
-      cupSprings.scale.set(isShortMobile ? 0.185 : (isMobile ? 0.215 : 0.42));
+      cupSprings.scale.set(isShortMobile ? 0.19 : (isMobile ? 0.22 : 0.42));
       if (activeDrink?.cupScale) {
         cupSprings.volXZ.set(activeDrink.cupScale.xz);
         cupSprings.volY.set(activeDrink.cupScale.y);
       }
       explodeTarget = 0;
       dessertSprings.x.set(isMobile ? 0.12 : -0.15);
-      dessertSprings.y.set(isShortMobile ? -0.22 : (isMobile ? -0.14 : 0.12));
+      dessertSprings.y.set(isShortMobile ? -0.18 : (isMobile ? -0.10 : 0.12));
       dessertSprings.z.set(0.25);
-      dessertSprings.scale.set(isShortMobile ? 0.40 : (isMobile ? 0.44 : 1.04));
+      dessertSprings.scale.set(isShortMobile ? 0.41 : (isMobile ? 0.46 : 1.04));
     } else {
       explodeTarget = 0;
     }
@@ -2024,6 +2288,23 @@ export function createCoffee3D({ canvas, labelsContainer, prefersReducedMotion }
   function setScene(nextScene, prevScene, activeDrink) {
     if (activeDrink) rememberedDrink = activeDrink;
     currentScene = nextScene;
+
+    if (nextScene === 1 || nextScene === 2) {
+      loadCroissantGLB();
+    }
+
+    // Cancel any active spoon stir cleanly when leaving Scene 1 so spoon never lingers or overwrites Scene 0 Hero Swan
+    if (nextScene !== 1 && stirActive) {
+      cancelActiveStir(nextScene === 0 ? null : (rememberedDrink.liquidStyle || 'rosetta'));
+    }
+
+    if (nextScene > 2) {
+      hideAfterScene3At = performance.now() + 720;
+      hideAllIngredientOverlays();
+    } else {
+      hideAfterScene3At = 0;
+    }
+
     const dir = nextScene >= prevScene ? 1 : -1;
     if ((prevScene <= 2 || nextScene <= 2) && nextScene !== prevScene) {
       spinBurst = dir * (prefersReducedMotion ? 1.0 : 8.4);
@@ -2032,20 +2313,27 @@ export function createCoffee3D({ canvas, labelsContainer, prefersReducedMotion }
 
     // Distinct Hero blend on Scene 0 vs active menu drink on Scenes 1 & 2
     const targetStyle = nextScene === 0 ? 'hero' : (rememberedDrink.liquidStyle || 'rosetta');
+    targetLightMood = DRINK_LIGHT_MOODS[targetStyle] || DRINK_LIGHT_MOODS.rosetta;
     cocoaMarshmallowsGroup.visible = nextScene !== 0 && rememberedDrink.id === 'cocoa';
     liquidNextMat.map = getLiquidTexture(targetStyle);
     liquidNextMat.needsUpdate = true;
+    applyLiquidSurfaceFinish(liquidNextMat, targetStyle);
     liquidNextMat.opacity = 0;
     sceneCrossfade = { active: true, elapsed: 0, style: targetStyle };
 
     updateLayoutTargets(nextScene, rememberedDrink);
+    ensureAnimating();
   }
 
   function triggerDrinkSwitch(drink) {
     rememberedDrink = drink;
+    targetLightMood = DRINK_LIGHT_MOODS[drink.liquidStyle] || DRINK_LIGHT_MOODS.rosetta;
+    ensureAnimating();
+
     if (prefersReducedMotion) {
       liquidMat.map = getLiquidTexture(drink.liquidStyle);
       liquidMat.needsUpdate = true;
+      applyLiquidSurfaceFinish(liquidMat, drink.liquidStyle);
       cocoaMarshmallowsGroup.visible = drink.id === 'cocoa' && currentScene !== 0;
       if (drink.cupScale) {
         cupSprings.volXZ.set(drink.cupScale.xz);
@@ -2053,14 +2341,35 @@ export function createCoffee3D({ canvas, labelsContainer, prefersReducedMotion }
       }
       setIngredients(drink.ingredients);
       explodeTarget = currentScene === 1 ? 1 : 0;
+      renderer.render(scene, camera);
       return;
     }
 
+    sceneCrossfade.active = false;
     pendingDrink = drink;
+    explodeTarget = 0;
+
+    if (stirActive && stirElapsed >= 0.48 && stirElapsed < 1.62) {
+      // Spoon is already inside the cup — smoothly retarget without vanishing or teleporting
+      if (liquidNextMat.opacity > 0.55) {
+        liquidMat.map = liquidNextMat.map;
+        liquidMat.needsUpdate = true;
+        liquidNextMat.opacity = 0;
+      }
+      stirElapsed = 0.68;
+      stirSwapped = false;
+      return;
+    }
+    if (stirActive && stirElapsed >= 1.62) {
+      // Spoon was lifting out — smoothly dip back in
+      stirElapsed = 0.42;
+      stirSwapped = false;
+      return;
+    }
+
     stirActive = true;
     stirElapsed = 0;
     stirSwapped = false;
-    explodeTarget = 0;
     cupSprings.y.impulse(-0.20);
   }
 
@@ -2070,22 +2379,30 @@ export function createCoffee3D({ canvas, labelsContainer, prefersReducedMotion }
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
+    if (tetherSvg) {
+      tetherSvg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+    }
     updateLayoutTargets(currentScene, rememberedDrink);
     const slots = getIngredientSlots(activeIngredients.length);
     activeIngredients.forEach((ing, idx) => {
       if (slots[idx]) ing.targetPos.copy(slots[idx]);
+      ing.pillHalfW = 0;
     });
+    if (currentScene <= 2) {
+      renderer.render(scene, camera);
+    }
   }
 
   // Tactile horizontal drag-to-spin & tap-to-swirl on 3D canvas
   let userSpinVelocity = 0;
   let tactileRippleTimer = 0;
-  let canvasDrag = { active: false, startX: 0, lastX: 0, startY: 0, moved: false };
+  let canvasDrag = { active: false, pointerId: null, startX: 0, lastX: 0, startY: 0, moved: false };
 
   window.addEventListener('pointermove', (e) => {
+    if (currentScene > 2) return;
     pointerX = (e.clientX / window.innerWidth) * 2 - 1;
     pointerY = (e.clientY / window.innerHeight) * 2 - 1;
-    if (canvasDrag.active) {
+    if (canvasDrag.active && (canvasDrag.pointerId === null || e.pointerId === canvasDrag.pointerId)) {
       const dx = e.clientX - canvasDrag.lastX;
       canvasDrag.lastX = e.clientX;
       if (Math.hypot(e.clientX - canvasDrag.startX, e.clientY - canvasDrag.startY) > 6) {
@@ -2098,32 +2415,70 @@ export function createCoffee3D({ canvas, labelsContainer, prefersReducedMotion }
   }, { passive: true });
 
   canvas.addEventListener('pointerdown', (e) => {
-    if (currentScene > 2) return;
-    canvasDrag = { active: true, startX: e.clientX, lastX: e.clientX, startY: e.clientY, moved: false };
+    if (currentScene > 2 || canvasDrag.active) return;
+    canvasDrag = { active: true, pointerId: e.pointerId, startX: e.clientX, lastX: e.clientX, startY: e.clientY, moved: false };
   }, { passive: true });
 
-  window.addEventListener('pointerup', () => {
+  function finishCanvasDrag(e, cancelled = false) {
     if (!canvasDrag.active) return;
-    const wasTap = !canvasDrag.moved;
+    if (e && canvasDrag.pointerId !== null && e.pointerId !== canvasDrag.pointerId) return;
+    const wasTap = !cancelled && !canvasDrag.moved;
     canvasDrag.active = false;
+    canvasDrag.pointerId = null;
     if (wasTap && (currentScene === 0 || currentScene === 1) && !stirActive && !prefersReducedMotion) {
       // Tactile cup tap: gentle liquid swirl + concentric surface ripple + soft spring bounce
       liquidVortexSpeed = Math.min(4.8, liquidVortexSpeed + 2.8);
       tactileRippleTimer = 0.65;
       cupSprings.y.impulse(-0.085);
       cupSprings.scale.impulse(0.09);
+      ensureAnimating();
     }
-  }, { passive: true });
+  }
+
+  window.addEventListener('pointerup', (e) => finishCanvasDrag(e, false), { passive: true });
+  window.addEventListener('pointercancel', (e) => finishCanvasDrag(e, true), { passive: true });
 
   // ==================== MAIN ANIMATION LOOP ====================
-  let lastTime = performance.now();
+  let lastTime = 0;
   const projVec = new THREE.Vector3();
+  const anchorVec = new THREE.Vector3();
+
+  function ensureAnimating() {
+    if (document.hidden || rafId !== null) return;
+    lastTime = 0;
+    rafId = requestAnimationFrame(animate);
+  }
+
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && currentScene <= 2) {
+      ensureAnimating();
+    }
+  });
 
   function animate(now) {
-    requestAnimationFrame(animate);
-    const dt = Math.min((now - lastTime) / 1000, 0.05);
+    if (document.hidden) {
+      rafId = null;
+      return;
+    }
+
+    // Suspend 3D physics & WebGL render loop cleanly while covered by Sheets 3 & 4
+    if (currentScene > 2 && hideAfterScene3At && now > hideAfterScene3At && explodeAmount < 0.01) {
+      hideAllIngredientOverlays();
+      rafId = null;
+      return;
+    }
+
+    rafId = requestAnimationFrame(animate);
+    const dt = lastTime ? Math.max(0, Math.min((now - lastTime) / 1000, 0.05)) : 1 / 60;
     lastTime = now;
     const t = now * 0.001;
+
+    // Smooth drink-keyed lighting mood lerp (clamped strictly to [0, 1])
+    const lightLerp = Math.max(0, Math.min(1, 1 - Math.pow(0.04, dt)));
+    rimLight.color.lerp(targetLightMood.rim, lightLerp);
+    fillLight.color.lerp(targetLightMood.fill, lightLerp);
+    rimLight.intensity += (targetLightMood.rimI - rimLight.intensity) * lightLerp;
+    fillLight.intensity += (targetLightMood.fillI - fillLight.intensity) * lightLerp;
 
     spinBurst *= Math.pow(0.08, dt);
     userSpinVelocity *= Math.pow(0.06, dt);
@@ -2160,6 +2515,7 @@ export function createCoffee3D({ canvas, labelsContainer, prefersReducedMotion }
       if (p >= 1) {
         liquidMat.map = getLiquidTexture(sceneCrossfade.style);
         liquidMat.needsUpdate = true;
+        applyLiquidSurfaceFinish(liquidMat, sceneCrossfade.style);
         liquidNextMat.opacity = 0;
         sceneCrossfade.active = false;
       }
@@ -2218,6 +2574,7 @@ export function createCoffee3D({ canvas, labelsContainer, prefersReducedMotion }
           stirSwapped = true;
           liquidNextMat.map = getLiquidTexture(pendingDrink.liquidStyle);
           liquidNextMat.needsUpdate = true;
+          applyLiquidSurfaceFinish(liquidNextMat, pendingDrink.liquidStyle);
           liquidNextMat.opacity = 0;
           cocoaMarshmallowsGroup.visible = pendingDrink.id === 'cocoa';
           if (pendingDrink.cupScale) {
@@ -2240,6 +2597,7 @@ export function createCoffee3D({ canvas, labelsContainer, prefersReducedMotion }
         if (pendingDrink && liquidNextMat.opacity > 0.95) {
           liquidMat.map = liquidNextMat.map;
           liquidMat.needsUpdate = true;
+          applyLiquidSurfaceFinish(liquidMat, pendingDrink.liquidStyle);
           liquidNextMat.opacity = 0;
         }
       } else {
@@ -2249,7 +2607,9 @@ export function createCoffee3D({ canvas, labelsContainer, prefersReducedMotion }
         if (pendingDrink) {
           liquidMat.map = getLiquidTexture(pendingDrink.liquidStyle);
           liquidMat.needsUpdate = true;
+          applyLiquidSurfaceFinish(liquidMat, pendingDrink.liquidStyle);
           liquidNextMat.opacity = 0;
+          pendingDrink = null;
         }
         cupSprings.scale.impulse(0.42);
         cupSprings.y.impulse(0.30);
@@ -2374,7 +2734,12 @@ export function createCoffee3D({ canvas, labelsContainer, prefersReducedMotion }
     explodeAmount += (explodeTarget - explodeAmount) * (1 - Math.pow(0.0018, dt));
     const w = canvas.clientWidth || window.innerWidth;
     const h = canvas.clientHeight || window.innerHeight;
+    const isMobile = w < 768;
     const cupLaunchY = -0.682 + cupRimLocalY * vY;
+
+    const visiblePills = [];
+    const minTop = isMobile ? (h < 740 ? 204 : 236) : 44;
+    const maxBottom = isMobile ? h - 166 : h - 86;
 
     for (const ing of activeIngredients) {
       const localExp = Math.max(0, Math.min(1, (explodeAmount - ing.stagger * 0.38) / (1 - ing.stagger * 0.38)));
@@ -2395,24 +2760,86 @@ export function createCoffee3D({ canvas, labelsContainer, prefersReducedMotion }
       const pz = THREE.MathUtils.lerp(0, rz, localExp);
 
       ing.mesh.position.set(px, py, pz);
-      const targetIngScale = w < 768 ? 1.02 : 0.88;
+      const targetIngScale = isMobile ? 0.96 : 0.88;
       ing.mesh.scale.setScalar(THREE.MathUtils.lerp(0.02, targetIngScale, localExp));
       ing.mesh.rotation.y += dt * (0.52 + (1 - localExp) * 2.2);
       ing.mesh.rotation.z = Math.sin(t * 1.1 + ing.phase) * 0.07;
 
       if (ing.pill) {
         if (localExp > 0.62 && currentScene === 1) {
-          ing.mesh.getWorldPosition(projVec);
-          projVec.y -= w < 768 ? 0.14 : 0.34;
+          ing.mesh.getWorldPosition(anchorVec);
+          projVec.copy(anchorVec);
+          anchorVec.y -= isMobile ? 0.06 : 0.14;
+          projVec.y -= isMobile ? 0.24 : 0.42;
+
+          anchorVec.project(camera);
           projVec.project(camera);
-          const maxRight = w < 768 ? w - 116 : w - 64;
-          const minLeft = w < 768 ? 76 : 64;
+
+          const ax = (anchorVec.x * 0.5 + 0.5) * w;
+          const ay = (-anchorVec.y * 0.5 + 0.5) * h;
+
+          if (!ing.pillHalfW) {
+            ing.pillHalfW = Math.max(44, (ing.pill.offsetWidth || 110) * 0.5);
+          }
+          const marginX = isMobile ? 10 : 24;
+          const minLeft = ing.pillHalfW + marginX;
+          const maxRight = Math.max(minLeft, w - ing.pillHalfW - marginX);
+
           const sx = Math.max(minLeft, Math.min(maxRight, (projVec.x * 0.5 + 0.5) * w));
-          const sy = Math.max(52, Math.min(h - 90, (-projVec.y * 0.5 + 0.5) * h));
-          ing.pill.style.transform = `translate3d(${Math.round(sx)}px, ${Math.round(sy)}px, 0) translate(-50%, 0)`;
-          ing.pill.classList.add('is-visible');
+          const sy = Math.max(minTop, Math.min(maxBottom, (-projVec.y * 0.5 + 0.5) * h));
+          visiblePills.push({ ing, ax, ay, sx, sy, halfW: ing.pillHalfW });
         } else {
           ing.pill.classList.remove('is-visible');
+          if (ing.tetherLine) ing.tetherLine.classList.remove('is-visible');
+          if (ing.tetherDot) ing.tetherDot.classList.remove('is-visible');
+        }
+      }
+    }
+
+    // 2D collision-free Y-separation pass so ingredient pills never overlap on narrow 375px screens
+    if (visiblePills.length > 1) {
+      visiblePills.sort((a, b) => a.sy - b.sy);
+      const minGapY = 36;
+      const minGapX = 8;
+      for (let pass = 0; pass < 2; pass++) {
+        for (let i = 0; i < visiblePills.length; i++) {
+          for (let j = i + 1; j < visiblePills.length; j++) {
+            const a = visiblePills[i];
+            const b = visiblePills[j];
+            const overlapX = Math.abs(a.sx - b.sx) < (a.halfW + b.halfW + minGapX);
+            const overlapY = (b.sy - a.sy) < minGapY;
+            if (overlapX && overlapY) {
+              const pushedB = a.sy + minGapY;
+              if (pushedB <= maxBottom) {
+                b.sy = pushedB;
+              } else {
+                b.sy = maxBottom;
+                a.sy = Math.max(minTop, b.sy - minGapY);
+              }
+            }
+          }
+        }
+      }
+    }
+
+    for (const vp of visiblePills) {
+      const { ing, ax, ay, sx, sy } = vp;
+      ing.pill.style.transform = `translate3d(${Math.round(sx)}px, ${Math.round(sy)}px, 0) translate(-50%, 0)`;
+      ing.pill.classList.add('is-visible');
+
+      if (ing.tetherLine && ing.tetherDot) {
+        if (sy > ay + 10) {
+          ing.tetherLine.setAttribute('x1', ax.toFixed(1));
+          ing.tetherLine.setAttribute('y1', ay.toFixed(1));
+          ing.tetherLine.setAttribute('x2', sx.toFixed(1));
+          ing.tetherLine.setAttribute('y2', (sy + 2).toFixed(1));
+          ing.tetherDot.setAttribute('cx', ax.toFixed(1));
+          ing.tetherDot.setAttribute('cy', ay.toFixed(1));
+          ing.tetherLine.classList.add('is-visible');
+          ing.tetherDot.classList.add('is-visible');
+        } else {
+          ing.tetherLine.classList.remove('is-visible');
+          ing.tetherDot.classList.remove('is-visible');
         }
       }
     }
@@ -2459,12 +2886,15 @@ export function createCoffee3D({ canvas, labelsContainer, prefersReducedMotion }
   resize();
   renderer.render(scene, camera);
   window.addEventListener('resize', resize);
-  requestAnimationFrame(animate);
+  ensureAnimating();
 
   return {
     setScene,
     triggerDrinkSwitch,
-    updateIngredientName,
+    updateIngredientName(kinds, newName) {
+      updateIngredientName(kinds, newName);
+      for (const item of activeIngredients) item.pillHalfW = 0;
+    },
     setDessert,
     resize
   };

@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Golos+Text:wght@400;500;600&family=Marck+Script&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=20261216b">
+  <link rel="stylesheet" href="css/style.css?v=20261217b">
 </head>
 <body>
   <a class="skip-link" href="#stage">Перейти к витрине кофейни</a>
@@ -40,6 +40,7 @@
 
   <!-- SCENE 0: HERO (Pure White + 3D Cup + Handwritten Title) -->
   <section class="scene scene-hero is-active" id="scene-0" data-scene="0" aria-label="Дом Кофе — Главная">
+    <h1 class="sr-only">Дом Кофе — ручная кофейня на Пушкина, 12</h1>
     <div class="hero-handwritten" id="hero-title-wrap" aria-label="Дом Кофе">
       <svg class="handwritten-svg" viewBox="0 0 680 230" role="img" aria-label="Дом Кофе">
         <defs>
@@ -54,7 +55,7 @@
           <path class="handwritten-flourish" d="M 178 164 C 262 174, 382 154, 496 168 C 514 170, 524 156, 508 148" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
         </g>
       </svg>
-      <p class="hero-tagline">ручная обжарка и утренняя выпечка · Пушкина, 12</p>
+      <p class="hero-tagline">ручная обжарка и утренняя выпечка, ул. Пушкина, 12</p>
     </div>
 
     <button class="scroll-cue" id="scroll-cue" type="button" aria-label="Перейти к меню напитков">
@@ -247,7 +248,7 @@
                 <circle cx="196" cy="72" r="6.5" fill="#2B1E16"/>
                 <circle cx="196" cy="72" r="2.4" fill="#FFF8EF"/>
               </svg>
-              <span class="map-label">Дом Кофе · Пушкина, 12</span>
+              <span class="map-label">Дом Кофе, Пушкина, 12</span>
               <span class="map-walk">2 мин от сквера</span>
             </div>
 
@@ -311,13 +312,13 @@
     </section>
   </div>
 
-  <!-- Top-Center Adaptive Scene Navigation Pill (zero edge collision across all scenes) -->
-  <nav class="scene-dots" id="scene-dots" aria-label="Навигация по экранам">
-    <button class="scene-dot active" type="button" data-goto="0" data-label="Вход" aria-label="Экран 1: Дом Кофе" aria-current="step"><span>Вход</span></button>
-    <button class="scene-dot" type="button" data-goto="1" data-label="Напитки" aria-label="Экран 2: Меню кофе"><span>Напитки</span></button>
-    <button class="scene-dot" type="button" data-goto="2" data-label="Выпечка" aria-label="Экран 3: Десерты"><span>Выпечка</span></button>
-    <button class="scene-dot" type="button" data-goto="3" data-label="Зал" aria-label="Экран 4: Уголки и отзывы"><span>Зал</span></button>
-    <button class="scene-dot" type="button" data-goto="4" data-label="Заказ" aria-label="Экран 5: Адрес и заказ"><span>Заказ</span></button>
+  <!-- Quiet Bottom 5-Dot Scene Progress Indicator (NO top navigation bar) -->
+  <nav class="scene-dots" id="scene-dots" aria-label="Экраны витрины">
+    <button class="scene-dot active" type="button" data-goto="0" data-label="Вход" aria-label="Экран 1: Дом Кофе" aria-current="step"><i aria-hidden="true"></i></button>
+    <button class="scene-dot" type="button" data-goto="1" data-label="Напитки" aria-label="Экран 2: Меню кофе"><i aria-hidden="true"></i></button>
+    <button class="scene-dot" type="button" data-goto="2" data-label="Выпечка" aria-label="Экран 3: Десерты"><i aria-hidden="true"></i></button>
+    <button class="scene-dot" type="button" data-goto="3" data-label="Зал" aria-label="Экран 4: Уголки и отзывы"><i aria-hidden="true"></i></button>
+    <button class="scene-dot" type="button" data-goto="4" data-label="Заказ" aria-label="Экран 5: Адрес и заказ"><i aria-hidden="true"></i></button>
   </nav>
 
   <!-- Expanded Review Modal -->
@@ -334,8 +335,12 @@
           <p class="modal-tag" id="modal-tag"></p>
         </div>
         <div class="modal-nav">
-          <button class="modal-nav-btn" id="modal-prev" type="button" aria-label="Предыдущий отзыв">←</button>
-          <button class="modal-nav-btn" id="modal-next" type="button" aria-label="Следующий отзыв">→</button>
+          <button class="modal-nav-btn" id="modal-prev" type="button" aria-label="Предыдущий отзыв">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3.5L5.5 8 10 12.5"/></svg>
+          </button>
+          <button class="modal-nav-btn" id="modal-next" type="button" aria-label="Следующий отзыв">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5L10.5 8 6 12.5"/></svg>
+          </button>
         </div>
       </div>
     </div>
@@ -353,7 +358,7 @@
       <div class="order-field">
         <span class="field-label">Получение</span>
         <div class="chip-row chip-row-equal" role="group" aria-label="Способ получения">
-          <button class="chip-btn active" type="button" data-delivery="pickup" aria-pressed="true">Самовывоз · Пушкина, 12</button>
+          <button class="chip-btn active" type="button" data-delivery="pickup" aria-pressed="true">Самовывоз, Пушкина, 12</button>
           <button class="chip-btn" type="button" data-delivery="delivery" aria-pressed="false">Доставка</button>
         </div>
       </div>
@@ -426,6 +431,6 @@
   <!-- Toast -->
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-  <script type="module" src="js/main.js?v=20261216b"></script>
+  <script type="module" src="js/main.js?v=20261217b"></script>
 </body>
 </html>

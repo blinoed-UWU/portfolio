@@ -1,5 +1,5 @@
-import { createCoffee3D } from './coffee3d.js?v=20261216b';
-import { createSymbolsBg } from './symbols-bg.js?v=20261216b';
+import { createCoffee3D } from './coffee3d.js?v=20261217b';
+import { createSymbolsBg } from './symbols-bg.js?v=20261217b';
 
 const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -233,18 +233,33 @@ const sceneDotsNavEl = document.getElementById('scene-dots');
 const sceneEls = Array.from({ length: TOTAL_SCENES }, (_, i) => document.getElementById(`scene-${i}`));
 const dotEls = Array.from(document.querySelectorAll('.scene-dot'));
 const heroTitleWrap = document.getElementById('hero-title-wrap');
+const sceneHideTimers = new Array(TOTAL_SCENES).fill(null);
 
-// Trigger initial handwritten SVG draw
-requestAnimationFrame(() => {
-  heroTitleWrap?.classList.add('is-drawn');
-});
+// Gate initial handwritten SVG draw on Marck Script font readiness (with 600ms timeout fallback) to prevent cursive FOUT jump
+let heroDrawnOnce = false;
+function triggerHeroDraw() {
+  if (heroDrawnOnce) return;
+  heroDrawnOnce = true;
+  requestAnimationFrame(() => {
+    heroTitleWrap?.classList.add('is-drawn');
+  });
+}
+if (document.fonts && document.fonts.ready) {
+  Promise.race([
+    document.fonts.ready,
+    new Promise((resolve) => setTimeout(resolve, 600))
+  ]).then(triggerHeroDraw);
+} else {
+  triggerHeroDraw();
+}
 
 function updateSceneUI(next, prev) {
-  // Backdrop & adaptive top nav state
+  // Backdrop & adaptive step-dots tone
   const isWarmScene = next === 1 || next === 2;
   backdropEl?.classList.toggle('is-warm', isWarmScene);
   backdropEl?.classList.toggle('is-sweet', next === 2);
   sceneDotsNavEl?.classList.toggle('is-warm', isWarmScene);
+  sceneDotsNavEl?.classList.toggle('is-light', next >= 3);
 
   // Sheet stack pointer-events
   if (sheetStackEl) {
@@ -253,13 +268,19 @@ function updateSceneUI(next, prev) {
 
   sceneEls.forEach((el, idx) => {
     if (!el) return;
+    if (sceneHideTimers[idx]) {
+      clearTimeout(sceneHideTimers[idx]);
+      sceneHideTimers[idx] = null;
+    }
+
     if (idx < 3) {
       if (idx === next) {
         el.hidden = false;
         requestAnimationFrame(() => el.classList.add('is-active'));
       } else {
         el.classList.remove('is-active');
-        setTimeout(() => {
+        sceneHideTimers[idx] = setTimeout(() => {
+          sceneHideTimers[idx] = null;
           if (currentScene !== idx) el.hidden = true;
         }, 480);
       }
@@ -273,7 +294,8 @@ function updateSceneUI(next, prev) {
         });
       } else {
         el.classList.remove('is-active', 'is-under');
-        setTimeout(() => {
+        sceneHideTimers[idx] = setTimeout(() => {
+          sceneHideTimers[idx] = null;
           if (currentScene < idx) el.hidden = true;
         }, 680);
       }
@@ -293,10 +315,17 @@ function updateSceneUI(next, prev) {
     themeMeta.setAttribute('content', next === 1 || next === 2 ? '#2B1E16' : '#FFFFFF');
   }
 
-  // Activate symbol canvases only when visible
+  // Activate roulettes, symbol canvases, and floating reviews ONLY on their active scenes
+  coffeeRoulette?.setActive(next === 1);
+  dessertRoulette?.setActive(next === 2);
   symbolsBg3.setActive(next === 3);
   symbolsBg4.setActive(next === 4);
-  if (next === 3) symbolsBg3.resize();
+  if (next === 3) {
+    symbolsBg3.resize();
+    startFloatingReviewsLoop();
+  } else {
+    stopFloatingReviewsLoop();
+  }
   if (next === 4) symbolsBg4.resize();
 
   // Re-trigger handwritten animation cleanly on reverse to Scene 0
@@ -333,6 +362,13 @@ dotEls.forEach((dot) => {
 document.getElementById('scroll-cue')?.addEventListener('click', () => goToScene(1));
 document.getElementById('back-to-start')?.addEventListener('click', () => goToScene(0));
 
+function canScrollSheet(sheetEl, deltaY) {
+  if (!sheetEl || sheetEl.scrollHeight <= sheetEl.clientHeight + 4) return false;
+  if (deltaY > 0 && sheetEl.scrollTop + sheetEl.clientHeight < sheetEl.scrollHeight - 4) return true;
+  if (deltaY < 0 && sheetEl.scrollTop > 4) return true;
+  return false;
+}
+
 // Wheel / Touch / Keyboard Navigation
 let wheelLockUntil = 0;
 let lastWheelPacketAt = 0;
@@ -341,11 +377,9 @@ window.addEventListener('wheel', (e) => {
   if (!reviewModal.hidden || !orderModal.hidden) return;
   if (e.target.closest('.roulette-dock')) return;
 
-  // In Scene 4, allow internal scroll if overflowing on tiny screens
-  const scene4 = sceneEls[4];
-  if (currentScene === 4 && scene4 && scene4.scrollHeight > scene4.clientHeight + 4) {
-    if (e.deltaY > 0 && scene4.scrollTop + scene4.clientHeight < scene4.scrollHeight - 4) return;
-    if (e.deltaY < 0 && scene4.scrollTop > 4) return;
+  // In Scenes 3 & 4, allow internal scroll if overflowing on short screens
+  if ((currentScene === 3 || currentScene === 4) && canScrollSheet(sceneEls[currentScene], e.deltaY)) {
+    return;
   }
 
   const now = performance.now();
@@ -363,31 +397,41 @@ window.addEventListener('wheel', (e) => {
 
 let touchStartY = 0;
 let touchStartX = 0;
+let touchTracking = false;
 window.addEventListener('touchstart', (e) => {
-  if (e.target.closest('.roulette-dock, .guests-range, .milk-chips, .mobile-reviews-rail')) return;
+  if (e.touches.length !== 1 || e.target.closest('.roulette-dock, .guests-range, .milk-chips, .mobile-reviews-rail, select, input')) {
+    touchTracking = false;
+    return;
+  }
+  touchTracking = true;
   touchStartY = e.changedTouches[0]?.clientY || 0;
   touchStartX = e.changedTouches[0]?.clientX || 0;
 }, { passive: true });
 
 window.addEventListener('touchend', (e) => {
+  if (!touchTracking) return;
+  touchTracking = false;
   if (!reviewModal.hidden || !orderModal.hidden) return;
-  if (e.target.closest('.roulette-dock, .guests-range, .milk-chips, .mobile-reviews-rail')) return;
+  if (e.target.closest('.roulette-dock, .guests-range, .milk-chips, .mobile-reviews-rail, select, input')) return;
   const dy = (e.changedTouches[0]?.clientY || 0) - touchStartY;
   const dx = (e.changedTouches[0]?.clientX || 0) - touchStartX;
   if (Math.abs(dy) < 48 || Math.abs(dy) < Math.abs(dx)) return;
 
-  const scene4 = sceneEls[4];
-  if (currentScene === 4 && scene4 && scene4.scrollHeight > scene4.clientHeight + 4) {
-    if (dy < 0 && scene4.scrollTop + scene4.clientHeight < scene4.scrollHeight - 4) return;
-    if (dy > 0 && scene4.scrollTop > 4) return;
+  if ((currentScene === 3 || currentScene === 4) && canScrollSheet(sceneEls[currentScene], -dy)) {
+    return;
   }
 
   if (dy < 0) goToScene(currentScene + 1);
   else goToScene(currentScene - 1);
 }, { passive: true });
 
+window.addEventListener('touchcancel', () => {
+  touchTracking = false;
+}, { passive: true });
+
 window.addEventListener('keydown', (e) => {
   if (!reviewModal.hidden || !orderModal.hidden) return;
+  if (e.target.closest('input, select, textarea, [role="listbox"], [role="radiogroup"]')) return;
   if (e.key === 'ArrowDown' || e.key === 'PageDown') {
     e.preventDefault();
     goToScene(currentScene + 1);
@@ -400,14 +444,25 @@ window.addEventListener('keydown', (e) => {
 // ==================== INTERACTIVE INFINITE CURVED RULER ROULETTES ====================
 function createRoulette({ container, itemsEl, items, side, onSelect }) {
   const n = items.length;
+  const needleEl = container.querySelector('.roulette-needle');
   let virtualIndex = 0; // Unbounded continuous position
   let targetIndex = 0;  // Unbounded continuous target
   let velocity = 0;     // Spring velocity
   let selectedIndex = 0;
+  let isActive = false;
+  let rafId = null;
+
+  let isPointerDown = false;
   let isDragging = false;
+  let activePointerId = null;
   let dragStartPos = 0;
   let dragStartTarget = 0;
+  let lastDragPos = 0;
+  let lastDragTime = 0;
+  let dragVel = 0;
+  let suppressClickUntil = 0;
   let lastWheelAt = 0;
+  let detentTimer = null;
 
   // Populate 72 radial graduated tick marks on the curved SVG ruler
   const ticksGroup = container.querySelector('[data-ruler-ticks]');
@@ -431,6 +486,15 @@ function createRoulette({ container, itemsEl, items, side, onSelect }) {
     }
   }
 
+  function pulseNeedleDetent() {
+    if (!needleEl || prefersReducedMotion) return;
+    needleEl.classList.add('is-detent');
+    clearTimeout(detentTimer);
+    detentTimer = setTimeout(() => {
+      needleEl.classList.remove('is-detent');
+    }, 210);
+  }
+
   const buttons = items.map((item, idx) => {
     const btn = document.createElement('button');
     btn.type = 'button';
@@ -438,25 +502,14 @@ function createRoulette({ container, itemsEl, items, side, onSelect }) {
     btn.setAttribute('role', 'option');
     btn.innerHTML = `<span>${item.name}</span><span class="roulette-item-price">${item.price} ₽</span>`;
     btn.addEventListener('click', () => {
-      if (Math.abs(virtualIndex - targetIndex) < 0.35) {
-        let d = ((idx - selectedIndex) % n + n) % n;
-        if (d > n / 2) d -= n;
-        setTarget(Math.round(targetIndex) + d);
-      }
+      if (performance.now() < suppressClickUntil) return;
+      let d = ((idx - selectedIndex) % n + n) % n;
+      if (d > n / 2) d -= n;
+      setTarget(Math.round(targetIndex) + d);
     });
     itemsEl.appendChild(btn);
     return btn;
   });
-
-  function setTarget(nextUnbounded) {
-    targetIndex = nextUnbounded;
-    const wrapped = ((Math.round(targetIndex) % n) + n) % n;
-    if (wrapped !== selectedIndex) {
-      selectedIndex = wrapped;
-      onSelect(items[wrapped], wrapped);
-    }
-    updateSelectionClasses();
-  }
 
   function updateSelectionClasses() {
     buttons.forEach((b, i) => {
@@ -466,21 +519,7 @@ function createRoulette({ container, itemsEl, items, side, onSelect }) {
     });
   }
 
-  let lastTime = performance.now();
-  function render(now) {
-    const dt = Math.min((now - lastTime) / 1000, 0.05);
-    lastTime = now;
-
-    if (isDragging) {
-      virtualIndex += (targetIndex - virtualIndex) * 0.32;
-      velocity = 0;
-    } else {
-      // Critically damped spring toward unbounded targetIndex
-      const accel = (targetIndex - virtualIndex) * 145 - velocity * 22;
-      velocity += accel * dt;
-      virtualIndex += velocity * dt;
-    }
-
+  function layoutFrame() {
     const isMobile = window.innerWidth < 768;
 
     if (ticksGroup) {
@@ -489,6 +528,8 @@ function createRoulette({ container, itemsEl, items, side, onSelect }) {
         : (side === 'left' ? -1 : 1) * virtualIndex * 25.2;
       ticksGroup.setAttribute('transform', `rotate(${rotDeg.toFixed(2)})`);
     }
+
+    const mobileSpacing = n <= 4 ? 196 : 178;
 
     buttons.forEach((btn, i) => {
       let diff = ((i - virtualIndex) % n + n) % n;
@@ -505,10 +546,10 @@ function createRoulette({ container, itemsEl, items, side, onSelect }) {
       btn.style.opacity = fade.toFixed(3);
 
       if (isMobile) {
-        const x = diff * 158;
-        const y = Math.pow(Math.abs(diff), 1.5) * 14;
+        const x = diff * mobileSpacing;
+        const y = Math.pow(Math.abs(diff), 1.5) * 12;
         const scale = 1 - Math.abs(diff) * 0.14;
-        const tiltDeg = diff * 6;
+        const tiltDeg = diff * 5.2;
         btn.style.zIndex = Math.abs(diff) < 0.35 ? '3' : '1';
         btn.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) translate(-50%, -50%) rotate(${tiltDeg.toFixed(1)}deg) scale(${scale.toFixed(3)})`;
       } else {
@@ -523,31 +564,127 @@ function createRoulette({ container, itemsEl, items, side, onSelect }) {
         btn.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) translateY(-50%) rotate(${tiltDeg.toFixed(1)}deg) scale(${scale.toFixed(3)})`;
       }
     });
+  }
 
-    requestAnimationFrame(render);
+  let lastTime = 0;
+  function render(now) {
+    rafId = null;
+    if (!isActive || document.hidden) return;
+
+    const dt = lastTime ? Math.max(0, Math.min((now - lastTime) / 1000, 0.05)) : 1 / 60;
+    lastTime = now;
+
+    if (isDragging) {
+      virtualIndex += (targetIndex - virtualIndex) * 0.36;
+      velocity = 0;
+    } else if (prefersReducedMotion) {
+      virtualIndex = targetIndex;
+      velocity = 0;
+    } else {
+      // Critically damped spring toward unbounded targetIndex
+      const accel = (targetIndex - virtualIndex) * 150 - velocity * 23;
+      velocity += accel * dt;
+      virtualIndex += velocity * dt;
+    }
+
+    layoutFrame();
+
+    const settled = !isDragging
+      && Math.abs(targetIndex - virtualIndex) < 0.0008
+      && Math.abs(velocity) < 0.0008;
+
+    if (settled) {
+      virtualIndex = targetIndex;
+      velocity = 0;
+      layoutFrame();
+    } else {
+      rafId = requestAnimationFrame(render);
+    }
+  }
+
+  function wakeLoop() {
+    if (!isActive || document.hidden || rafId !== null) return;
+    lastTime = 0;
+    rafId = requestAnimationFrame(render);
+  }
+
+  function setTarget(nextUnbounded) {
+    targetIndex = nextUnbounded;
+    const wrapped = ((Math.round(targetIndex) % n) + n) % n;
+    if (wrapped !== selectedIndex) {
+      selectedIndex = wrapped;
+      pulseNeedleDetent();
+      onSelect(items[wrapped], wrapped);
+    }
+    updateSelectionClasses();
+    if (isActive) wakeLoop();
+    else {
+      virtualIndex = targetIndex;
+      layoutFrame();
+    }
   }
 
   container.addEventListener('pointerdown', (e) => {
-    if (e.target.closest('.roulette-item')) return;
-    isDragging = true;
-    container.setPointerCapture(e.pointerId);
+    if (activePointerId !== null || e.button > 0) return;
+    isPointerDown = true;
+    isDragging = false;
+    activePointerId = e.pointerId;
     const isMobile = window.innerWidth < 768;
     dragStartPos = isMobile ? e.clientX : e.clientY;
+    lastDragPos = dragStartPos;
+    lastDragTime = performance.now();
+    dragVel = 0;
     dragStartTarget = targetIndex;
   });
 
   container.addEventListener('pointermove', (e) => {
-    if (!isDragging) return;
+    if (!isPointerDown || e.pointerId !== activePointerId) return;
     const isMobile = window.innerWidth < 768;
-    const delta = (isMobile ? e.clientX : e.clientY) - dragStartPos;
-    targetIndex = dragStartTarget - delta / 64;
+    const pos = isMobile ? e.clientX : e.clientY;
+    const delta = pos - dragStartPos;
+
+    if (!isDragging && Math.abs(delta) >= 6) {
+      isDragging = true;
+      try { container.setPointerCapture(e.pointerId); } catch {}
+      wakeLoop();
+    }
+
+    if (isDragging) {
+      const now = performance.now();
+      const dtMs = Math.max(8, now - lastDragTime);
+      const instVel = (pos - lastDragPos) / dtMs; // px/ms
+      dragVel = dragVel * 0.65 + instVel * 0.35;
+      lastDragPos = pos;
+      lastDragTime = now;
+      targetIndex = dragStartTarget - delta / (isMobile ? 74 : 64);
+      wakeLoop();
+    }
   });
 
-  container.addEventListener('pointerup', () => {
-    if (!isDragging) return;
+  function finishDrag(e, cancelled = false) {
+    if (!isPointerDown || (e && activePointerId !== null && e.pointerId !== activePointerId)) return;
+    const wasDragging = isDragging;
+    isPointerDown = false;
     isDragging = false;
-    setTarget(Math.round(targetIndex));
-  });
+    if (activePointerId !== null) {
+      try {
+        if (container.hasPointerCapture?.(activePointerId)) {
+          container.releasePointerCapture(activePointerId);
+        }
+      } catch {}
+    }
+    activePointerId = null;
+
+    if (wasDragging) {
+      suppressClickUntil = performance.now() + 180;
+      const flickSteps = cancelled ? 0 : Math.max(-2, Math.min(2, Math.round(-dragVel * 1.4)));
+      setTarget(Math.round(targetIndex) + flickSteps);
+    }
+  }
+
+  container.addEventListener('pointerup', (e) => finishDrag(e, false));
+  container.addEventListener('pointercancel', (e) => finishDrag(e, true));
+  container.addEventListener('lostpointercapture', () => finishDrag(null, true));
 
   container.addEventListener('wheel', (e) => {
     e.preventDefault();
@@ -558,12 +695,51 @@ function createRoulette({ container, itemsEl, items, side, onSelect }) {
     setTarget(Math.round(targetIndex) + (e.deltaY > 0 ? 1 : -1));
   }, { passive: false });
 
+  // Full keyboard navigation for ARIA listbox (prevents window scene-jump hijack)
+  container.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowRight') {
+      e.preventDefault();
+      e.stopPropagation();
+      setTarget(Math.round(targetIndex) + 1);
+    } else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') {
+      e.preventDefault();
+      e.stopPropagation();
+      setTarget(Math.round(targetIndex) - 1);
+    } else if (e.key === 'Home') {
+      e.preventDefault();
+      e.stopPropagation();
+      let d = ((0 - selectedIndex) % n + n) % n;
+      if (d > n / 2) d -= n;
+      setTarget(Math.round(targetIndex) + d);
+    } else if (e.key === 'End') {
+      e.preventDefault();
+      e.stopPropagation();
+      let d = (((n - 1) - selectedIndex) % n + n) % n;
+      if (d > n / 2) d -= n;
+      setTarget(Math.round(targetIndex) + d);
+    }
+  });
+
+  window.addEventListener('resize', () => {
+    layoutFrame();
+  });
+
   updateSelectionClasses();
-  requestAnimationFrame(render);
+  layoutFrame();
 
   return {
     step(delta) {
       setTarget(Math.round(targetIndex) + delta);
+    },
+    setActive(active) {
+      isActive = active;
+      if (isActive) {
+        layoutFrame();
+        wakeLoop();
+      } else if (rafId !== null) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
     }
   };
 }
@@ -624,19 +800,36 @@ function updatePairTotalDisplay() {
 }
 
 if (milkChipsEl) {
+  function selectMilk(idx) {
+    activeMilkIdx = idx;
+    const drink = DRINKS[activeDrinkIdx];
+    syncMilkPickerUI(drink);
+    if (coffeePriceEl) coffeePriceEl.textContent = `${getEffectiveDrinkPrice(drink)} ₽`;
+    coffee3D.updateIngredientName(['milk', 'milkTall'], MILK_OPTIONS[idx].pill);
+    updatePairTotalDisplay();
+  }
+
   MILK_OPTIONS.forEach((opt, idx) => {
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'milk-chip';
     btn.setAttribute('role', 'radio');
     btn.textContent = opt.extra > 0 ? `${opt.label} +${opt.extra} ₽` : opt.label;
-    btn.addEventListener('click', () => {
-      activeMilkIdx = idx;
-      const drink = DRINKS[activeDrinkIdx];
-      syncMilkPickerUI(drink);
-      if (coffeePriceEl) coffeePriceEl.textContent = `${getEffectiveDrinkPrice(drink)} ₽`;
-      coffee3D.updateIngredientName(['milk', 'milkTall'], opt.pill);
-      updatePairTotalDisplay();
+    btn.addEventListener('click', () => selectMilk(idx));
+    btn.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+        e.preventDefault();
+        e.stopPropagation();
+        const next = (idx + 1) % MILK_OPTIONS.length;
+        selectMilk(next);
+        milkChipsEl.children[next]?.focus();
+      } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        e.stopPropagation();
+        const prev = (idx - 1 + MILK_OPTIONS.length) % MILK_OPTIONS.length;
+        selectMilk(prev);
+        milkChipsEl.children[prev]?.focus();
+      }
     });
     milkChipsEl.appendChild(btn);
   });
@@ -653,7 +846,7 @@ function swapCardText(cardEl, applyFn) {
   cardEl._swapTimer = setTimeout(() => {
     applyFn();
     cardEl.classList.remove('is-switching');
-  }, 150);
+  }, 135);
 }
 
 const coffeeRoulette = createRoulette({
@@ -718,6 +911,7 @@ document.querySelector('[data-roulette-next="dessert"]')?.addEventListener('clic
 const cornerImgEl = document.getElementById('corner-img');
 const cornerCaptionEl = document.getElementById('corner-caption');
 const cornerTabs = Array.from(document.querySelectorAll('.corner-tab'));
+let cornerSwapTimer = null;
 
 cornerTabs.forEach((tab) => {
   tab.addEventListener('click', () => {
@@ -732,8 +926,9 @@ cornerTabs.forEach((tab) => {
     });
 
     if (cornerImgEl) {
+      clearTimeout(cornerSwapTimer);
       cornerImgEl.classList.add('is-swapping');
-      setTimeout(() => {
+      cornerSwapTimer = setTimeout(() => {
         cornerImgEl.src = item.img;
         cornerImgEl.alt = item.alt;
         cornerImgEl.classList.remove('is-swapping');
@@ -743,17 +938,17 @@ cornerTabs.forEach((tab) => {
   });
 });
 
-// Floating Reviews in Background of Scene 3 (Desktop >= 1120px) + Mobile/Tablet Snap Rail
+// Floating Reviews in Background of Scene 3 (Desktop >= 1220px) + Mobile/Tablet Snap Rail
 const floatingContainer = document.getElementById('floating-reviews');
 const mobileReviewsRail = document.getElementById('mobile-reviews-rail');
 const reviewCards = [];
 const anchors = [
-  { side: 'left', ry: 0.14 },
-  { side: 'right', ry: 0.14 },
-  { side: 'left', ry: 0.46 },
-  { side: 'right', ry: 0.46 },
-  { side: 'left', ry: 0.77 },
-  { side: 'right', ry: 0.77 }
+  { side: 'left', ry: 0.13 },
+  { side: 'right', ry: 0.13 },
+  { side: 'left', ry: 0.44 },
+  { side: 'right', ry: 0.44 },
+  { side: 'left', ry: 0.75 },
+  { side: 'right', ry: 0.75 }
 ];
 
 REVIEWS.forEach((rev, idx) => {
@@ -785,6 +980,8 @@ REVIEWS.forEach((rev, idx) => {
     el: btn,
     anchor: anchors[idx % anchors.length],
     phase: idx * 1.15,
+    driftTime: 0,
+    speed: 1,
     paused: false
   });
 
@@ -792,34 +989,97 @@ REVIEWS.forEach((rev, idx) => {
   btn.addEventListener('pointerleave', () => { reviewCards[idx].paused = false; });
 });
 
-function animateFloatingReviews(now) {
-  requestAnimationFrame(animateFloatingReviews);
-  if (currentScene !== 3 || !floatingContainer || window.innerWidth < 1120) return;
+let reviewsRafId = null;
+let lastReviewsNow = 0;
+
+function layoutFloatingReviews(dt) {
+  if (!floatingContainer || window.innerWidth < 1220) return;
 
   const w = window.innerWidth;
   const h = window.innerHeight;
-  const t = now * 0.00055;
   const cardW = 248;
-  const centerHalf = 316; // half of 600px .corners-stage + 16px safety buffer
+  const centerHalf = 324; // half of 600px .corners-stage + 24px visual buffer
   const leftZoneMax = Math.max(20, (w * 0.5) - centerHalf - cardW);
   const rightZoneMin = Math.min(w - cardW - 20, (w * 0.5) + centerHalf);
 
   reviewCards.forEach((c, idx) => {
+    const targetSpeed = (prefersReducedMotion || c.paused) ? 0 : 1;
+    c.speed += (targetSpeed - c.speed) * Math.min(1, dt * 8);
+    c.driftTime += dt * 0.55 * c.speed;
+
     const baseX = c.anchor.side === 'left'
       ? Math.min(leftZoneMax, 24 + (idx % 3) * 10)
       : Math.max(rightZoneMin, w - cardW - 24 - (idx % 3) * 10);
-    const baseY = Math.max(58, Math.min(h - 132, c.anchor.ry * (h - 110)));
-    const dx = prefersReducedMotion || c.paused ? 0 : Math.sin(t + c.phase) * 12;
-    const dy = prefersReducedMotion || c.paused ? 0 : Math.cos(t * 0.85 + c.phase) * 11;
+    const baseY = Math.max(46, Math.min(h - 156, c.anchor.ry * (h - 130)));
+    const dx = prefersReducedMotion ? 0 : Math.sin(c.driftTime + c.phase) * 12;
+    const dy = prefersReducedMotion ? 0 : Math.cos(c.driftTime * 0.85 + c.phase) * 11;
     const clampedX = c.anchor.side === 'left'
       ? Math.max(14, Math.min(leftZoneMax, baseX + dx))
       : Math.max(rightZoneMin, Math.min(w - cardW - 14, baseX + dx));
-    const clampedY = Math.max(54, Math.min(h - 124, baseY + dy));
-    const tilt = prefersReducedMotion || c.paused ? 0 : Math.sin(t * 0.6 + idx) * 1.4;
+    const clampedY = Math.max(42, Math.min(h - 152, baseY + dy));
+    const tilt = prefersReducedMotion ? 0 : Math.sin(c.driftTime * 0.6 + idx) * 1.4;
     c.el.style.transform = `translate3d(${Math.round(clampedX)}px, ${Math.round(clampedY)}px, 0) rotate(${tilt.toFixed(2)}deg)`;
   });
 }
-requestAnimationFrame(animateFloatingReviews);
+
+function animateFloatingReviews(now) {
+  if (currentScene !== 3 || document.hidden) {
+    reviewsRafId = null;
+    return;
+  }
+  const dt = lastReviewsNow ? Math.max(0, Math.min((now - lastReviewsNow) / 1000, 0.05)) : 1 / 60;
+  lastReviewsNow = now;
+  layoutFloatingReviews(dt);
+  if (prefersReducedMotion) {
+    reviewsRafId = null;
+    return;
+  }
+  reviewsRafId = requestAnimationFrame(animateFloatingReviews);
+}
+
+function startFloatingReviewsLoop() {
+  if (!floatingContainer || currentScene !== 3) return;
+  layoutFloatingReviews(0);
+  if (prefersReducedMotion || document.hidden || reviewsRafId !== null) return;
+  lastReviewsNow = 0;
+  reviewsRafId = requestAnimationFrame(animateFloatingReviews);
+}
+
+function stopFloatingReviewsLoop() {
+  if (reviewsRafId !== null) {
+    cancelAnimationFrame(reviewsRafId);
+    reviewsRafId = null;
+  }
+}
+
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) stopFloatingReviewsLoop();
+  else if (currentScene === 3) startFloatingReviewsLoop();
+});
+
+window.addEventListener('resize', () => {
+  if (currentScene === 3) layoutFloatingReviews(0);
+});
+
+// Shared WCAG 2.2 Focus Trap Helper for Modals
+const FOCUSABLE_SELECTOR = 'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+function trapModalFocus(modalEl, e) {
+  if (e.key !== 'Tab' || !modalEl || modalEl.hidden) return;
+  const focusables = Array.from(modalEl.querySelectorAll(FOCUSABLE_SELECTOR))
+    .filter((el) => el.offsetParent !== null && !el.closest('[hidden]'));
+  if (!focusables.length) return;
+  const first = focusables[0];
+  const last = focusables[focusables.length - 1];
+  if (e.shiftKey) {
+    if (document.activeElement === first || !modalEl.contains(document.activeElement)) {
+      e.preventDefault();
+      last.focus();
+    }
+  } else if (document.activeElement === last || !modalEl.contains(document.activeElement)) {
+    e.preventDefault();
+    first.focus();
+  }
+}
 
 // Review Modal (Focus trap, Escape, Prev/Next)
 const reviewModal = document.getElementById('review-modal');
@@ -833,6 +1093,7 @@ const modalNext = document.getElementById('modal-next');
 
 let activeReviewIdx = 0;
 let lastFocusBeforeModal = null;
+let reviewCloseTimer = null;
 
 function renderModalReview() {
   const rev = REVIEWS[activeReviewIdx];
@@ -844,23 +1105,25 @@ function renderModalReview() {
 }
 
 function openReviewModal(idx) {
+  clearTimeout(reviewCloseTimer);
   activeReviewIdx = idx;
   lastFocusBeforeModal = document.activeElement;
   renderModalReview();
   reviewModal.hidden = false;
   requestAnimationFrame(() => {
     reviewModal.classList.add('is-open');
-    modalClose?.focus();
+    modalClose?.focus({ preventScroll: true });
   });
 }
 
 function closeReviewModal() {
   if (reviewModal.hidden) return;
   reviewModal.classList.remove('is-open');
-  setTimeout(() => {
+  clearTimeout(reviewCloseTimer);
+  reviewCloseTimer = setTimeout(() => {
     reviewModal.hidden = true;
-    lastFocusBeforeModal?.focus?.();
-  }, 200);
+    lastFocusBeforeModal?.focus?.({ preventScroll: true });
+  }, 180);
 }
 
 modalClose?.addEventListener('click', closeReviewModal);
@@ -877,6 +1140,7 @@ reviewModal?.addEventListener('click', (e) => {
 });
 document.addEventListener('keydown', (e) => {
   if (reviewModal.hidden) return;
+  trapModalFocus(reviewModal, e);
   if (e.key === 'Escape') closeReviewModal();
   if (e.key === 'ArrowLeft') modalPrev?.click();
   if (e.key === 'ArrowRight') modalNext?.click();
@@ -892,8 +1156,8 @@ function updateOpenStatus() {
   const isOpen = h >= 8 && h < 22;
   dot.classList.toggle('is-closed', !isOpen);
   txt.textContent = isOpen
-    ? 'Сейчас открыто · 8:00 — 22:00'
-    : 'Закрыто · откроемся в 8:00';
+    ? 'Сейчас открыто, 8:00 — 22:00'
+    : 'Закрыто, откроемся в 8:00';
 }
 updateOpenStatus();
 
@@ -981,15 +1245,17 @@ guestsRange?.addEventListener('input', () => {
 });
 
 let toastTimer = null;
+let toastHideTimer = null;
 function showToast(text) {
   if (!toastEl) return;
   clearTimeout(toastTimer);
+  clearTimeout(toastHideTimer);
   toastEl.textContent = text;
   toastEl.hidden = false;
   requestAnimationFrame(() => toastEl.classList.add('is-show'));
   toastTimer = setTimeout(() => {
     toastEl.classList.remove('is-show');
-    setTimeout(() => { toastEl.hidden = true; }, 200);
+    toastHideTimer = setTimeout(() => { toastEl.hidden = true; }, 200);
   }, 2200);
 }
 
@@ -1109,8 +1375,10 @@ function updateOrderPreview() {
   }
 }
 
+let orderCloseTimer = null;
 function openOrderModal(mode = 'pair') {
   if (!orderModal) return;
+  clearTimeout(orderCloseTimer);
   lastFocusBeforeOrderModal = document.activeElement;
   if (orderDrinkSelect) orderDrinkSelect.value = DRINKS[activeDrinkIdx].id;
   if (orderMilkSelect) orderMilkSelect.value = (MILK_OPTIONS[activeMilkIdx] || MILK_OPTIONS[0]).id;
@@ -1123,17 +1391,18 @@ function openOrderModal(mode = 'pair') {
   orderModal.hidden = false;
   requestAnimationFrame(() => {
     orderModal.classList.add('is-open');
-    orderModalCloseBtn?.focus();
+    orderModalCloseBtn?.focus({ preventScroll: true });
   });
 }
 
 function closeOrderModal() {
   if (!orderModal || orderModal.hidden) return;
   orderModal.classList.remove('is-open');
-  setTimeout(() => {
+  clearTimeout(orderCloseTimer);
+  orderCloseTimer = setTimeout(() => {
     orderModal.hidden = true;
-    lastFocusBeforeOrderModal?.focus?.();
-  }, 200);
+    lastFocusBeforeOrderModal?.focus?.({ preventScroll: true });
+  }, 180);
 }
 
 openOrderModalBtn?.addEventListener('click', () => openOrderModal('pair'));
@@ -1147,7 +1416,9 @@ orderModal?.addEventListener('click', (e) => {
   if (e.target === orderModal) closeOrderModal();
 });
 document.addEventListener('keydown', (e) => {
-  if (orderModal && !orderModal.hidden && e.key === 'Escape') closeOrderModal();
+  if (!orderModal || orderModal.hidden) return;
+  trapModalFocus(orderModal, e);
+  if (e.key === 'Escape') closeOrderModal();
 });
 
 orderDeliveryBtns.forEach((btn) => {

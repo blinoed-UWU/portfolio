@@ -1,4 +1,4 @@
-// Pre-rendered blurred coffeehouse symbols with spring wave & click ripple physics
+// Pre-rendered blurred coffeehouse symbols with dt-normalized spring wave & warm caramel ripple echo
 
 export function createSymbolsBg(canvas, prefersReducedMotion = false) {
   if (!canvas || !canvas.getContext) {
@@ -6,10 +6,13 @@ export function createSymbolsBg(canvas, prefersReducedMotion = false) {
   }
 
   const ctx = canvas.getContext('2d');
+  const hostSheet = canvas.closest('.sheet') || window;
   let width = 0;
   let height = 0;
+  let cachedRect = { left: 0, top: 0 };
   let rafId = null;
   let isActive = false;
+  let lastNow = 0;
 
   const pointer = { x: -9999, y: -9999, vx: 0, vy: 0, active: false };
   const ripples = [];
@@ -50,7 +53,7 @@ export function createSymbolsBg(canvas, prefersReducedMotion = false) {
         c.stroke();
         c.restore();
       },
-      // 2: Steam curl
+      // 2: Aroma curl
       (c) => {
         c.save();
         c.translate(48, 48);
@@ -116,7 +119,7 @@ export function createSymbolsBg(canvas, prefersReducedMotion = false) {
       off.height = size;
       const octx = off.getContext('2d');
       octx.filter = 'blur(4px)';
-      octx.strokeStyle = 'rgba(43, 30, 22, 0.13)';
+      octx.strokeStyle = 'rgba(43, 30, 22, 0.135)';
       octx.lineWidth = 3.2;
       octx.lineCap = 'round';
       octx.lineJoin = 'round';
@@ -156,6 +159,14 @@ export function createSymbolsBg(canvas, prefersReducedMotion = false) {
     }
   }
 
+  function refreshRect() {
+    const r = canvas.getBoundingClientRect();
+    cachedRect = {
+      left: r.width > 0 ? r.left : 0,
+      top: r.height > 0 ? r.top : 0
+    };
+  }
+
   function resize() {
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     width = canvas.clientWidth || window.innerWidth;
@@ -163,6 +174,7 @@ export function createSymbolsBg(canvas, prefersReducedMotion = false) {
     canvas.width = Math.floor(width * dpr);
     canvas.height = Math.floor(height * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    refreshRect();
     buildGrid();
     drawStatic();
   }
@@ -187,22 +199,46 @@ export function createSymbolsBg(canvas, prefersReducedMotion = false) {
       return;
     }
 
+    const dt = lastNow ? Math.max(0, Math.min((now - lastNow) / 1000, 0.05)) : 1 / 60;
+    lastNow = now;
+    const stepScale = dt * 60;
     const t = now * 0.001;
     const stiffness = 0.065;
-    const damping = 0.84;
-    const waveRadius = 175;
+    const damping = Math.pow(0.84, stepScale);
+    const waveRadius = 185;
 
-    // Update active click ripples
+    // Update active click/tap ripples + subtle caramel echo rings
     for (let i = ripples.length - 1; i >= 0; i--) {
       const rp = ripples[i];
-      rp.radius += 11;
-      rp.strength *= 0.93;
-      if (rp.strength < 0.25 || rp.radius > Math.max(width, height) * 0.9) {
+      rp.radius += 10.5 * stepScale;
+      rp.strength *= Math.pow(0.93, stepScale);
+      rp.ringAlpha *= Math.pow(0.915, stepScale);
+      if (rp.strength < 0.20 || rp.radius > Math.max(width, height) * 0.92) {
         ripples.splice(i, 1);
       }
     }
 
     ctx.clearRect(0, 0, width, height);
+
+    // Draw warm translucent caramel echo rings on tap/click
+    for (const rp of ripples) {
+      if (rp.ringAlpha < 0.01) continue;
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(rp.x, rp.y, rp.radius, 0, Math.PI * 2);
+      ctx.strokeStyle = `rgba(197, 139, 75, ${rp.ringAlpha.toFixed(3)})`;
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+
+      if (rp.radius > 28) {
+        ctx.beginPath();
+        ctx.arc(rp.x, rp.y, rp.radius * 0.72, 0, Math.PI * 2);
+        ctx.strokeStyle = `rgba(197, 139, 75, ${(rp.ringAlpha * 0.48).toFixed(3)})`;
+        ctx.lineWidth = 1;
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
 
     for (const n of nodes) {
       // Gentle ambient breathing
@@ -212,8 +248,8 @@ export function createSymbolsBg(canvas, prefersReducedMotion = false) {
       const targetY = n.hy + ambY;
 
       // Spring back toward home
-      n.vx += (targetX - n.x) * stiffness;
-      n.vy += (targetY - n.y) * stiffness;
+      n.vx += (targetX - n.x) * stiffness * stepScale;
+      n.vy += (targetY - n.y) * stiffness * stepScale;
 
       // Pointer move wave displacement
       if (pointer.active) {
@@ -222,7 +258,7 @@ export function createSymbolsBg(canvas, prefersReducedMotion = false) {
         const dist = Math.hypot(dx, dy);
         if (dist > 1 && dist < waveRadius) {
           const falloff = 1 - dist / waveRadius;
-          const force = falloff * falloff * 2.4;
+          const force = falloff * falloff * 2.35 * stepScale;
           n.vx += (dx / dist) * force + pointer.vx * 0.05 * falloff;
           n.vy += (dy / dist) * force + pointer.vy * 0.05 * falloff;
         }
@@ -234,8 +270,8 @@ export function createSymbolsBg(canvas, prefersReducedMotion = false) {
         const dy = n.y - rp.y;
         const dist = Math.hypot(dx, dy);
         const band = Math.abs(dist - rp.radius);
-        if (dist > 1 && band < 65) {
-          const push = (1 - band / 65) * rp.strength;
+        if (dist > 1 && band < 68) {
+          const push = (1 - band / 68) * rp.strength * stepScale;
           n.vx += (dx / dist) * push;
           n.vy += (dy / dist) * push;
         }
@@ -243,8 +279,8 @@ export function createSymbolsBg(canvas, prefersReducedMotion = false) {
 
       n.vx *= damping;
       n.vy *= damping;
-      n.x += n.vx;
-      n.y += n.vy;
+      n.x += n.vx * stepScale;
+      n.y += n.vy * stepScale;
 
       const sp = sprites[n.spriteIdx];
       if (!sp) continue;
@@ -256,30 +292,46 @@ export function createSymbolsBg(canvas, prefersReducedMotion = false) {
       ctx.restore();
     }
 
-    pointer.vx *= 0.8;
-    pointer.vy *= 0.8;
+    const pDamp = Math.pow(0.8, stepScale);
+    pointer.vx *= pDamp;
+    pointer.vy *= pDamp;
 
     rafId = requestAnimationFrame(step);
   }
 
+  function startLoop() {
+    if (!isActive || prefersReducedMotion || document.hidden || rafId) return;
+    lastNow = 0;
+    rafId = requestAnimationFrame(step);
+  }
+
   function handlePointerMove(e) {
-    const rect = canvas.getBoundingClientRect();
-    const nx = e.clientX - rect.left;
-    const ny = e.clientY - rect.top;
-    pointer.vx = Math.max(-24, Math.min(24, nx - pointer.x));
-    pointer.vy = Math.max(-24, Math.min(24, ny - pointer.y));
+    if (!isActive) return;
+    const nx = e.clientX - cachedRect.left;
+    const ny = e.clientY - cachedRect.top;
+    if (pointer.active) {
+      pointer.vx = Math.max(-24, Math.min(24, nx - pointer.x));
+      pointer.vy = Math.max(-24, Math.min(24, ny - pointer.y));
+    } else {
+      pointer.vx = 0;
+      pointer.vy = 0;
+    }
     pointer.x = nx;
     pointer.y = ny;
     pointer.active = true;
   }
 
   function handlePointerDown(e) {
-    const rect = canvas.getBoundingClientRect();
+    if (!isActive) return;
+    const x = e.clientX - cachedRect.left;
+    const y = e.clientY - cachedRect.top;
+    if (ripples.length > 6) ripples.shift();
     ripples.push({
-      x: e.clientX - rect.left,
-      y: e.clientY - rect.top,
-      radius: 12,
-      strength: 7.5
+      x,
+      y,
+      radius: 14,
+      strength: 7.4,
+      ringAlpha: 0.24
     });
   }
 
@@ -287,24 +339,41 @@ export function createSymbolsBg(canvas, prefersReducedMotion = false) {
     pointer.active = false;
   }
 
+  function handleVisibilityChange() {
+    if (!document.hidden && isActive) {
+      startLoop();
+    }
+  }
+
   buildSprites();
   resize();
 
   if (!prefersReducedMotion) {
     window.addEventListener('pointermove', handlePointerMove, { passive: true });
-    canvas.addEventListener('pointerdown', handlePointerDown, { passive: true });
-    canvas.addEventListener('pointerleave', handlePointerLeave, { passive: true });
+    hostSheet.addEventListener('pointerdown', handlePointerDown, { passive: true });
+    window.addEventListener('pointerleave', handlePointerLeave, { passive: true });
+    document.addEventListener('visibilitychange', handleVisibilityChange);
   }
 
   return {
     resize,
     setActive(active) {
       isActive = active;
-      if (isActive && !prefersReducedMotion && !rafId) {
-        rafId = requestAnimationFrame(step);
-      } else if (!isActive && rafId) {
-        cancelAnimationFrame(rafId);
-        rafId = null;
+      if (isActive) {
+        refreshRect();
+        pointer.active = false;
+        if (prefersReducedMotion) {
+          drawStatic();
+        } else {
+          startLoop();
+        }
+      } else {
+        pointer.active = false;
+        ripples.length = 0;
+        if (rafId) {
+          cancelAnimationFrame(rafId);
+          rafId = null;
+        }
       }
     }
   };
