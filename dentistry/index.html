@@ -1,0 +1,863 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>ЭМАЛЬ — микроскопная стоматология и 3D-диагностика</title>
+  <meta name="description" content="Клиника «ЭМАЛЬ»: лечение зубов под микроскопом ZEISS ×25, 3D-КТ за 40 секунд, имплантация и керамические виниры E.max с фиксированной сметой в договоре.">
+  <meta name="theme-color" content="#F5F8F7">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="ЭМАЛЬ — микроскопная стоматология и 3D-диагностика">
+  <meta property="og:description" content="Интерактивная 3D-витрина лечения под микроскопом, зубная формула FDI, честный расчёт плана и налогового вычета 13%.">
+  <meta property="og:locale" content="ru_RU">
+
+  <link rel="icon" type="image/svg+xml" href="img/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Manrope:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body id="top">
+  <a class="skip-link" href="#main">Перейти к содержимому</a>
+
+  <!-- STICKY HEADER -->
+  <header class="site-header" id="site-header">
+    <div class="container header-inner">
+      <div class="header-brand-group">
+        <a class="brand-lockup" href="#top" aria-label="ЭМАЛЬ — наверх">
+          <svg class="brand-mark" width="36" height="36" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+            <rect x="2" y="2" width="60" height="60" rx="14" fill="#0E6B63"/>
+            <circle cx="32" cy="32" r="23" stroke="#FFFFFF" stroke-opacity="0.24" stroke-width="1.2" stroke-dasharray="5 4"/>
+            <path d="M32 7.5V12.5M32 51.5V56.5M7.5 32H12.5M51.5 32H56.5" stroke="#D5EFEA" stroke-width="1.8" stroke-linecap="round"/>
+            <path d="M22.2 17.8C17.8 17.8 15.2 21.3 15.2 26.2C15.2 31.1 17.4 34.4 18.6 38.7C19.6 42.3 20.1 47.4 22.8 48.2C25.1 48.9 26.7 45.4 28.1 41.3C29.1 38.5 30.3 37.3 32 37.3C33.7 37.3 34.9 38.5 35.9 41.3C37.3 45.4 38.9 48.9 41.2 48.2C43.9 47.4 44.4 42.3 45.4 38.7C46.6 34.4 48.8 31.1 48.8 26.2C48.8 21.3 46.2 17.8 41.8 17.8C38.5 17.8 36.1 19.8 32 19.8C27.9 19.8 25.5 17.8 22.2 17.8Z" fill="#FAFDFC"/>
+            <circle cx="32" cy="27.4" r="3.4" stroke="#0E6B63" stroke-width="1.4"/>
+            <circle cx="32" cy="27.4" r="1.4" fill="#B6924C"/>
+          </svg>
+          <span class="brand-text">
+            <span class="brand-word" translate="no">ЭМАЛЬ</span>
+            <span class="brand-sub">Микроскопная стоматология</span>
+          </span>
+        </a>
+
+        <div class="status-pill" id="open-status" aria-live="polite">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span class="status-text" id="open-status-text">Пн–Сб 09:00–20:00</span>
+        </div>
+      </div>
+
+      <nav class="header-nav" aria-label="Основная навигация">
+        <a href="#studio">3D-витрина</a>
+        <a href="#formula">Зубная формула и цены</a>
+        <a href="#clinic">Кабинеты и врачи</a>
+        <a href="#booking">Запись</a>
+      </nav>
+
+      <div class="header-actions">
+        <a class="header-phone" href="tel:+78482554020">+7 (8482) 55-40-20</a>
+        <a class="btn btn-primary header-cta" href="#booking">Записаться</a>
+        <button
+          class="burger"
+          id="burger"
+          type="button"
+          aria-label="Открыть меню"
+          aria-expanded="false"
+          aria-controls="mobile-drawer"
+        >
+          <span class="burger-line" aria-hidden="true"></span>
+          <span class="burger-line" aria-hidden="true"></span>
+          <span class="burger-line" aria-hidden="true"></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MOBILE DRAWER -->
+  <div class="drawer-backdrop" id="drawer-backdrop" hidden></div>
+  <nav class="mobile-drawer" id="mobile-drawer" role="dialog" aria-modal="true" aria-label="Мобильное меню" hidden>
+    <div class="drawer-head">
+      <div class="drawer-brand">
+        <span class="brand-word" translate="no">ЭМАЛЬ</span>
+        <span class="brand-sub">Микроскопная стоматология</span>
+      </div>
+      <button class="drawer-close" id="drawer-close" type="button" aria-label="Закрыть меню">
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+          <path d="M5 5l10 10M15 5L5 15"/>
+        </svg>
+      </button>
+    </div>
+
+    <div class="drawer-status" id="drawer-status">
+      <span class="status-dot" aria-hidden="true"></span>
+      <span id="drawer-status-text">Пн–Сб 09:00–20:00 · Вс 10:00–17:00</span>
+    </div>
+
+    <div class="drawer-links">
+      <a href="#studio" data-drawer-link>3D-витрина</a>
+      <a href="#formula" data-drawer-link>Зубная формула и цены</a>
+      <a href="#clinic" data-drawer-link>Кабинеты и врачи</a>
+      <a href="#booking" data-drawer-link>Запись</a>
+    </div>
+
+    <div class="drawer-foot">
+      <a class="drawer-phone" href="tel:+78482554020">+7 (8482) 55-40-20</a>
+      <span class="drawer-hours">Пн–Сб 09:00–20:00 · Вс 10:00–17:00</span>
+      <a class="btn btn-primary drawer-cta" href="#booking" data-drawer-link>Записаться на осмотр</a>
+    </div>
+  </nav>
+
+  <main id="main">
+    <!-- HERO & SPLIT 3D DIAGNOSTIC STUDIO -->
+    <section class="studio-section" id="studio" aria-label="Интерактивная 3D-диагностика">
+      <div class="container studio-grid">
+        <!-- Left Clinical Narrative -->
+        <div class="hero-col">
+          <h1 class="hero-title">Лечим зубы под микроскопом и показываем план до начала работы</h1>
+
+          <p class="hero-lead">
+            Делаем 3D-снимок за 40 секунд, осматриваем эмаль и каналы с 25-кратным увеличением ZEISS и фиксируем полную смету в договоре — без скрытых доплат за анестезию, коффердам или снимок.
+          </p>
+
+          <div class="hero-actions">
+            <a class="btn btn-primary btn-lg" href="#formula">Рассчитать план приёма</a>
+            <a class="btn btn-secondary btn-lg" href="#booking">Записаться на осмотр</a>
+          </div>
+
+          <dl class="hero-specs" aria-label="Ключевые стандарты клиники">
+            <div class="hero-spec">
+              <dt class="spec-metric">×25</dt>
+              <dd>
+                <strong>Микроскоп ZEISS</strong>
+                <span>Точность препарирования до <span class="mono">0.02&nbsp;мм</span> с сохранением живых тканей</span>
+              </dd>
+            </div>
+            <div class="hero-spec">
+              <dt class="spec-metric">40&nbsp;сек</dt>
+              <dd>
+                <strong>3D-КТ в клинике</strong>
+                <span>Томография обеих челюстей и разбор каждого зуба на экране</span>
+              </dd>
+            </div>
+            <div class="hero-spec">
+              <dt class="spec-metric">100%</dt>
+              <dd>
+                <strong>Смета фиксируется в договоре</strong>
+                <span>Цена и сроки известны заранее и не меняются в процессе</span>
+              </dd>
+            </div>
+          </dl>
+        </div>
+
+        <!-- Right Interactive 3D Stage Chassis -->
+        <div class="stage-col">
+          <div class="dental-stage" id="dental-stage" data-mode="enamel">
+            <!-- Top Telemetry & X-Ray Toggle -->
+            <div class="stage-topbar">
+              <div class="stage-telemetry-group">
+                <span class="stage-telemetry">ZEISS OPTICS · 3D CAD</span>
+                <span class="stage-hint" id="stage-hint">Покрутите модель пальцем или мышкой</span>
+              </div>
+
+              <button
+                type="button"
+                class="xray-toggle"
+                id="btn-xray"
+                aria-pressed="false"
+              >
+                <svg width="16" height="16" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="9" cy="9" r="6.5"/>
+                  <path d="M9 1.5v3M9 13.5v3M1.5 9h3M13.5 9h3"/>
+                  <circle cx="9" cy="9" r="2"/>
+                </svg>
+                <span>КТ-просвет (Рентген)</span>
+              </button>
+            </div>
+
+            <!-- WebGL Viewport -->
+            <div class="stage-viewport" id="stage-viewport">
+              <span class="stage-corner tl" aria-hidden="true"></span>
+              <span class="stage-corner tr" aria-hidden="true"></span>
+              <span class="stage-corner bl" aria-hidden="true"></span>
+              <span class="stage-corner br" aria-hidden="true"></span>
+
+              <canvas
+                id="dental-canvas"
+                aria-label="Интерактивная 3D-модель зуба и имплантата клиники Эмаль"
+              ></canvas>
+
+              <div class="dental-labels" id="dental-labels"></div>
+
+              <!-- Graceful Fallback when WebGL is unavailable -->
+              <div class="stage-fallback" id="stage-fallback" hidden>
+                <svg class="fallback-svg" viewBox="0 0 280 220" fill="none" aria-hidden="true">
+                  <circle cx="140" cy="110" r="82" stroke="rgba(14,107,99,0.22)" stroke-width="1" stroke-dasharray="4 4"/>
+                  <circle cx="140" cy="110" r="56" stroke="rgba(14,107,99,0.14)" stroke-width="1"/>
+                  <path d="M140 16V34M140 186V204M46 110H64M216 110H234" stroke="rgba(14,107,99,0.38)" stroke-width="1.2" stroke-linecap="round"/>
+                  <path d="M111 64C98 64 90 75 90 91C90 106 97 117 101 131C104 143 106 160 115 162C122 164 127 153 131 139C134 130 137 126 140 126C143 126 146 130 149 139C153 153 158 164 165 162C174 160 176 143 179 131C183 117 190 106 190 91C190 75 182 64 169 64C158 64 152 71 140 71C128 71 122 64 111 64Z" fill="#FFFFFF" stroke="#0E6B63" stroke-width="1.6"/>
+                  <path d="M118 89C125 94 133 96 140 96C147 96 155 94 162 89" stroke="#B6924C" stroke-width="1.5" stroke-linecap="round"/>
+                </svg>
+                <p class="fallback-note">Интерактивная 3D-графика отключена в браузере. Все режимы диагностики, подбор оттенков VITA и расчёт плана работают в обычном режиме.</p>
+              </div>
+            </div>
+
+            <!-- 5 Mode Switcher Tabs -->
+            <div class="stage-modes" role="tablist" aria-label="Режимы 3D-модели">
+              <button
+                type="button"
+                class="mode-tab is-active"
+                role="tab"
+                id="tab-enamel"
+                data-mode="enamel"
+                aria-selected="true"
+                aria-controls="stage-readout"
+              >Эмаль 3D</button>
+              <button
+                type="button"
+                class="mode-tab"
+                role="tab"
+                id="tab-microscope"
+                data-mode="microscope"
+                aria-selected="false"
+                aria-controls="stage-readout"
+              >Микроскоп ×25</button>
+              <button
+                type="button"
+                class="mode-tab"
+                role="tab"
+                id="tab-implant"
+                data-mode="implant"
+                aria-selected="false"
+                aria-controls="stage-readout"
+              >Имплант 3D</button>
+              <button
+                type="button"
+                class="mode-tab"
+                role="tab"
+                id="tab-veneer"
+                data-mode="veneer"
+                aria-selected="false"
+                aria-controls="stage-readout"
+              >Винир E.max</button>
+              <button
+                type="button"
+                class="mode-tab"
+                role="tab"
+                id="tab-airflow"
+                data-mode="airflow"
+                aria-selected="false"
+                aria-controls="stage-readout"
+              >AirFlow</button>
+            </div>
+
+            <!-- Context Controls Bar -->
+            <div class="stage-context" id="stage-context">
+              <!-- VITA Shade Control (visible in enamel & veneer) -->
+              <div class="context-panel" id="vita-control">
+                <div class="vita-row">
+                  <div class="vita-label-group">
+                    <span class="context-label">Шкала оттенков эмали VITA</span>
+                    <span class="vita-caption" id="vita-caption">BL3 — яркий естественный</span>
+                  </div>
+                  <div class="vita-swatches" role="group" aria-label="Выбор оттенка VITA">
+                    <button type="button" class="vita-btn" data-vita="BL1" aria-pressed="false">
+                      <span class="vita-dot" style="--swatch: #FAFDFC" aria-hidden="true"></span>
+                      <span class="mono">BL1</span>
+                    </button>
+                    <button type="button" class="vita-btn is-active" data-vita="BL3" aria-pressed="true">
+                      <span class="vita-dot" style="--swatch: #F4F2EA" aria-hidden="true"></span>
+                      <span class="mono">BL3</span>
+                    </button>
+                    <button type="button" class="vita-btn" data-vita="A1" aria-pressed="false">
+                      <span class="vita-dot" style="--swatch: #EDE7D6" aria-hidden="true"></span>
+                      <span class="mono">A1</span>
+                    </button>
+                    <button type="button" class="vita-btn" data-vita="A2" aria-pressed="false">
+                      <span class="vita-dot" style="--swatch: #E2D7BE" aria-hidden="true"></span>
+                      <span class="mono">A2</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Implant Assembly Control (visible in implant mode) -->
+              <div class="context-panel" id="implant-control" hidden>
+                <div class="implant-row">
+                  <div class="vita-label-group">
+                    <span class="context-label">Трёхуровневый имплантат</span>
+                    <span class="vita-caption" id="implant-caption">Титан Grade 4 · золотой абатмент · циркониевая коронка</span>
+                  </div>
+                  <button
+                    type="button"
+                    class="btn btn-secondary btn-sm"
+                    id="btn-implant-explode"
+                    aria-pressed="true"
+                  >Собрать узел</button>
+                </div>
+              </div>
+
+              <!-- Contextual Note (visible in microscope & airflow) -->
+              <div class="context-panel" id="mode-context-note" hidden>
+                <div class="implant-row">
+                  <div class="vita-label-group">
+                    <span class="context-label" id="context-note-label">Оптика ZEISS EXTARO 300</span>
+                    <span class="vita-caption" id="context-note-text">Коаксиальный свет и увеличение ×25 выявляют скрытые микротрещины без лишнего сверления</span>
+                  </div>
+                  <span class="context-pill mono" id="context-note-badge">0.02 мм</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Live Clinical Readout Card -->
+            <div class="stage-readout" id="stage-readout" role="tabpanel" aria-live="polite">
+              <div class="readout-head">
+                <div class="readout-title-wrap">
+                  <h2 class="readout-title" id="readout-title">Анатомия эмали и 3D-диагностика</h2>
+                  <span class="readout-part-tag" id="readout-part-tag" hidden>Выбрана зона на 3D-модели</span>
+                </div>
+                <span class="readout-metric mono" id="readout-metric">КТ · 40 сек</span>
+              </div>
+
+              <p class="readout-desc" id="readout-desc">
+                Оцениваем плотность эмали, состояние дентина и корневых каналов на 3D-томографе до начала лечения.
+              </p>
+
+              <p class="readout-comfort" id="readout-comfort">
+                Безболезненный осмотр · снимок и письменный план лечения выдаются на руки
+              </p>
+
+              <div class="readout-foot">
+                <div class="readout-meta">
+                  <span class="readout-duration mono" id="readout-duration">40 мин</span>
+                  <span class="readout-sep" aria-hidden="true">/</span>
+                  <span class="readout-price mono" id="readout-price">3 200 ₽</span>
+                </div>
+                <button
+                  type="button"
+                  class="btn btn-primary btn-sm"
+                  id="btn-readout-add"
+                  data-service-id="diag-ct"
+                  aria-pressed="false"
+                >Добавить в план</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 32-TOOTH FDI FORMULA & ALL-INCLUSIVE PRICE CALCULATOR -->
+    <section class="section formula-section" id="formula" aria-labelledby="formula-heading">
+      <div class="container">
+        <div class="section-head">
+          <h2 class="section-title" id="formula-heading">Зубная формула и расчёт плана лечения</h2>
+          <p class="section-lead">
+            Отметьте беспокоящие зубы на схеме и добавьте процедуры — сразу увидите продолжительность приёма, итоговую стоимость «всё включено» и сумму налогового вычета 13%.
+          </p>
+        </div>
+
+        <!-- 32-Tooth FDI Arch Panel -->
+        <div class="fdi-panel">
+          <div class="fdi-panel-head">
+            <div>
+              <h3 class="fdi-title">Взрослая формула 32 зубов (FDI)</h3>
+              <p class="fdi-sub">Нажмите на нужные зубы — 3D-модель выше подсветит соответствующую анатомическую зону</p>
+            </div>
+            <div class="fdi-head-actions">
+              <button
+                type="button"
+                class="chip-toggle"
+                id="btn-unknown-tooth"
+                aria-pressed="false"
+              >Не знаю номер — нужен осмотр</button>
+              <button
+                type="button"
+                class="btn-text"
+                id="btn-reset-teeth"
+                hidden
+              >Сбросить зубы</button>
+            </div>
+          </div>
+
+          <div class="fdi-orientation" aria-hidden="true">
+            <span>Правая сторона</span>
+            <span class="fdi-mid-label">Центральная ось</span>
+            <span>Левая сторона</span>
+          </div>
+
+          <p class="fdi-mobile-hint" aria-hidden="true">Проведите зубной ряд в сторону, чтобы отметить моляры (18–48)</p>
+
+          <div class="fdi-arches">
+            <div class="fdi-jaw-block">
+              <div class="fdi-jaw-label">
+                <span>Верхняя челюсть</span>
+                <span class="mono">18–11 | 21–28</span>
+              </div>
+              <div class="fdi-jaw-scroll" id="fdi-upper-scroll">
+                <div class="fdi-jaw fdi-jaw-upper" id="fdi-upper" role="group" aria-label="Верхняя челюсть, зубы 18–11 и 21–28"></div>
+              </div>
+            </div>
+
+            <div class="fdi-axis-rule" aria-hidden="true">
+              <span class="fdi-axis-tick"></span>
+            </div>
+
+            <div class="fdi-jaw-block">
+              <div class="fdi-jaw-scroll" id="fdi-lower-scroll">
+                <div class="fdi-jaw fdi-jaw-lower" id="fdi-lower" role="group" aria-label="Нижняя челюсть, зубы 48–41 и 31–38"></div>
+              </div>
+              <div class="fdi-jaw-label">
+                <span>Нижняя челюсть</span>
+                <span class="mono">48–41 | 31–38</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="fdi-selection-bar" id="fdi-selection-bar" aria-live="polite">
+            <span class="fdi-selection-text" id="fdi-selection-text">
+              Отметьте один или несколько зубов на схеме или выберите «Не знаю номер — нужен осмотр»
+            </span>
+          </div>
+        </div>
+
+        <!-- Price Ledger & Sticky Plan Summary -->
+        <div class="calculator-grid">
+          <div class="ledger-col">
+            <div class="category-tabs" id="service-tabs" role="tablist" aria-label="Категории стоматологических услуг">
+              <button type="button" class="cat-tab is-active" role="tab" data-category="diagnostics" aria-selected="true">Диагностика и гигиена</button>
+              <button type="button" class="cat-tab" role="tab" data-category="microscope" aria-selected="false">Лечение под микроскопом</button>
+              <button type="button" class="cat-tab" role="tab" data-category="implant" aria-selected="false">Имплантация</button>
+              <button type="button" class="cat-tab" role="tab" data-category="veneers" aria-selected="false">Виниры и коронки</button>
+              <button type="button" class="cat-tab" role="tab" data-category="aligners" aria-selected="false">Элайнеры</button>
+            </div>
+
+            <div class="service-list" id="service-list" role="tabpanel" aria-live="polite"></div>
+          </div>
+
+          <!-- Sticky Plan Summary -->
+          <aside class="plan-summary-col" aria-label="Сводка плана лечения">
+            <div class="plan-card" id="plan-summary">
+              <div class="plan-card-head">
+                <h3 class="plan-title">Ваш план приёма</h3>
+                <button type="button" class="btn-text" id="btn-clear-plan" hidden>Очистить</button>
+              </div>
+
+              <div class="plan-block">
+                <span class="plan-block-label">Выбранные зубы</span>
+                <div class="plan-chips" id="plan-teeth-chips">
+                  <span class="plan-empty-note">Зубы пока не отмечены</span>
+                </div>
+              </div>
+
+              <div class="plan-block">
+                <span class="plan-block-label">Выбранные услуги</span>
+                <div class="plan-services" id="plan-services-list">
+                  <p class="plan-empty-note">Добавьте процедуры из списка слева или оставьте выбор врачу на осмотре</p>
+                </div>
+              </div>
+
+              <div class="plan-totals" id="plan-totals" aria-live="polite">
+                <!-- Filled deterministically by js/main.js — NEVER shows "0 ₽" -->
+              </div>
+
+              <button type="button" class="btn btn-primary btn-full" id="btn-transfer-plan">
+                Перенести план в запись
+              </button>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- HONEST CLINIC SPACES, STERILIZATION & DOCTORS (ZERO STOCK FACES) -->
+    <section class="section clinic-section" id="clinic" aria-labelledby="clinic-heading">
+      <div class="container">
+        <div class="section-head">
+          <h2 class="section-title" id="clinic-heading">Кабинеты, стерилизация и врачи</h2>
+          <p class="section-lead">
+            Мы принципиально не используем чужие стоковые лица. В демонстрационной версии на месте кадров стоят оптические рамки, куда при запуске сайта клиники встают реальные фотографии ваших кабинетов и команды.
+          </p>
+        </div>
+
+        <!-- 3 Optical Viewfinder Architectural Frames -->
+        <div class="spaces-grid">
+          <article class="space-card">
+            <div class="viewfinder-frame">
+              <span class="vf-code mono">CAM 01 · ZEISS EXTARO</span>
+              <svg class="vf-blueprint" viewBox="0 0 360 220" fill="none" aria-hidden="true">
+                <g stroke="rgba(16,25,24,0.09)" stroke-width="1">
+                  <line x1="120" y1="16" x2="120" y2="204"/>
+                  <line x1="240" y1="16" x2="240" y2="204"/>
+                  <line x1="16" y1="74" x2="344" y2="74"/>
+                  <line x1="16" y1="146" x2="344" y2="146"/>
+                </g>
+                <circle cx="180" cy="110" r="54" stroke="rgba(14,107,99,0.28)" stroke-width="1.2" stroke-dasharray="4 4"/>
+                <circle cx="180" cy="110" r="24" stroke="rgba(14,107,99,0.42)" stroke-width="1.2"/>
+                <path d="M180 42V58M180 162V178M112 110H128M232 110H248" stroke="#0E6B63" stroke-width="1.2" stroke-linecap="round"/>
+                <circle cx="180" cy="110" r="3" fill="#B6924C"/>
+              </svg>
+              <div class="vf-slot-plate">
+                <span>Фото вашего кабинета будет тут</span>
+              </div>
+            </div>
+            <div class="space-body">
+              <h3 class="space-title">Операционная с микроскопом ZEISS</h3>
+              <p class="space-desc">Бинокулярная оптика <span class="mono">×25</span>, коаксиальный свет и изоляция зуба коффердамом для точного эндодонтического лечения.</p>
+            </div>
+          </article>
+
+          <article class="space-card">
+            <div class="viewfinder-frame">
+              <span class="vf-code mono">CAM 02 · CBCT 3D</span>
+              <svg class="vf-blueprint" viewBox="0 0 360 220" fill="none" aria-hidden="true">
+                <g stroke="rgba(16,25,24,0.09)" stroke-width="1">
+                  <line x1="120" y1="16" x2="120" y2="204"/>
+                  <line x1="240" y1="16" x2="240" y2="204"/>
+                  <line x1="16" y1="110" x2="344" y2="110"/>
+                </g>
+                <path d="M108 148C108 86 252 86 252 148" stroke="rgba(14,107,99,0.38)" stroke-width="1.4"/>
+                <path d="M132 148C132 104 228 104 228 148" stroke="rgba(182,146,76,0.55)" stroke-width="1.2" stroke-dasharray="3 3"/>
+                <rect x="148" y="48" width="64" height="22" rx="4" stroke="rgba(14,107,99,0.35)" stroke-width="1.2"/>
+                <line x1="180" y1="70" x2="180" y2="176" stroke="rgba(14,107,99,0.32)" stroke-width="1.2"/>
+              </svg>
+              <div class="vf-slot-plate">
+                <span>Фото вашего кабинета будет тут</span>
+              </div>
+            </div>
+            <div class="space-body">
+              <h3 class="space-title">Кабинет 3D-томографии</h3>
+              <p class="space-desc">Низкодозовый 3D-томограф в самой клинике: скан обеих челюстей занимает <span class="mono">40&nbsp;секунд</span> и сразу открывается на экране у врача.</p>
+            </div>
+          </article>
+
+          <article class="space-card">
+            <div class="viewfinder-frame">
+              <span class="vf-code mono">CAM 03 · CLASS B · 134 °C</span>
+              <svg class="vf-blueprint" viewBox="0 0 360 220" fill="none" aria-hidden="true">
+                <g stroke="rgba(16,25,24,0.09)" stroke-width="1">
+                  <rect x="64" y="42" width="232" height="136" rx="10"/>
+                  <line x1="180" y1="42" x2="180" y2="178"/>
+                </g>
+                <circle cx="122" cy="110" r="32" stroke="rgba(14,107,99,0.38)" stroke-width="1.3"/>
+                <path d="M122 110L138 94" stroke="#B6924C" stroke-width="1.6" stroke-linecap="round"/>
+                <rect x="206" y="74" width="64" height="72" rx="6" stroke="rgba(14,107,99,0.35)" stroke-width="1.2" stroke-dasharray="4 3"/>
+                <path d="M222 108L233 119L254 96" stroke="#0E6B63" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              <div class="vf-slot-plate">
+                <span>Фото вашего кабинета будет тут</span>
+              </div>
+            </div>
+            <div class="space-body">
+              <h3 class="space-title">Стерилизационная класса B · <span class="mono">134&nbsp;°C</span></h3>
+              <p class="space-desc">Фракционный вакуумный автоклав класса B и индивидуальная упаковка: стерильный крафт-пакет вскрывается при пациенте.</p>
+            </div>
+          </article>
+        </div>
+
+        <!-- Sterilization Facts Strip -->
+        <div class="sterilization-bar" role="region" aria-label="Протокол стерилизации">
+          <div class="steril-item">
+            <span class="steril-value">Автоклав класса B · <span class="mono">134 °C</span></span>
+            <p class="steril-text">Фракционный вакуум (<span class="mono">2.1</span> бар) полностью стерилизует полые наконечники и микроинструмент</p>
+          </div>
+          <div class="steril-item">
+            <span class="steril-value"><span class="mono">100%</span> контроль индикатором <span class="mono">IV</span> класса</span>
+            <p class="steril-text">Каждый крафт-пакет маркируется датой цикла и вскрывается на глазах у пациента</p>
+          </div>
+          <div class="steril-item">
+            <span class="steril-value"><span class="mono">3D CBCT</span> и <span class="mono">4</span> ступени чистоты</span>
+            <p class="steril-text">Дезинфекция, ультразвуковая мойка, термоупаковка и вакуумное автоклавирование перед каждым приёмом</p>
+          </div>
+        </div>
+
+        <!-- 3 Doctors Grid (Monogram Slots, Zero Stock Faces) -->
+        <div class="doctors-head">
+          <h3 class="subsection-title">Ведущие специалисты</h3>
+          <p class="subsection-lead">Выберите врача — имя автоматически перенесётся в заявку на приём</p>
+        </div>
+
+        <div class="doctors-grid">
+          <article class="doctor-card">
+            <div class="doctor-portrait-slot">
+              <svg class="portrait-reticle" viewBox="0 0 120 120" fill="none" aria-hidden="true">
+                <circle cx="60" cy="60" r="52" stroke="rgba(14,107,99,0.22)" stroke-width="1" stroke-dasharray="4 4"/>
+                <circle cx="60" cy="60" r="36" stroke="rgba(16,25,24,0.12)" stroke-width="1"/>
+                <path d="M60 4V14M60 106V116M4 60H14M106 60H116" stroke="rgba(14,107,99,0.45)" stroke-width="1.2" stroke-linecap="round"/>
+              </svg>
+              <span class="doctor-monogram" aria-hidden="true">АС</span>
+              <span class="portrait-slot-caption">Фото врача клиники будет тут</span>
+            </div>
+            <div class="doctor-body">
+              <div class="doctor-top">
+                <div>
+                  <h4 class="doctor-name">Алексей Соколов</h4>
+                  <p class="doctor-role">Главный врач · стоматолог-ортопед</p>
+                </div>
+                <span class="doctor-exp mono">14 лет</span>
+              </div>
+              <ul class="doctor-focus">
+                <li>Виниры E.max</li>
+                <li>Коронки на имплантах</li>
+                <li>Цифровой прикус</li>
+              </ul>
+              <button
+                type="button"
+                class="btn btn-secondary btn-full doctor-select-btn"
+                data-select-doctor="Алексей Соколов (ортопед)"
+              >Записаться к врачу</button>
+            </div>
+          </article>
+
+          <article class="doctor-card">
+            <div class="doctor-portrait-slot">
+              <svg class="portrait-reticle" viewBox="0 0 120 120" fill="none" aria-hidden="true">
+                <circle cx="60" cy="60" r="52" stroke="rgba(14,107,99,0.22)" stroke-width="1" stroke-dasharray="4 4"/>
+                <circle cx="60" cy="60" r="36" stroke="rgba(16,25,24,0.12)" stroke-width="1"/>
+                <path d="M60 4V14M60 106V116M4 60H14M106 60H116" stroke="rgba(14,107,99,0.45)" stroke-width="1.2" stroke-linecap="round"/>
+              </svg>
+              <span class="doctor-monogram" aria-hidden="true">ЕМ</span>
+              <span class="portrait-slot-caption">Фото врача клиники будет тут</span>
+            </div>
+            <div class="doctor-body">
+              <div class="doctor-top">
+                <div>
+                  <h4 class="doctor-name">Елена Морозова</h4>
+                  <p class="doctor-role">Терапевт-эндодонтист · микроскопист</p>
+                </div>
+                <span class="doctor-exp mono">11 лет</span>
+              </div>
+              <ul class="doctor-focus">
+                <li>Микроскоп ZEISS ×25</li>
+                <li>Перелечивание каналов</li>
+                <li>Реставрация эмали</li>
+              </ul>
+              <button
+                type="button"
+                class="btn btn-secondary btn-full doctor-select-btn"
+                data-select-doctor="Елена Морозова (терапевт-микроскопист)"
+              >Записаться к врачу</button>
+            </div>
+          </article>
+
+          <article class="doctor-card">
+            <div class="doctor-portrait-slot">
+              <svg class="portrait-reticle" viewBox="0 0 120 120" fill="none" aria-hidden="true">
+                <circle cx="60" cy="60" r="52" stroke="rgba(14,107,99,0.22)" stroke-width="1" stroke-dasharray="4 4"/>
+                <circle cx="60" cy="60" r="36" stroke="rgba(16,25,24,0.12)" stroke-width="1"/>
+                <path d="M60 4V14M60 106V116M4 60H14M106 60H116" stroke="rgba(14,107,99,0.45)" stroke-width="1.2" stroke-linecap="round"/>
+              </svg>
+              <span class="doctor-monogram" aria-hidden="true">ДВ</span>
+              <span class="portrait-slot-caption">Фото врача клиники будет тут</span>
+            </div>
+            <div class="doctor-body">
+              <div class="doctor-top">
+                <div>
+                  <h4 class="doctor-name">Дмитрий Волков</h4>
+                  <p class="doctor-role">Хирург-имплантолог</p>
+                </div>
+                <span class="doctor-exp mono">12 лет</span>
+              </div>
+              <ul class="doctor-focus">
+                <li>Имплантация по 3D-шаблону</li>
+                <li>Одномоментная установка</li>
+                <li>Бережное удаление</li>
+              </ul>
+              <button
+                type="button"
+                class="btn btn-secondary btn-full doctor-select-btn"
+                data-select-doctor="Дмитрий Волков (хирург-имплантолог)"
+              >Записаться к врачу</button>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- CALM PATIENT FAQ & HONEST DEMO BOOKING COMPOSER -->
+    <section class="section booking-section" id="booking" aria-labelledby="booking-heading">
+      <div class="container booking-grid">
+        <!-- Left FAQ Column -->
+        <div class="faq-col">
+          <h2 class="section-title" id="faq-heading">Спокойные ответы на главные вопросы</h2>
+          <p class="faq-lead">
+            Понимаем, что визит к стоматологу часто связан с тревогой. Объясняем каждый этап до начала работы и держим комфортный темп.
+          </p>
+
+          <div class="faq-list" id="faq-list">
+            <div class="faq-item is-open">
+              <button type="button" class="faq-trigger" aria-expanded="true" aria-controls="faq-panel-1" id="faq-btn-1">
+                <span>Будет ли больно?</span>
+                <span class="faq-icon" aria-hidden="true"></span>
+              </button>
+              <div class="faq-panel" id="faq-panel-1" role="region" aria-labelledby="faq-btn-1">
+                <div class="faq-panel-inner">
+                  <p>
+                    Используем двухэтапную анестезию: сначала обезболивающий гель на десну, затем тёплый раствор с тонкой иглой. Перед началом врач проверяет чувствительность и договаривается о простом «стоп-сигнале» рукой — вы можете сделать паузу в любую секунду.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div class="faq-item">
+              <button type="button" class="faq-trigger" aria-expanded="false" aria-controls="faq-panel-2" id="faq-btn-2">
+                <span>Зачем нужен микроскоп ×25?</span>
+                <span class="faq-icon" aria-hidden="true"></span>
+              </button>
+              <div class="faq-panel" id="faq-panel-2" role="region" aria-labelledby="faq-btn-2">
+                <div class="faq-panel-inner">
+                  <p>
+                    Под 25-кратным увеличением ZEISS врач видит точную границу между кариесом и здоровым дентином до <span class="mono">0.02&nbsp;мм</span>. Это позволяет не стачивать лишние ткани, находить скрытые корневые каналы и герметично фиксировать пломбы и виниры.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div class="faq-item">
+              <button type="button" class="faq-trigger" aria-expanded="false" aria-controls="faq-panel-3" id="faq-btn-3">
+                <span>Какая гарантия на импланты и пломбы?</span>
+                <span class="faq-icon" aria-hidden="true"></span>
+              </button>
+              <div class="faq-panel" id="faq-panel-3" role="region" aria-labelledby="faq-btn-3">
+                <div class="faq-panel-inner">
+                  <p>
+                    В договоре закрепляем гарантию 2 года на композитные реставрации под микроскопом, 5 лет на керамические виниры E.max и циркониевые коронки, а также пожизненную гарантию производителя на титановые имплантаты при соблюдении профосмотров раз в 6 месяцев.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div class="faq-item">
+              <button type="button" class="faq-trigger" aria-expanded="false" aria-controls="faq-panel-4" id="faq-btn-4">
+                <span>Как оформить налоговый вычет 13%?</span>
+                <span class="faq-icon" aria-hidden="true"></span>
+              </button>
+              <div class="faq-panel" id="faq-panel-4" role="region" aria-labelledby="faq-btn-4">
+                <div class="faq-panel-inner">
+                  <p>
+                    Администратор подготовит пакет документов для ФНС: договор, копию лицензии и справку об оплате медицинских услуг. По стандартному лечению (код 01) возвращается до <span class="mono">19&nbsp;500&nbsp;₽</span> в год, по дорогостоящей имплантации (код 02) — <span class="mono">13%</span> от полной суммы без верхнего лимита.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Live Booking Composer -->
+        <div class="composer-col">
+          <div class="composer-card" id="booking-composer">
+            <div class="composer-head">
+              <h2 class="composer-title" id="booking-heading">Запись на приём</h2>
+              <span class="composer-schedule mono">Пн–Сб 09:00–20:00 · Вс 10:00–17:00</span>
+            </div>
+
+            <!-- Live Synced Treatment Summary Strip -->
+            <div class="composer-sync" id="composer-sync" aria-live="polite"></div>
+
+            <form class="composer-form" id="booking-form" novalidate>
+              <div class="field-group">
+                <label class="field-label" for="patient-name">Как к вам обращаться</label>
+                <input
+                  type="text"
+                  id="patient-name"
+                  class="text-input"
+                  name="patientName"
+                  placeholder="Например, Анна"
+                  autocomplete="given-name"
+                  maxlength="60"
+                >
+              </div>
+
+              <div class="field-group">
+                <span class="field-label" id="doctor-group-label">Врач</span>
+                <div class="pill-group" id="doctor-picker" role="radiogroup" aria-labelledby="doctor-group-label">
+                  <button type="button" class="select-pill is-active" role="radio" aria-checked="true" data-doctor="Любой свободный врач">Любой свободный</button>
+                  <button type="button" class="select-pill" role="radio" aria-checked="false" data-doctor="Алексей Соколов (ортопед)">А. Соколов · ортопед</button>
+                  <button type="button" class="select-pill" role="radio" aria-checked="false" data-doctor="Елена Морозова (терапевт-микроскопист)">Е. Морозова · микроскоп</button>
+                  <button type="button" class="select-pill" role="radio" aria-checked="false" data-doctor="Дмитрий Волков (хирург-имплантолог)">Д. Волков · имплантация</button>
+                </div>
+              </div>
+
+              <div class="field-group">
+                <span class="field-label" id="time-group-label">Удобное время</span>
+                <div class="pill-group" id="time-picker" role="radiogroup" aria-labelledby="time-group-label">
+                  <button type="button" class="select-pill is-active" role="radio" aria-checked="true" data-slot="Утро 09:00–13:00">Утро <span class="mono">09:00–13:00</span></button>
+                  <button type="button" class="select-pill" role="radio" aria-checked="false" data-slot="День 13:00–17:00">День <span class="mono">13:00–17:00</span></button>
+                  <button type="button" class="select-pill" role="radio" aria-checked="false" data-slot="Вечер 17:00–20:00">Вечер <span class="mono">17:00–20:00</span></button>
+                </div>
+              </div>
+
+              <label class="care-check" for="gentle-care">
+                <input type="checkbox" id="gentle-care" name="gentleCare">
+                <span class="care-check-box" aria-hidden="true">
+                  <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M2.2 6.3L4.8 8.9L9.8 3.3"/>
+                  </svg>
+                </span>
+                <span class="care-check-text">Волнуюсь перед приёмом — нужна максимально бережная анестезия и паузы</span>
+              </label>
+
+              <!-- Live Formatted Telegram Message Preview -->
+              <div class="tg-preview-wrap">
+                <div class="tg-preview-head">
+                  <span class="tg-preview-label">Текст заявки для Telegram</span>
+                  <span class="tg-preview-tag mono">@phant0mnight</span>
+                </div>
+                <pre class="tg-preview" id="tg-preview" aria-live="polite"></pre>
+              </div>
+
+              <div class="composer-actions">
+                <a
+                  class="btn btn-primary btn-lg composer-tg-btn"
+                  id="btn-send-tg"
+                  href="https://t.me/phant0mnight"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M21 4L3 11.2l6.4 2.4L18 7.5l-5.6 7.5 4.8 4.4L21 4z"/>
+                  </svg>
+                  <span>Отправить в Telegram</span>
+                </a>
+                <button type="button" class="btn btn-secondary btn-lg composer-copy-btn" id="btn-copy-booking">
+                  <svg class="copy-icon-default" width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="7" y="7" width="10" height="10" rx="2"/>
+                    <path d="M13 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"/>
+                  </svg>
+                  <svg class="copy-icon-done" width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M4.5 10.5L8.2 14.2L15.8 6.4"/>
+                  </svg>
+                  <span id="copy-btn-label">Скопировать заявку</span>
+                </button>
+              </div>
+
+              <p class="demo-notice">
+                Демо-режим: формирует готовый текст заявки для отправки администратору в Telegram
+              </p>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <span class="brand-word" translate="no">ЭМАЛЬ</span>
+        <span class="footer-address">Тольятти, ул. Ленина, 44 · демонстрационный макет</span>
+      </div>
+
+      <div class="footer-meta">
+        <span class="mono">Пн–Сб 09:00–20:00 · Вс 10:00–17:00</span>
+        <a class="footer-phone mono" href="tel:+78482554020">+7 (8482) 55-40-20</a>
+      </div>
+
+      <div class="footer-links">
+        <a class="footer-back" href="../index.html">Назад в портфолио</a>
+        <span class="footer-copy">© 2026 ЭМАЛЬ</span>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

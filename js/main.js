@@ -381,8 +381,8 @@
   // 3. Hero Studio Monitor + Bidirectional Sync with #work
   const heroCases = [
     {
-      idx: '01/03',
-      srIdx: 'Проект 01 из 03',
+      idx: '01/04',
+      srIdx: 'Проект 01 из 04',
       caseId: 'charodeyka',
       status: 'Коммерческий заказ',
       isDemo: false,
@@ -399,8 +399,8 @@
       href: 'https://blinoed-uwu.github.io/charodeyka/'
     },
     {
-      idx: '02/03',
-      srIdx: 'Проект 02 из 03',
+      idx: '02/04',
+      srIdx: 'Проект 02 из 04',
       caseId: 'dom-kofe',
       status: 'Флагманское 3D-демо',
       isDemo: true,
@@ -417,8 +417,8 @@
       href: 'dom-kofe/index.html'
     },
     {
-      idx: '03/03',
-      srIdx: 'Проект 03 из 03',
+      idx: '03/04',
+      srIdx: 'Проект 03 из 04',
       caseId: 'britva',
       status: 'Демо-концепт',
       isDemo: true,
@@ -433,6 +433,24 @@
       host: '0\u00A0₽/мес',
       term: 'Демо',
       href: 'barbershop/index.html'
+    },
+    {
+      idx: '04/04',
+      srIdx: 'Проект 04 из 04',
+      caseId: 'emal',
+      status: 'Флагманское 3D-демо',
+      isDemo: true,
+      url: 'dentistry / 3d demo',
+      img: 'img/case4-hero.jpg',
+      alt: 'Клиника стоматологии «Эмаль» — 3D-диагностика эмали',
+      stageLabel: 'Открыть экран проекта «Эмаль» на весь экран',
+      linkLabel: 'Открыть 3D-демо клиники «Эмаль»',
+      title: 'Клиника стоматологии «Эмаль»',
+      detail: '3D-моляр с КТ-просветом, имплант по слоям, формула FDI и вычет 13%',
+      stack: 'Three.js / WebGL',
+      host: '0\u00A0₽/мес',
+      term: '3D-демо',
+      href: 'dentistry/index.html'
     }
   ];
 
@@ -465,6 +483,30 @@
       : null;
   }
 
+  function positionHeroSwitchIndicator(index, { immediate = false } = {}) {
+    const activeBtn = heroSwitchBtns[index];
+    if (!heroSwitchIndicator || !activeBtn) return;
+    if (immediate) {
+      heroSwitchIndicator.style.transition = 'none';
+    }
+    heroSwitchIndicator.style.width = `${activeBtn.offsetWidth}px`;
+    heroSwitchIndicator.style.height = `${activeBtn.offsetHeight}px`;
+    heroSwitchIndicator.style.transform = `translate3d(${activeBtn.offsetLeft}px, ${activeBtn.offsetTop}px, 0)`;
+    if (immediate) {
+      requestAnimationFrame(() => {
+        heroSwitchIndicator.style.transition = '';
+      });
+    }
+  }
+
+  window.addEventListener('resize', () => {
+    positionHeroSwitchIndicator(heroCaseIndex, { immediate: true });
+  }, { passive: true });
+
+  document.fonts?.ready?.then(() => {
+    positionHeroSwitchIndicator(heroCaseIndex, { immediate: true });
+  });
+
   function applyHeroCase(index, { animate = true, syncWork = false } = {}) {
     const item = heroCases[index];
     if (!item) return;
@@ -489,15 +531,13 @@
       heroStageBtn.setAttribute('aria-label', item.stageLabel);
     }
 
-    if (heroSwitchIndicator) {
-      heroSwitchIndicator.style.transform = `translateX(calc(${index * 100}% + ${index * 4}px))`;
-    }
-
     heroSwitchBtns.forEach((btn, i) => {
       const active = i === index;
       btn.classList.toggle('active', active);
       btn.setAttribute('aria-pressed', String(active));
     });
+
+    positionHeroSwitchIndicator(index, { immediate: !animate || !changed });
 
     const syncedSlide = getActiveSlideForCase(item.caseId);
     const nextSrc = syncedSlide?.src || item.img;
@@ -1045,6 +1085,10 @@
     coffee: {
       base: 'Привет! Нужен сайт для кофейни по стартовой цене 2 500 ₽.',
       suffix: 'Вот ссылка на наши Карты / соцсети: '
+    },
+    dental: {
+      base: 'Привет! Нужен сайт для стоматологии по стартовой цене 2 500 ₽.',
+      suffix: 'Вот ссылка на наши Карты / сайт клиники: '
     },
     other: {
       base: 'Привет! Хочу обсудить сайт для бизнеса за 2 500 ₽.',

@@ -148,8 +148,8 @@
 
           <div class="viewer-head">
             <div class="viewer-id">
-              <span class="led-counter" id="hero-led" aria-hidden="true">01/03</span>
-              <span class="sr-only" id="hero-idx-sr">Проект 01 из 03</span>
+              <span class="led-counter" id="hero-led" aria-hidden="true">01/04</span>
+              <span class="sr-only" id="hero-idx-sr">Проект 01 из 04</span>
               <span class="hairline-sep" aria-hidden="true"></span>
               <span class="viewer-status" id="hero-kind">Коммерческий заказ</span>
             </div>
@@ -202,6 +202,7 @@
             <button class="switch-btn active" type="button" data-hero-case="0" aria-pressed="true">01 Чародейка</button>
             <button class="switch-btn" type="button" data-hero-case="1" aria-pressed="false">02 Дом Кофе</button>
             <button class="switch-btn" type="button" data-hero-case="2" aria-pressed="false">03 Бритва</button>
+            <button class="switch-btn" type="button" data-hero-case="3" aria-pressed="false">04 Эмаль</button>
           </div>
 
           <div class="viewer-slots">
@@ -222,16 +223,16 @@
         <div class="section-head-title">
           <h2>Проекты</h2>
           <div class="work-telemetry-line">
-            <span class="led-counter led-counter-sm" id="work-led" aria-hidden="true">01/03</span>
+            <span class="led-counter led-counter-sm" id="work-led" aria-hidden="true">01/04</span>
             <span class="hairline-sep" aria-hidden="true"></span>
-            <p class="section-count" id="work-count" aria-live="polite">Показан 1 проект из 3</p>
+            <p class="section-count" id="work-count" aria-live="polite">Показан 1-й проект из 4</p>
           </div>
         </div>
 
         <div class="filter-group" id="filter-group" role="group" aria-label="Фильтр проектов">
-          <button class="filter-btn active" type="button" aria-pressed="true" data-filter="all">Все <span class="count-num">3</span></button>
+          <button class="filter-btn active" type="button" aria-pressed="true" data-filter="all">Все <span class="count-num">4</span></button>
           <button class="filter-btn" type="button" aria-pressed="false" data-filter="commercial">Коммерческие <span class="count-num">1</span></button>
-          <button class="filter-btn" type="button" aria-pressed="false" data-filter="demo">Демо <span class="count-num">2</span></button>
+          <button class="filter-btn" type="button" aria-pressed="false" data-filter="demo">Демо <span class="count-num">3</span></button>
         </div>
       </div>
 
@@ -248,6 +249,10 @@
           <button class="case-tab" type="button" role="tab" id="tab-britva" aria-selected="false" aria-controls="panel-britva" data-case-tab="britva" tabindex="-1">
             <span class="tab-num">03</span>
             <span>Бритва</span>
+          </button>
+          <button class="case-tab" type="button" role="tab" id="tab-emal" aria-selected="false" aria-controls="panel-emal" data-case-tab="emal" tabindex="-1">
+            <span class="tab-num">04</span>
+            <span>Эмаль</span>
           </button>
         </div>
 
@@ -474,6 +479,76 @@
             </div>
           </div>
         </article>
+
+        <!-- CASE 04: EMAL -->
+        <article class="case-row" id="panel-emal" role="tabpanel" aria-labelledby="tab-emal" data-kind="demo" data-case="emal" hidden>
+          <div class="case-info">
+            <div class="case-head-meta">
+              <span class="mono-idx">04</span>
+              <span class="status-pill status-demo">Флагманское 3D-демо</span>
+            </div>
+            <h3>Клиника стоматологии «Эмаль»</h3>
+            <p class="case-desc">
+              Интерактивная 3D-витрина микроскопной стоматологии без стоковых лиц: анатомический 3D-моляр с КТ-просветом
+              корневых каналов, разбор титанового имплантата по слоям, подбор оттенка винира VITA, формула 32&nbsp;зубов (FDI)
+              с расчётом налогового вычета 13% и сборка плана приёма в Telegram.
+            </p>
+
+            <dl class="case-specs">
+              <div>
+                <dt>Формат</dt>
+                <dd>3D-витрина стоматологической клиники</dd>
+              </div>
+              <div>
+                <dt>Механика</dt>
+                <dd>Three.js, КТ-просвет, формула 32&nbsp;зубов FDI</dd>
+              </div>
+              <div>
+                <dt>Связь</dt>
+                <dd>Смета с вычетом 13%&nbsp;НДФЛ и запись в Telegram</dd>
+              </div>
+            </dl>
+
+            <div class="case-actions">
+              <a class="btn btn-primary" href="dentistry/index.html" target="_blank" rel="noopener">
+                <span>Открыть 3D-демо</span>
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M4.5 11.5L11.5 4.5M6 4.5h5.5V10"/>
+                </svg>
+              </a>
+            </div>
+          </div>
+
+          <div class="device-frame chassis" data-case="emal" data-active-index="0">
+            <span class="chassis-reticle tl" aria-hidden="true"></span>
+            <span class="chassis-reticle tr" aria-hidden="true"></span>
+            <div class="device-bar">
+              <span class="device-url" translate="no">dentistry / 3d demo</span>
+              <span class="device-hint">Клик для увеличения</span>
+            </div>
+            <button class="device-stage" type="button" aria-label="Открыть скриншот клиники «Эмаль» на весь экран">
+              <img src="img/case4-hero.jpg" alt="Клиника стоматологии «Эмаль» — 3D-диагностика эмали" width="1280" height="800" loading="lazy" decoding="async">
+            </button>
+            <div class="device-thumbs" role="group" aria-label="Экраны проекта «Эмаль»">
+              <button class="thumb active" type="button" aria-pressed="true" aria-label="Экран: Эмаль 3D" data-src="img/case4-hero.jpg" data-alt="Клиника стоматологии «Эмаль» — 3D-диагностика эмали">
+                <img src="img/case4-hero.jpg" alt="" width="1280" height="800" loading="lazy" decoding="async">
+                <span>Эмаль 3D</span>
+              </button>
+              <button class="thumb" type="button" aria-pressed="false" aria-label="Экран: Имплант 3D" data-src="img/case4-implant.jpg" data-alt="Клиника стоматологии «Эмаль» — разбор 3D-имплантата">
+                <img src="img/case4-implant.jpg" alt="" width="1280" height="800" loading="lazy" decoding="async">
+                <span>Имплант 3D</span>
+              </button>
+              <button class="thumb" type="button" aria-pressed="false" aria-label="Экран: Формула FDI" data-src="img/case4-formula.jpg" data-alt="Клиника стоматологии «Эмаль» — формула 32 зубов и расчёт вычета 13%">
+                <img src="img/case4-formula.jpg" alt="" width="1280" height="800" loading="lazy" decoding="async">
+                <span>Формула FDI</span>
+              </button>
+              <button class="thumb" type="button" aria-pressed="false" aria-label="Экран: Запись" data-src="img/case4-booking.jpg" data-alt="Клиника стоматологии «Эмаль» — ответы пациентам и запись в Telegram">
+                <img src="img/case4-booking.jpg" alt="" width="1280" height="800" loading="lazy" decoding="async">
+                <span>Запись</span>
+              </button>
+            </div>
+          </div>
+        </article>
       </div>
 
       <div class="slot-banner">
@@ -664,6 +739,7 @@
             <button class="niche-btn active" type="button" aria-pressed="true" data-niche="beauty">Салон красоты</button>
             <button class="niche-btn" type="button" aria-pressed="false" data-niche="barber">Барбершоп</button>
             <button class="niche-btn" type="button" aria-pressed="false" data-niche="coffee">Кофейня</button>
+            <button class="niche-btn" type="button" aria-pressed="false" data-niche="dental">Стоматология</button>
             <button class="niche-btn" type="button" aria-pressed="false" data-niche="other">Другой бизнес</button>
           </div>
 
